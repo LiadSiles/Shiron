@@ -11,6 +11,7 @@ import type { SongWithCategories } from '../../core/types';
 import { renamePlaylist, setPlaylistSongs } from '../../db/repo';
 import { useLibrary } from '../../db/useLibrary';
 import { Button, CategoryBadge, EmptyState, playAll, SongRow, SongTile, T } from '../../ui/components';
+import { ConfirmBar } from '../../ui/choice';
 import { Icon } from '../../ui/Icon';
 import { DragRow, useDragReorder } from '../../ui/useDragReorder';
 import { ActivityDock } from '../../ui/ActivityDock';
@@ -28,7 +29,7 @@ const COLUMNS = 2;
 
 /**
  * One of her lists. Normally: tap a song to play from there, "נגני הכול" to play it all in her
- * order. A long press on a song (or "סידור") switches to arranging: every song gets a handle ≡
+ * order. A long press on a song (or "סידור") switches to arranging (until "סיום הסידור" at the foot): every song gets a handle ≡
  * to drag it to its place (useDragReorder — React Native's own gestures, no extra library), and
  * ✕ takes it out (the song stays in the library). VoiceOver / TalkBack move it a step with the
  * handle's "up" / "down" actions. She can also see it sorted another way (by name, plays…) and
@@ -115,10 +116,10 @@ export default function PlaylistScreen() {
             <View style={styles.headerRow}>
               {songs.length > 1 && !arranging ? <SelectButton onPress={() => sel.start()} /> : null}
               {songs.length && !arranging ? <ShareButton label="שיתוף הרשימה" onPress={() => shareSongs(list.name, songs)} /> : null}
-              {songs.length > 1 ? (
-                <Pressable onPress={() => setArranging((a) => !a)} hitSlop={12} accessibilityRole="button" accessibilityLabel={arranging ? 'סיום הסידור' : 'סידור הרשימה'} style={styles.headerBtn}>
-                  <Icon name={arranging ? 'checkmark' : 'swap-vertical'} size={20} color={c.primary} />
-                  <T weight="medium" style={{ color: c.primary }}>{arranging ? 'סיום' : 'סידור'}</T>
+              {songs.length > 1 && !arranging ? (
+                <Pressable onPress={() => setArranging(true)} hitSlop={12} accessibilityRole="button" accessibilityLabel="סידור הרשימה" style={styles.headerBtn}>
+                  <Icon name="swap-vertical" size={20} color={c.primary} />
+                  <T weight="medium" style={{ color: c.primary }}>סידור</T>
                 </Pressable>
               ) : null}
             </View>
@@ -218,7 +219,9 @@ export default function PlaylistScreen() {
         }
       />
       </View>
-      {sel.active ? (
+      {arranging ? (
+        <ConfirmBar note={songCount(songs.length)} label="סיום הסידור" onPress={() => setArranging(false)} />
+      ) : sel.active ? (
         <SelectionBar
           count={picked.length}
           actions={songsBulkActions(picked, list.name, {

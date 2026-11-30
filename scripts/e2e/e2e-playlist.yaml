@@ -18,11 +18,13 @@ appId: app.shiron.gan
 - assertVisible: ".*Morning circle.*"
 - assertVisible: ".*old-song.*"
 - assertVisible: ".*gan-party.*"
-# Arranging (0.18.0): a long press on a song starts it — every song gets a handle — and so does
-# "סידור". gan-party's handle is dragged up to the top, past old-song.
+# Arranging (0.18.0): a long press on a song starts it (as does "סידור") — every song gets a
+# handle — and "סיום הסידור" at the foot ends it. gan-party's handle is dragged up to the top,
+# past old-song.
 - longPressOn: "נגני old-song"
 - assertVisible: "גרירת gan-party"
 - tapOn: "סיום הסידור"
+- assertNotVisible: "גרירת gan-party"
 - tapOn: "סידור הרשימה"
 - swipe:
     from: "גרירת gan-party"
