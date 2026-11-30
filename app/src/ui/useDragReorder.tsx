@@ -76,6 +76,9 @@ class DragController {
   responder(index: number): PanResponderInstance {
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
+      // Also once the finger moves (as the player's bar does): a touch that began while the row
+      // under it was being replaced is still taken.
+      onMoveShouldSetPanResponder: () => true,
       // Once held, the list may not take the gesture over to scroll.
       onPanResponderTerminationRequest: () => false,
       onPanResponderGrant: (e) => this.grab(index, e.nativeEvent.pageY),
