@@ -11,8 +11,13 @@ appId: app.shiron.gan
 # (Earlier flows rename boker-tov and delete voice-whatsapp; gan-party keeps its name.)
 - tapOn: "נגני gan-party.*"
 # Paused at once from its row: the songs are ~40 s, and on the emulator setting the mode took
-# about that long, so the song ended before stop mode was on (CI log, 0.17.0).
-- tapOn: "השהיית gan-party.*"
+# about that long, so the song ended before stop mode was on (CI log, 0.17.0). Only if it is
+# still playing: on the iPhone simulator it sometimes stood paused already (CI, 0.18.0).
+- runFlow:
+    when:
+      visible: "השהיית gan-party.*"
+    commands:
+      - tapOn: "השהיית gan-party.*"
 - tapOn: "מתנגן: gan-party.*"
 - assertVisible: "מתנגן עכשיו"
 # Repeat starts "off" after a launch: three taps to the fourth mode, one by one.
