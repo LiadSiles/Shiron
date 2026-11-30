@@ -3,6 +3,22 @@
 Newest first. Each entry: what was decided, why, and what was rejected. Add an entry
 whenever a choice would surprise a future contributor.
 
+### 2026-11-30 — Drag to reorder a list; list shares without links beside files (0.18.0)
+
+- Owner: arranging a list a step at a time is too slow; a long press on a song should give every
+  song a small drag handle on the right. Done with React Native's own PanResponder + Animated
+  (`ui/useDragReorder.tsx`), not react-native-gesture-handler / Reanimated: no new native
+  modules (CNG, both platforms, the release pipeline), and a list is short enough that one
+  height per row and a plain FlatList suffice. In a list, a long press now arranges instead of
+  opening the song's actions — they stay on ⋮. The ▲/▼ buttons are gone; VoiceOver / TalkBack
+  keep a step at a time through the handle's adjustable actions.
+- Owner: on an iPhone a whole list went to WhatsApp as one song. WhatsApp keeps only one kind
+  when files and text arrive together (iPhone: drops the text; Android: has dropped the audio
+  and kept the text), and a list's YouTube songs went as text beside the files. Now the sheet
+  gets the files only and the links are copied to the clipboard, with a toast saying so; a list
+  of YouTube songs only still shares its links as text. Rejected: a second share sheet for the
+  links (two sheets in a row confuse), a .txt file of links (arrives as a document).
+
 ### 2026-11-23 — Stop at the end of the song: a fourth repeat mode (0.17.0)
 
 - Owner asked for a mode where a song stops at its end — not the next song, not again, not the
@@ -336,7 +352,8 @@ Owner asked for user-defined playlists assembled from the library (moved up from
 - A song appears in a list at most once (PK `playlist_id, song_id`) — a duplicate is almost
   always a mis-tap; repeat handles "play it again".
 - Reordering is ▲/▼ buttons in a "סידור" mode, not drag-and-drop: 48 pt targets, no precise
-  long-press gesture, identical on iOS and Android, no extra native library.
+  long-press gesture, identical on iOS and Android, no extra native library. **Replaced in
+  0.18.0** (see 2026-11-30): a step at a time was too slow for her.
 - Deleting a list never deletes songs; deleting a song takes it out of every list (cascade).
 - One-tap play: home shows the lists as a row of cards with a round play button; the library
   tab has "הרשימות שלי" above the categories with a "רשימה חדשה" tile; a song screen has

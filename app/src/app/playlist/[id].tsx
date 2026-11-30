@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { Animated, FlatList, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getCategory, primaryCategoryId } from '../../core/categories';
 import { textOn } from '../../core/color';
@@ -11,7 +11,8 @@ import type { SongWithCategories } from '../../core/types';
 import { renamePlaylist, setPlaylistSongs } from '../../db/repo';
 import { useLibrary } from '../../db/useLibrary';
 import { Button, CategoryBadge, EmptyState, playAll, SongRow, SongTile, T } from '../../ui/components';
-import { Icon, IconName } from '../../ui/Icon';
+import { Icon } from '../../ui/Icon';
+import { DragRow, useDragReorder } from '../../ui/useDragReorder';
 import { ActivityDock } from '../../ui/ActivityDock';
 import { MiniPlayer } from '../../ui/MiniPlayer';
 import { addToPlaylist, confirmDeletePlaylist, removeFromPlaylist } from '../../ui/menus';
@@ -27,10 +28,11 @@ const COLUMNS = 2;
 
 /**
  * One of her lists. Normally: tap a song to play from there, "נגני הכול" to play it all in her
- * order. "סידור" switches to arranging: arrows move a song, ✕ takes it out (the song stays in
- * the library). Arrows rather than drag-and-drop: big targets, no precise gestures, works the
- * same on both platforms without another library. She can also see it sorted another way (by
- * name, plays…) and in tiles; "שמירה כסדר הרשימה" makes that order hers.
+ * order. A long press on a song (or "סידור") switches to arranging: every song gets a handle ≡
+ * to drag it to its place (useDragReorder — React Native's own gestures, no extra library), and
+ * ✕ takes it out (the song stays in the library). VoiceOver / TalkBack move it a step with the
+ * handle's "up" / "down" actions. She can also see it sorted another way (by name, plays…) and
+ * in tiles; "שמירה כסדר הרשימה" makes that order hers.
  */
 export default function PlaylistScreen() {
   const { id, rename } = useLocalSearchParams<{ id: string; rename?: string }>();
@@ -44,6 +46,11 @@ export default function PlaylistScreen() {
   const sel = useSelection();
   const prefs = useStore(viewPrefs);
   const { width } = useWindowDimensions();
+  // Her order (songs deleted from the library drop out): what arranging shows and moves.
+  const ordered = list ? playlistSongs(list.songIds, lib.byId) : [];
+  const orderedIds = ordered.map((s) => s.id);
+  const move = (from: number, to: number) => list && void setPlaylistSongs(list.id, moveSong(orderedIds, from, to));
+  const drag = useDragReorder<SongWithCategories>(ordered.length, orderedIds.join(','), move);
 
   // Rows stay where they are while she is here (core/sorting steadyOrder); her own order is live.
   const shown = useRef<{ sort: string; ids: string[] } | null>(null);
@@ -61,7 +68,6 @@ export default function PlaylistScreen() {
     );
   }
 
-  const ordered = playlistSongs(list.songIds, lib.byId);
   const sort = arranging ? 'manual' : prefs.playlistSort;
   const sorted = sortSongs(ordered, sort, lib.plays);
   const songs = sort === 'manual' ? sorted : steadyOrder(sorted, shown.current?.sort === sort ? shown.current.ids : null);
@@ -79,8 +85,7 @@ export default function PlaylistScreen() {
     else setName(list.name);
   };
 
-  const move = (from: number, to: number) => setPlaylistSongs(list.id, moveSong(ordered.map((s) => s.id), from, to));
-  const remove = (songId: string) => setPlaylistSongs(list.id, ordered.map((s) => s.id).filter((x) => x !== songId));
+  const remove = (songId: string) => setPlaylistSongs(list.id, orderedIds.filter((x) => x !== songId));
   const keepOrder = async () => {
     await setPlaylistSongs(list.id, songs.map((s) => s.id));
     setViewPref({ playlistSort: 'manual' });
@@ -88,10 +93,12 @@ export default function PlaylistScreen() {
 
   const confirmDelete = () => confirmDeletePlaylist(list, () => router.back());
   const picked = songs.filter((s) => sel.ids.has(s.id));
+  // In a list, a long press arranges it (the song's actions stay on its ⋮).
+  const arrange = songs.length > 1 ? { run: () => setArranging(true), hint: 'לחיצה ארוכה מסדרת את הרשימה' } : undefined;
   const mode = (song: SongWithCategories) =>
     sel.active
       ? { select: { selected: sel.ids.has(song.id), onToggle: () => sel.toggle(song.id) } }
-      : { menu: { playlist: list, onSelect: () => sel.start(song.id) } };
+      : { menu: { playlist: list, onSelect: () => sel.start(song.id) }, longPress: arrange };
 
   const addSongs = () => router.push({ pathname: '/playlist/pick', params: { id: list.id } });
 
@@ -117,7 +124,9 @@ export default function PlaylistScreen() {
           ),
         }}
       />
+      <View ref={drag.frameRef} style={{ flex: 1 }}>
       <FlatList
+        {...(arranging ? drag.listProps : null)}
         key={tiles ? 'tiles' : 'rows'}
         data={songs}
         numColumns={tiles ? COLUMNS : 1}
@@ -161,7 +170,7 @@ export default function PlaylistScreen() {
               ) : null}
               <Button label="הוספת שירים" icon="add" kind="quiet" onPress={addSongs} style={{ flex: 1 }} />
             </View>
-            {arranging ? <T soft size={14} style={{ marginTop: space.m }}>החצים מזיזים שיר למעלה או למטה. ✕ מוציא אותו מהרשימה (הוא נשאר בספרייה).</T> : null}
+            {arranging ? <T soft size={14} style={{ marginTop: space.m }}>גררי שיר בעזרת ≡ למקום שלו. ✕ מוציא אותו מהרשימה (הוא נשאר בספרייה).</T> : null}
             {!arranging && songs.length > 1 ? (
               <View style={{ marginTop: space.l }}>
                 <ViewControls
@@ -185,10 +194,8 @@ export default function PlaylistScreen() {
           arranging ? (
             <ArrangeRow
               song={item}
-              first={index === 0}
-              last={index === songs.length - 1}
-              onUp={() => move(index, index - 1)}
-              onDown={() => move(index, index + 1)}
+              drag={drag.row(index)}
+              onStep={(by) => move(index, index + by)}
               onRemove={() => remove(item.id)}
             />
           ) : tiles ? (
@@ -209,6 +216,7 @@ export default function PlaylistScreen() {
           </Pressable>
         }
       />
+      </View>
       {sel.active ? (
         <SelectionBar
           count={picked.length}
@@ -234,51 +242,53 @@ export default function PlaylistScreen() {
   );
 }
 
-function ArrangeRow({ song, first, last, onUp, onDown, onRemove }: {
+/**
+ * A song while arranging: the handle ≡ at the start (her right) to drag it, ✕ to take it out.
+ * The handle also offers "up" / "down" to VoiceOver and TalkBack, which cannot drag.
+ */
+function ArrangeRow({ song, drag, onStep, onRemove }: {
   song: SongWithCategories;
-  first: boolean;
-  last: boolean;
-  onUp: () => void;
-  onDown: () => void;
+  drag: DragRow;
+  onStep: (by: -1 | 1) => void;
   onRemove: () => void;
 }) {
   const c = useTheme();
   const catId = primaryCategoryId(song);
   return (
-    <View style={[styles.row, { backgroundColor: c.surface, borderColor: c.line }]}>
+    <Animated.View
+      style={[
+        styles.row,
+        { backgroundColor: drag.dragging ? c.primarySoft : c.surface, borderColor: drag.dragging ? c.primary : c.line },
+        drag.dragging ? styles.lifted : null,
+        drag.style,
+      ]}
+    >
+      <View
+        {...drag.handle}
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel={`גרירת ${song.title}`}
+        accessibilityActions={[{ name: 'increment', label: 'להזיז למעלה' }, { name: 'decrement', label: 'להזיז למטה' }]}
+        onAccessibilityAction={(e) => onStep(e.nativeEvent.actionName === 'increment' ? -1 : 1)}
+        hitSlop={8}
+        style={styles.handle}
+      >
+        <Icon name="reorder-three" size={28} color={drag.dragging ? c.primary : c.inkSoft} />
+      </View>
       <CategoryBadge id={catId} size={36} />
       <View style={{ flex: 1 }}>
         <T weight="medium" numberOfLines={1}>{song.title}</T>
         <T soft size={13} numberOfLines={1}>{getCategory(catId).name}</T>
       </View>
-      <RoundButton icon="arrow-up" label={`להזיז את ${song.title} למעלה`} disabled={first} onPress={onUp} />
-      <RoundButton icon="arrow-down" label={`להזיז את ${song.title} למטה`} disabled={last} onPress={onDown} />
-      <RoundButton icon="close" label={`להוציא את ${song.title} מהרשימה`} onPress={onRemove} danger />
-    </View>
-  );
-}
-
-function RoundButton({ icon, label, onPress, disabled, danger }: {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-  danger?: boolean;
-}) {
-  const c = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [
-        styles.round,
-        { backgroundColor: danger ? c.bad + '1F' : c.surfaceAlt, opacity: disabled ? 0.3 : pressed ? 0.7 : 1 },
-      ]}
-    >
-      <Icon name={icon} size={22} color={danger ? c.bad : c.ink} />
-    </Pressable>
+      <Pressable
+        onPress={onRemove}
+        accessibilityRole="button"
+        accessibilityLabel={`להוציא את ${song.title} מהרשימה`}
+        style={({ pressed }) => [styles.round, { backgroundColor: c.bad + '1F', opacity: pressed ? 0.7 : 1 }]}
+      >
+        <Icon name="close" size={22} color={c.bad} />
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -302,5 +312,7 @@ const styles = StyleSheet.create({
     marginBottom: space.s,
   },
   round: { width: TOUCH, height: TOUCH, borderRadius: TOUCH / 2, alignItems: 'center', justifyContent: 'center' },
+  handle: { width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center', marginStart: -space.s },
+  lifted: { shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
   delete: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s, minHeight: TOUCH, marginTop: space.xxl },
 });

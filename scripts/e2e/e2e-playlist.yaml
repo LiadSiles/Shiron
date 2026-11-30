@@ -18,8 +18,15 @@ appId: app.shiron.gan
 - assertVisible: ".*Morning circle.*"
 - assertVisible: ".*old-song.*"
 - assertVisible: ".*gan-party.*"
-- tapOn: "סידור הרשימה"
-- tapOn: "להזיז את gan-party למעלה"
+# A long press arranges the list (0.18.0): every song gets a handle; gan-party's is dragged up
+# to the top, past old-song.
+- longPressOn: "נגני old-song"
+- assertVisible: "סיום הסידור"
+- swipe:
+    from: "גרירת gan-party"
+    direction: UP
+    duration: 1500
+- waitForAnimationToEnd
 - tapOn: "סיום הסידור"
 - takeScreenshot: ${VARIANT}-playlist
 - tapOn: "נגני הכול"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSongs, cleanName, MAX_NAME, moveSong, newPlaylistName, playlistSongs, songCount, toggleSong, toggleSongs, playlistColor } from '../src/core/playlists';
+import { addSongs, cleanName, dragShift, MAX_NAME, moveSong, newPlaylistName, playlistSongs, songCount, toggleSong, toggleSongs, playlistColor } from '../src/core/playlists';
 
 describe('playlists', () => {
   it('cleans names', () => {
@@ -29,6 +29,18 @@ describe('playlists', () => {
     const same = ['a', 'b'];
     expect(moveSong(same, 0, -1)).toBe(same);
     expect(moveSong(same, 1, 2)).toBe(same);
+    // Dragged across several songs at once (0.18.0).
+    expect(moveSong(['a', 'b', 'c', 'd', 'e'], 0, 3)).toEqual(['b', 'c', 'd', 'a', 'e']);
+    expect(moveSong(['a', 'b', 'c', 'd', 'e'], 4, 1)).toEqual(['a', 'e', 'b', 'c', 'd']);
+  });
+
+  it('steps rows aside while one is dragged, into the order moveSong gives', () => {
+    const ids = ['a', 'b', 'c', 'd', 'e'];
+    for (const [from, to] of [[0, 3], [4, 1], [2, 2], [1, 0]]) {
+      // Each row's place on screen during the drag = its place after the move.
+      const onScreen = ids.map((id, i) => ({ id, at: i === from ? to : i + dragShift(i, from, to) }));
+      expect(onScreen.sort((x, y) => x.at - y.at).map((r) => r.id)).toEqual(moveSong(ids, from, to));
+    }
   });
 
   it('keeps her order and drops deleted songs', () => {

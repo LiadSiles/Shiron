@@ -46,6 +46,16 @@ export function moveSong(ids: string[], from: number, to: number): string[] {
   return out;
 }
 
+/**
+ * While a row is dragged from `from` and held over `to`: how far (in rows) the row at `index`
+ * steps aside to make room — the order moveSong(ids, from, to) will give when it is let go.
+ */
+export function dragShift(index: number, from: number, to: number): number {
+  if (from < to && index > from && index <= to) return -1;
+  if (from > to && index >= to && index < from) return 1;
+  return 0;
+}
+
 /** The list's songs in her order; songs deleted from the library simply drop out. */
 export function playlistSongs<S>(songIds: string[], byId: Map<string, S>): S[] {
   return songIds.map((id) => byId.get(id)).filter((s): s is S => s !== undefined);

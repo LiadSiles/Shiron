@@ -75,6 +75,8 @@ export function statusLabel(song: SongWithCategories, ai: boolean | null): strin
 export interface SongItemMode {
   menu?: Omit<SongMenuContext, 'queue'>;
   select?: { selected: boolean; onToggle: () => void } | null;
+  /** In place of opening the song's actions on a long press (they stay on ⋮), e.g. arranging a list. */
+  longPress?: { run: () => void; hint: string };
 }
 
 /** A row's second line: the category (not "לא מסווג", which says nothing) and the state. */
@@ -100,7 +102,7 @@ export function Highlighted({ text, query, ...props }: React.ComponentProps<type
   );
 }
 
-export function SongRow({ song, queue, showCategory = true, query, menu, select }: {
+export function SongRow({ song, queue, showCategory = true, query, menu, select, longPress }: {
   song: SongWithCategories;
   queue: SongWithCategories[];
   showCategory?: boolean;
@@ -116,7 +118,7 @@ export function SongRow({ song, queue, showCategory = true, query, menu, select 
   const details = rowDetails(song, showCategory, useAiConnected());
   return (
     <Pressable
-      {...itemPress(song, queue, menu, select, playing)}
+      {...itemPress(song, queue, { menu, select, longPress }, playing)}
       style={({ pressed }) => [
         styles.row,
         {
@@ -173,7 +175,7 @@ export function SongRow({ song, queue, showCategory = true, query, menu, select 
  * A song as a square tile (the "tiles" layout): its category's colour and emoji, the title.
  * Tap = play / pause, long press or ⋮ = its actions, like SongRow.
  */
-export function SongTile({ song, queue, size, menu, select }: {
+export function SongTile({ song, queue, size, menu, select, longPress }: {
   song: SongWithCategories;
   queue: SongWithCategories[];
   size: number;
@@ -185,7 +187,7 @@ export function SongTile({ song, queue, size, menu, select }: {
   const details = rowDetails(song, true, useAiConnected());
   return (
     <Pressable
-      {...itemPress(song, queue, menu, select, mine === 'playing')}
+      {...itemPress(song, queue, { menu, select, longPress }, mine === 'playing')}
       style={({ pressed }) => [
         styles.tile,
         {
@@ -230,13 +232,7 @@ export function SongTile({ song, queue, size, menu, select }: {
 }
 
 /** A row's or tile's taps: play / open its sheet, or — selecting — check it. */
-function itemPress(
-  song: SongWithCategories,
-  queue: SongWithCategories[],
-  menu: SongItemMode['menu'],
-  select: SongItemMode['select'],
-  playing: boolean,
-) {
+function itemPress(song: SongWithCategories, queue: SongWithCategories[], { menu, select, longPress }: SongItemMode, playing: boolean) {
   if (select) {
     return {
       accessibilityRole: 'checkbox' as const,
@@ -249,9 +245,9 @@ function itemPress(
   return {
     accessibilityRole: 'button' as const,
     accessibilityLabel: playing ? `השהיית ${song.title}` : `נגני ${song.title}`,
-    accessibilityHint: 'לחיצה ארוכה פותחת את האפשרויות',
+    accessibilityHint: longPress?.hint ?? 'לחיצה ארוכה פותחת את האפשרויות',
     onPress: () => playOrOpen(song, queue),
-    onLongPress: () => showSongMenu(song, { queue, ...menu }),
+    onLongPress: longPress?.run ?? (() => showSongMenu(song, { queue, ...menu })),
   };
 }
 

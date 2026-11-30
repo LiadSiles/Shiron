@@ -160,7 +160,14 @@ textOn`). "כל השירים" is the first tile. One level only — no group hea
 
 - `playlist/[id]` — coloured header card (tap the name to rename inline), "נגני הכול",
   "הוספת שירים", the songs as normal `SongRow`s (tap plays from there, the list is the queue).
-  Header "סידור" → rows with ▲ ▼ ✕ (48 pt each); "מחיקת הרשימה" at the bottom with a confirm.
+  A long press on a song (or header "סידור") arranges the list: each row gets a drag handle ≡
+  at its start (her right) and ✕; the song's actions stay on its ⋮ (`SongItemMode.longPress`).
+  Dragging (`ui/useDragReorder.tsx`): React Native's PanResponder + Animated, no gesture
+  library; the held row follows the finger above the others (zIndex on a stable
+  `CellRendererComponent`), the rows it passes step aside (`core/playlists dragShift`, tested
+  against `moveSong`), a haptic tick per place, and the list scrolls itself near its edges. The
+  order is saved once, on letting go. VoiceOver / TalkBack: the handle is "adjustable" — up /
+  down move a step. "מחיקת הרשימה" at the bottom with a confirm.
 - `playlist/pick` (modal) — new list (name field + songs) or adding to one (`id` param): the
   library most-used first, a search field (`searchSongs`), tap toggles; the check circle shows
   the song's position in the list. Saved with one button.
