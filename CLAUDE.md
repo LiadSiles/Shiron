@@ -51,6 +51,8 @@ npm run version:bump -- minor   # when a roadmap version is reached
   publishes a GitHub Release. A new version → `v<version>` with APK **and** unsigned IPA;
   otherwise `v<version>-build.<n>` prerelease with the APK. Details and gotchas:
   `docs/wiki/build-and-release.md`.
+- While fixing, put `E2E: <flows>` in the commit message to run only those e2e flows (plus
+  their setup); the release commit runs them all.
 - Read failures through the REST API (`gh api repos/LiadSiles/shiron/actions/runs`, then
   `.../check-runs/<id>/annotations`); raw logs may be unreachable. Workflows re-emit
   compiler errors as `::error::` annotations for that reason.

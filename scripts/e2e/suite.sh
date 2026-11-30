@@ -18,6 +18,10 @@ trap '[ $DONE = 1 ] || echo "FAIL(must) $VARIANT suite.sh stopped early (line $L
 HERE=$(cd "$(dirname "$0")" && pwd)
 # ONLY="e2e-end e2e-youtube" (the workflows' "flows" input) keeps those flows and the ones
 # that set the app up for them: the first launch, opening a link, adding files, the import.
+# A pushed commit picks them with a line "E2E: e2e-playlist e2e-stop" in its message (a fix
+# checks its own flows in ~15 min instead of ~50); without one, every flow runs — as for a
+# release commit.
+ONLY=${ONLY:-$(sed -n 's/^E2E: *//p' <<<"${COMMIT_MSG:-}" | head -1)}
 SETUP=" launch open-link add-android e2e-import "
 ENTRIES=()
 while [ $# -gt 0 ] && [ "$1" != "--" ]; do

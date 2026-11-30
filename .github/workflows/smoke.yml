@@ -188,6 +188,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: End-to-end checks on an emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
         with:
           api-level: 34
           arch: x86_64

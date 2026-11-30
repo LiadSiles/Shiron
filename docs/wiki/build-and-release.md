@@ -163,7 +163,10 @@ of `app/**` (+ the FFmpeg script): a push that only changes tests or scripts reu
 ~10 minutes (iPhone: project generation + Xcode build) or ~6 (Android: Gradle). Started by
 hand, both take `flows`: only those flows run (e.g. `e2e-end e2e-youtube`), plus the ones that
 set the app up — the first launch, opening the shared links, adding the files, the import
-(`SETUP` in `suite.sh`). Mind the order the flows rely on: `e2e-search` and `e2e-background`
+(`SETUP` in `suite.sh`). Since this session's token can't dispatch, a pushed commit picks them
+the same way with a line `E2E: e2e-playlist e2e-stop` in its message (owner, 2026-11-30: a fix
+is checked in ~15 min instead of ~50, mostly the ~32 min of flows). Commits without that line —
+the release commit above all — run every flow. Mind the order the flows rely on: `e2e-search` and `e2e-background`
 look for "בוקר טוב לגן", the name `e2e-song` gives. A failure in a test's own setup (not in what
 the app does) doesn't hold a release: re-run that flow, then release. Gotchas: the macOS runners' bash is 3.2 (an empty
 array under `set -u` is an error — the first run of `suite.sh` stopped before any flow and the
