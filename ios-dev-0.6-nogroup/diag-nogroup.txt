@@ -1,13 +1,12 @@
-24/11 00:02:15 background task unavailable · 1
-24/11 00:06:33 share received · type text · 0 files · 
-24/11 00:06:33 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
+30/11 10:18:47 background task unavailable · 1
+30/11 10:21:44 share received · type text · 0 files · 
+30/11 10:21:44 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
 → Caused by: A required entitlement isn't present.
-24/11 00:06:33 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
+30/11 10:21:44 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
 → Caused by: A required entitlement isn't present.
-24/11 00:07:07 play youtube · שיר מיוטיוב · 1/1
-24/11 00:10:47 ended · שיר מיוטיוב · repeat off · youtube
-24/11 00:12:11 background task unavailable · 1
-24/11 00:12:11 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
+30/11 10:22:10 play youtube · שיר מיוטיוב · 1/1
+30/11 10:26:21 background task unavailable · 1
+30/11 10:26:21 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
 → Caused by: A required entitlement isn't present.
-24/11 00:12:11 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
+30/11 10:26:21 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
 → Caused by: A required entitlement isn't present.
