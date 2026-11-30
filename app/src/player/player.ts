@@ -387,12 +387,7 @@ async function parkAtEnd() {
   const index = state().index;
   const song = state().queue[index];
   if (!p || !song || isYoutube(song)) return;
-  const run = runSlots(audioFlags(), index);
-  slots = run;
-  expectIndex = slots.indexOf(index);
-  p.clear();
-  for (const i of slots) p.add({ uri: resolveStored(state().queue[i].playableUri!).uri });
-  p.skipTo(slots.indexOf(index));
+  loadNative(p, runSlots(audioFlags(), index), index);
   // And to 0 on the queue the bar's seeks use: on Android seekTo runs on another native queue
   // than clear/add/skipTo, so a seek from the bar could land after the reload and park the song
   // near its end — play then ended it again within seconds (CI log, 0.16.2).
@@ -488,12 +483,8 @@ async function startAt(target: number) {
     await requestNotificationPermissionsAsync().catch(() => undefined);
   }
   const run = runSlots(audioFlags(), index);
-  slots = appActive ? run : backgroundSlots(run, audioFlags(), state().repeat);
-  diag('play', song.title, `${index + 1}/${state().queue.length}`, `native ${slots.length}`);
-  expectIndex = slots.indexOf(index);
-  p.clear();
-  for (const i of slots) p.add({ uri: resolveStored(state().queue[i].playableUri!).uri });
-  p.skipTo(slots.indexOf(index));
+  loadNative(p, appActive ? run : backgroundSlots(run, audioFlags(), state().repeat), index);
+  diag('play', song.title, `${index + 1}/${state().queue.length}`, `native ${slots!.length}`);
   setLoop(p, loopFor(state().repeat));
   p.volume = 1;
   p.play();
@@ -778,6 +769,18 @@ export function upNext(): QueueSong[] {
   return s.queue.slice(s.index + 1, upNextAt(s.queue, s.index));
 }
 
+/** The native player's source for the song at this queue position. */
+const sourceAt = (i: number) => ({ uri: resolveStored(state().queue[i].playableUri!).uri });
+
+/** Loads these queue positions into the native player, in order, standing on queue position `at`. */
+function loadNative(p: AudioPlaylist, positions: number[], at: number) {
+  slots = positions;
+  expectIndex = positions.indexOf(at);
+  p.clear();
+  for (const i of positions) p.add(sourceAt(i));
+  p.skipTo(expectIndex);
+}
+
 /**
  * The queue changed after the current song: the native playlist drops what it had loaded after
  * it and takes what follows now, without touching the song playing.
@@ -791,7 +794,7 @@ function rebuildAhead() {
   const run = runSlots(audioFlags(), state().index);
   const want = appActive ? run : backgroundSlots(run, audioFlags(), state().repeat);
   const tail = want.slice(want.indexOf(state().index) + 1);
-  for (const i of tail) p.add({ uri: resolveStored(state().queue[i].playableUri!).uri });
+  for (const i of tail) p.add(sourceAt(i));
   slots = [...slots.slice(0, cur + 1), ...tail];
   setLoop(p, loopFor(state().repeat));
 }
@@ -858,12 +861,8 @@ async function onBackground() {
     if (!ahead.length) return;
     const p = await ensurePlayer();
     if (appActive || !isYoutube(state().song)) return; // she came back meanwhile
-    slots = ahead;
     standby = true;
-    expectIndex = 0;
-    p.clear();
-    for (const i of ahead) p.add({ uri: resolveStored(state().queue[i].playableUri!).uri });
-    p.skipTo(0);
+    loadNative(p, ahead, ahead[0]);
     setLoop(p, loopFor(state().repeat));
     showOnLockScreen(p, state().queue[ahead[0]]);
     diag('background: next on the lock screen', state().queue[ahead[0]].title);
@@ -873,7 +872,7 @@ async function onBackground() {
   // Every audio song ahead goes into the native list, so the end of a song and the lock
   // screen's "next" carry on past YouTube songs.
   const more = backgroundSlots(slots, audioFlags(), state().repeat).slice(slots.length);
-  for (const i of more) player.add({ uri: resolveStored(state().queue[i].playableUri!).uri });
+  for (const i of more) player.add(sourceAt(i));
   slots = [...slots, ...more];
   setLoop(player, loopFor(state().repeat));
 }

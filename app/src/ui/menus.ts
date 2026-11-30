@@ -9,6 +9,7 @@ import { diag } from '../diag/log';
 import { deleteStored } from '../ingest/storage';
 import { currentSongId, forgetSong, playNext } from '../player/player';
 import { SheetAction, showActions } from './ActionSheet';
+import type { BulkAction } from './selection';
 import { playAll, playOrOpen } from './play';
 import { shareSong, shareSongs } from './share';
 import { toast } from './toast';
@@ -118,12 +119,25 @@ async function queueNext(song: SongWithCategories) {
   }
 }
 
-export function openSong(id: string) {
+function openSong(id: string) {
   router.push({ pathname: '/song/[id]', params: { id } });
 }
 
 function openPlaylistScreen(id: string, rename = false) {
   router.push({ pathname: '/playlist/[id]', params: rename ? { id, rename: '1' } : { id } });
+}
+
+/**
+ * The selection bar's actions for the songs checked (category and list screens): play them, put
+ * them in a list, share them under `name` — then the screen's own last action (delete / take out).
+ */
+export function songsBulkActions(picked: SongWithCategories[], name: string, last: BulkAction): BulkAction[] {
+  return [
+    { icon: 'play', label: 'נגני', onPress: () => void playAll(picked.filter(canStart)) },
+    { icon: 'list', label: 'לרשימה', onPress: () => addToPlaylist(picked.map((s) => s.id)) },
+    { icon: 'share-outline', label: 'שיתוף', onPress: () => void shareSongs(name, picked) },
+    last,
+  ];
 }
 
 /** "Add to list" for one song or several (playlist/add takes them all). */

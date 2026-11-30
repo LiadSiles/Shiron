@@ -11,7 +11,7 @@ import { Button, CategoryBadge, EmptyState, playAll, SongRow, SongTile, T } from
 import { Icon } from '../../ui/Icon';
 import { ActivityDock } from '../../ui/ActivityDock';
 import { MiniPlayer } from '../../ui/MiniPlayer';
-import { addToPlaylist, confirmDeleteSongs } from '../../ui/menus';
+import { confirmDeleteSongs, songsBulkActions } from '../../ui/menus';
 import { SelectButton, selectionHeader, SelectionBar, useSelection } from '../../ui/selection';
 import { shareSongs } from '../../ui/share';
 import { ShareButton } from '../../ui/ShareButton';
@@ -125,12 +125,12 @@ export default function CategoryScreen() {
       {sel.active ? (
         <SelectionBar
           count={picked.length}
-          actions={[
-            { icon: 'play', label: 'נגני', onPress: () => void playAll(picked.filter(canStart)) },
-            { icon: 'list', label: 'לרשימה', onPress: () => addToPlaylist(picked.map((s) => s.id)) },
-            { icon: 'share-outline', label: 'שיתוף', onPress: () => void shareSongs(title, picked) },
-            { icon: 'trash-outline', label: 'מחיקה', danger: true, onPress: () => confirmDeleteSongs(picked, sel.end) },
-          ]}
+          actions={songsBulkActions(picked, title, {
+            icon: 'trash-outline',
+            label: 'מחיקה',
+            danger: true,
+            onPress: () => confirmDeleteSongs(picked, sel.end),
+          })}
         />
       ) : (
         <>

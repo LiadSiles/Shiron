@@ -252,7 +252,7 @@ function itemPress(song: SongWithCategories, queue: SongWithCategories[], { menu
 }
 
 /** Selected or not, in selection mode: a filled circle with a tick, or an empty ring. */
-export function CheckCircle({ checked }: { checked: boolean }) {
+function CheckCircle({ checked }: { checked: boolean }) {
   const c = useTheme();
   return (
     <View
