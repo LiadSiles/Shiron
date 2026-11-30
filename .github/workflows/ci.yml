@@ -28,6 +28,13 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - run: npm ci
       - run: npm run typecheck
+      # ESLint (eslint-config-expo), no warnings allowed; the file:line goes into the annotation.
+      - name: Lint
+        run: |
+          if ! npx eslint . --max-warnings 0 > lint.log 2>&1; then
+            grep -vE '^\s*$' lint.log | while IFS= read -r line; do echo "::error::${line}"; done
+            exit 1
+          fi
       # Failures are re-emitted as annotations, readable through the checks API when raw
       # logs aren't (github-actions reporter for assertions, the log tail for setup errors).
       - name: Test

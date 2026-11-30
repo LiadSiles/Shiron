@@ -1,135 +1,168 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, FlatList, FlatListProps, GestureResponderHandlers, PanResponder, PanResponderInstance, View } from 'react-native';
 import { dragShift } from '../core/playlists';
-import { Animated, FlatList, FlatListProps, GestureResponderHandlers, PanResponder, View } from 'react-native';
 
-/** How close to the list's top or bottom edge (pt) a dragged row makes the list scroll, and how fast. */
+/** How close to the list's top or bottom edge (pt) a held row makes the list scroll, and how fast. */
 const EDGE = 72;
 const SCROLL_STEP = 10;
 
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
+type Held = { from: number; to: number } | null;
 type CellProps = React.ComponentProps<NonNullable<FlatListProps<unknown>['CellRendererComponent']>>;
 
 export interface DragRow {
-  /** Moves the row: the dragged one follows the finger, the others make room. */
+  /** Moves the row: the held one follows the finger, the others make room. */
   style: object;
-  /** For the handle: touching it starts the drag at once (no long press needed on it). */
+  /** For the handle: touching it starts the drag at once. */
   handle: GestureResponderHandlers;
   dragging: boolean;
 }
 
 /**
+ * One drag at a time, between frames: the finger, the list's scroll, the rows' offsets. Plain
+ * mutable state outside React, so the gesture handlers stay the same objects for a whole drag;
+ * React hears only when the place the row would drop at changes (`setHeld`).
+ */
+class DragController {
+  count = 0;
+  onMove: (from: number, to: number) => void = () => undefined;
+  readonly dy = new Animated.Value(0);
+  private readonly shifts = new Map<number, Animated.Value>();
+  private from = -1;
+  private to = -1;
+  /** The row being dragged, until the new order is on screen. */
+  held = -1;
+  rowH = 0;
+  offset = 0;
+  private startOffset = 0;
+  contentH = 0;
+  private maxOffset = 0;
+  private top = 0;
+  private height = 0;
+  private gestureDy = 0;
+  private pageY = 0;
+  private raf = 0;
+
+  constructor(
+    private readonly setHeld: (h: Held) => void,
+    private readonly list: React.RefObject<FlatList<unknown> | null>,
+    private readonly frame: React.RefObject<React.ComponentRef<typeof View> | null>,
+  ) {}
+
+  shiftOf(index: number): Animated.Value {
+    let v = this.shifts.get(index);
+    if (!v) this.shifts.set(index, (v = new Animated.Value(0)));
+    return v;
+  }
+
+  /** The rows between where it was and where it is held glide out of the way. */
+  makeRoom({ from, to }: { from: number; to: number }) {
+    for (let i = 0; i < this.count; i++) {
+      if (i !== from) Animated.timing(this.shiftOf(i), { toValue: dragShift(i, from, to) * this.rowH, duration: 140, useNativeDriver: true }).start();
+    }
+  }
+
+  /** Every row back to its own place at once (the new order is on screen, or nothing moved). */
+  settle = () => {
+    this.dy.setValue(0);
+    this.shifts.forEach((v) => v.setValue(0));
+    this.held = -1;
+    this.setHeld(null);
+  };
+
+  responder(index: number): PanResponderInstance {
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      // Once held, the list may not take the gesture over to scroll.
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: (e) => this.grab(index, e.nativeEvent.pageY),
+      onPanResponderMove: (_e, s) => {
+        this.gestureDy = s.dy;
+        this.pageY = s.moveY;
+        this.follow();
+      },
+      onPanResponderRelease: () => this.release(true),
+      onPanResponderTerminate: () => this.release(false),
+    });
+  }
+
+  private grab(index: number, pageY: number) {
+    this.from = this.to = this.held = index;
+    this.gestureDy = 0;
+    this.startOffset = this.offset;
+    this.pageY = pageY;
+    this.frame.current?.measureInWindow((_x, y, _w, h) => {
+      this.top = y;
+      this.height = h;
+      this.maxOffset = Math.max(0, this.contentH - h);
+    });
+    this.setHeld({ from: index, to: index });
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    this.raf = requestAnimationFrame(this.autoScroll);
+  }
+
+  private follow() {
+    const d = this.gestureDy + (this.offset - this.startOffset);
+    this.dy.setValue(d);
+    const to = clamp(this.from + Math.round(d / (this.rowH || 1)), 0, this.count - 1);
+    if (to !== this.to) {
+      this.to = to;
+      this.setHeld({ from: this.from, to });
+      void Haptics.selectionAsync();
+    }
+  }
+
+  /** Near the top or bottom edge, the list scrolls under the held row. */
+  private autoScroll = () => {
+    const speed = this.pageY < this.top + EDGE ? -SCROLL_STEP : this.pageY > this.top + this.height - EDGE ? SCROLL_STEP : 0;
+    const next = clamp(this.offset + speed, 0, this.maxOffset);
+    if (next !== this.offset) {
+      this.offset = next;
+      this.list.current?.scrollToOffset({ offset: next, animated: false });
+      this.follow();
+    }
+    this.raf = requestAnimationFrame(this.autoScroll);
+  };
+
+  private release(commit: boolean) {
+    cancelAnimationFrame(this.raf);
+    const { from, to } = this;
+    this.from = -1;
+    if (commit && from !== to) {
+      this.onMove(from, to);
+      setTimeout(() => this.held === from && this.settle(), 1500); // the new order never arrived
+    } else {
+      Animated.spring(this.dy, { toValue: 0, useNativeDriver: true }).start();
+      this.shifts.forEach((v) => v.setValue(0));
+      this.held = -1;
+      this.setHeld(null);
+    }
+  }
+}
+
+/**
  * Drag-and-drop ordering for a FlatList of rows of one height, with React Native's own
  * PanResponder and Animated — no gesture library. The list scrolls by itself while a row is held
- * near its edge. `onMove(from, to)` is called once, when the row is let go; `orderKey` (the ids
- * in order) tells it the new order has arrived, so rows never flash back to the old one.
+ * near its edge. `onMove(from, to)` is called once, when the row is let go; `orderKey` (the ids in
+ * order) tells it the new order has arrived, so rows never flash back to the old one.
  */
 export function useDragReorder<T>(count: number, orderKey: string, onMove: (from: number, to: number) => void) {
   const listRef = useRef<FlatList<T>>(null);
   const frameRef = useRef<React.ComponentRef<typeof View>>(null);
-  const [held, setHeld] = useState<{ from: number; to: number } | null>(null);
-  const dy = useRef(new Animated.Value(0)).current;
-  const shifts = useRef(new Map<number, Animated.Value>()).current;
-  const g = useRef({ from: -1, to: -1, rowH: 0, offset: 0, startOffset: 0, contentH: 0, maxOffset: 0, top: 0, height: 0, gestureDy: 0, pageY: 0, raf: 0, held: -1 }).current;
-  const live = useRef({ count, onMove }).current;
-  live.count = count;
-  live.onMove = onMove;
+  const [held, setHeld] = useState<Held>(null);
+  const [drag] = useState(() => new DragController(setHeld, listRef as React.RefObject<FlatList<unknown> | null>, frameRef));
+  drag.count = count;
+  drag.onMove = onMove;
 
-  const shiftOf = (index: number) => {
-    let v = shifts.get(index);
-    if (!v) shifts.set(index, (v = new Animated.Value(0)));
-    return v;
-  };
-
-  // The rows in between glide out of the way as the held row passes them.
   useEffect(() => {
-    if (!held) return;
-    for (let i = 0; i < count; i++) {
-      if (i === held.from) continue;
-      Animated.timing(shiftOf(i), { toValue: dragShift(i, held.from, held.to) * g.rowH, duration: 140, useNativeDriver: true }).start();
-    }
-  }, [held, count]);
+    if (held) drag.makeRoom(held);
+  }, [drag, held]);
+  // The new order is on screen: every row back to its own place.
+  useEffect(() => drag.settle(), [drag, orderKey]);
 
-  const settle = () => {
-    dy.setValue(0);
-    shifts.forEach((v) => v.setValue(0));
-    g.held = -1;
-    setHeld(null);
-  };
-  // The new order is on screen: everything back to its own place, without animating.
-  useEffect(settle, [orderKey]);
-
-  const follow = () => {
-    const d = g.gestureDy + (g.offset - g.startOffset);
-    dy.setValue(d);
-    const to = clamp(g.from + Math.round(d / (g.rowH || 1)), 0, live.count - 1);
-    if (to !== g.to) {
-      g.to = to;
-      setHeld({ from: g.from, to });
-      void Haptics.selectionAsync();
-    }
-  };
-
-  // Near the top or bottom edge, the list scrolls under the held row.
-  const autoScroll = () => {
-    const speed = g.pageY < g.top + EDGE ? -SCROLL_STEP : g.pageY > g.top + g.height - EDGE ? SCROLL_STEP : 0;
-    const next = clamp(g.offset + speed, 0, g.maxOffset);
-    if (next !== g.offset) {
-      g.offset = next;
-      listRef.current?.scrollToOffset({ offset: next, animated: false });
-      follow();
-    }
-    g.raf = requestAnimationFrame(autoScroll);
-  };
-
-  const release = (commit: boolean) => {
-    cancelAnimationFrame(g.raf);
-    const { from, to } = g;
-    g.from = -1;
-    if (commit && from !== to) {
-      live.onMove(from, to);
-      setTimeout(() => g.held === from && settle(), 1500); // the order never came back changed
-    } else {
-      Animated.spring(dy, { toValue: 0, useNativeDriver: true }).start();
-      shifts.forEach((v) => v.setValue(0));
-      g.held = -1;
-      setHeld(null);
-    }
-  };
-
-  const responders = useMemo(
-    () =>
-      Array.from({ length: count }, (_, index) =>
-        PanResponder.create({
-          onStartShouldSetPanResponder: () => true,
-          // Once held, the list may not take the gesture over to scroll.
-          onPanResponderTerminationRequest: () => false,
-          onPanResponderGrant: (e) => {
-            g.from = g.to = g.held = index;
-            g.gestureDy = 0;
-            g.startOffset = g.offset;
-            g.pageY = e.nativeEvent.pageY;
-            frameRef.current?.measureInWindow((_x, y, _w, h) => {
-              g.top = y;
-              g.height = h;
-              g.maxOffset = Math.max(0, g.contentH - h);
-            });
-            setHeld({ from: index, to: index });
-            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            g.raf = requestAnimationFrame(autoScroll);
-          },
-          onPanResponderMove: (_e, s) => {
-            g.gestureDy = s.dy;
-            g.pageY = s.moveY;
-            follow();
-          },
-          onPanResponderRelease: () => release(true),
-          onPanResponderTerminate: () => release(false),
-        }),
-      ),
-    [count],
-  );
+  const responders = useMemo(() => Array.from({ length: count }, (_, i) => drag.responder(i)), [drag, count]);
 
   // One stable cell component (a new one each render would remount every row mid-drag). It
   // draws the held row above the rows it passes — zIndex on the cell, not the row — and measures
@@ -142,26 +175,26 @@ export function useDragReorder<T>(count: number, orderKey: string, onMove: (from
             {...rest}
             onLayout={(e) => {
               onLayout?.(e);
-              if (!g.rowH) g.rowH = e.nativeEvent.layout.height;
+              if (!drag.rowH) drag.rowH = e.nativeEvent.layout.height;
             }}
-            style={[style, g.held === index ? { zIndex: 10, elevation: 10 } : null]}
+            style={[style, drag.held === index ? { zIndex: 10, elevation: 10 } : null]}
           />
         );
       },
-    [],
+    [drag],
   );
 
   return {
-    /** Spread on the FlatList (and wrap it in `frameRef`'s View). */
+    /** Spread on the FlatList (wrapped in a View with `frameRef`). */
     listProps: {
       ref: listRef,
       scrollEnabled: !held,
       scrollEventThrottle: 16,
       onScroll: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
-        g.offset = e.nativeEvent.contentOffset.y;
+        drag.offset = e.nativeEvent.contentOffset.y;
       },
       onContentSizeChange: (_w: number, h: number) => {
-        g.contentH = h;
+        drag.contentH = h;
       },
       CellRendererComponent: Cell,
       extraData: held,
@@ -172,7 +205,7 @@ export function useDragReorder<T>(count: number, orderKey: string, onMove: (from
       return {
         dragging,
         handle: responders[index]?.panHandlers ?? {},
-        style: { transform: [{ translateY: dragging ? dy : shiftOf(index) }] },
+        style: { transform: [{ translateY: dragging ? drag.dy : drag.shiftOf(index) }] },
       };
     },
   };

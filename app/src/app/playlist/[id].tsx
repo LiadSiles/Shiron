@@ -15,7 +15,7 @@ import { Icon } from '../../ui/Icon';
 import { DragRow, useDragReorder } from '../../ui/useDragReorder';
 import { ActivityDock } from '../../ui/ActivityDock';
 import { MiniPlayer } from '../../ui/MiniPlayer';
-import { addToPlaylist, confirmDeletePlaylist, removeFromPlaylist } from '../../ui/menus';
+import { confirmDeletePlaylist, removeFromPlaylist, songsBulkActions } from '../../ui/menus';
 import { SelectButton, selectionHeader, SelectionBar, useSelection } from '../../ui/selection';
 import { shareSongs } from '../../ui/share';
 import { ShareButton } from '../../ui/ShareButton';
@@ -55,9 +55,10 @@ export default function PlaylistScreen() {
   // Rows stay where they are while she is here (core/sorting steadyOrder); her own order is live.
   const shown = useRef<{ sort: string; ids: string[] } | null>(null);
 
+  const listName = list?.name;
   useEffect(() => {
-    if (list && !editingName) setName(list.name);
-  }, [list?.name, editingName]);
+    if (listName !== undefined && !editingName) setName(listName);
+  }, [listName, editingName]);
 
   if (!list) {
     return (
@@ -220,17 +221,12 @@ export default function PlaylistScreen() {
       {sel.active ? (
         <SelectionBar
           count={picked.length}
-          actions={[
-            { icon: 'play', label: 'נגני', onPress: () => void playAll(picked.filter(canStart)) },
-            { icon: 'list', label: 'לרשימה', onPress: () => addToPlaylist(picked.map((s) => s.id)) },
-            { icon: 'share-outline', label: 'שיתוף', onPress: () => void shareSongs(list.name, picked) },
-            {
-              icon: 'remove-circle-outline',
-              label: 'הוצאה',
-              danger: true,
-              onPress: () => void removeFromPlaylist(list, picked.map((s) => s.id)).then(sel.end),
-            },
-          ]}
+          actions={songsBulkActions(picked, list.name, {
+            icon: 'remove-circle-outline',
+            label: 'הוצאה',
+            danger: true,
+            onPress: () => void removeFromPlaylist(list, picked.map((s) => s.id)).then(sel.end),
+          })}
         />
       ) : (
         <>

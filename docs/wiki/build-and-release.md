@@ -64,6 +64,14 @@ target `Shiron` (`ios/Shiron/`).
 
 ## CI (`.github/workflows/ci.yml`)
 
+- **Lint (0.18.0).** ESLint with `eslint-config-expo` (`app/eslint.config.js`), zero warnings,
+  in `npm run check` and in CI (each finding becomes an `::error::` annotation). Three
+  React-Compiler rules are off — `react-hooks/refs`, `set-state-in-effect`, `immutability`:
+  the compiler isn't enabled, and they flag React Native's documented
+  `useRef(new Animated.Value(0)).current`. The rest found a hook started from inside a
+  component (`useLibrary`), a doubled import and some dependency lists that didn't say what
+  the effect read; all fixed rather than silenced.
+
 Push to `main`/`dev/**` and PRs: app typecheck + tests + `expo prebuild --clean` with
 assertions on the generated config (background audio, share extension incl. movies, media
 playback service, audio/video intent filters, signing, the audio module autolinked on both

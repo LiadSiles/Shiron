@@ -215,14 +215,17 @@ function YouTubeSlot() {
   const ref = useRef<ViewInstance>(null);
   const focused = useRef(false);
   const insets = useSafeAreaInsets();
-  const measure = () =>
-    ref.current?.measureInWindow((x, y, width, height) => {
-      if (!focused.current || width <= 0 || height <= 0) return;
-      if (Math.abs(height - (width * 9) / 16) > 3 || y < insets.top + HEADER_MIN) return;
-      const f = youtubeView.get().frame;
-      if (f && f.x === x && f.y === y && f.width === width && f.height === height) return;
-      youtubeView.set({ frame: { x, y, width, height }, closed: false });
-    });
+  const measure = useCallback(
+    () =>
+      ref.current?.measureInWindow((x, y, width, height) => {
+        if (!focused.current || width <= 0 || height <= 0) return;
+        if (Math.abs(height - (width * 9) / 16) > 3 || y < insets.top + HEADER_MIN) return;
+        const f = youtubeView.get().frame;
+        if (f && f.x === x && f.y === y && f.width === width && f.height === height) return;
+        youtubeView.set({ frame: { x, y, width, height }, closed: false });
+      }),
+    [insets.top],
+  );
   useFocusEffect(
     useCallback(() => {
       focused.current = true;
@@ -233,7 +236,7 @@ function YouTubeSlot() {
         clearInterval(timer);
         youtubeView.set({ frame: null });
       };
-    }, []),
+    }, [measure]),
   );
   return (
     <View style={{ paddingHorizontal: space.l, paddingTop: space.l }}>

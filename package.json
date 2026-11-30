@@ -6,7 +6,8 @@
     "install:all": "npm ci --prefix app",
     "test": "npm test --prefix app",
     "typecheck": "npm run typecheck --prefix app",
-    "check": "npm run typecheck && npm test",
+    "lint": "npm run lint --prefix app",
+    "check": "npm run typecheck && npm run lint && npm test",
     "test:ios-audio": "bash app/modules/shiron-audio/swift-tests/run.sh",
     "version:bump": "node scripts/bump-version.mjs"
   },

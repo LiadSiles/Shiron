@@ -38,7 +38,7 @@ already taken and why).
 
 ```bash
 npm run install:all     # app dependencies
-npm run check           # typecheck + unit tests
+npm run check           # typecheck + lint (ESLint, zero warnings) + unit tests
 npm run test:ios-audio  # audio module on a Mac (Swift package + fixtures)
 npm run version:bump -- minor   # when a roadmap version is reached
 ```
@@ -132,5 +132,9 @@ docs/wiki/                   engineering knowledge (this is for you)
 - The audio algorithm (`LoudnessPlan`) exists in Swift and Kotlin: change both, and both tests.
   A new format = a fixture in `modules/shiron-audio/fixtures/` + its expectation in both tests.
 - No dead code: remove what nothing calls (git history keeps it).
+- Short and without repetition: a second copy of the same lines becomes one function or
+  component (e.g. `ui/choice.tsx`, `songsBulkActions`, the player's `loadNative`); logic that
+  is not React stays out of components (a hook or a small class, like `useDragReorder`'s
+  controller). ESLint must pass with no warnings — fix the code rather than disabling a rule.
 - Prefer verifying over assuming: run the code, the tests, or a prebuild; for device-only
   behaviour, say plainly that it is untested on a device.

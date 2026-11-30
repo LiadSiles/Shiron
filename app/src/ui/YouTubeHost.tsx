@@ -59,9 +59,26 @@ export function YouTubeHost() {
     pos.setValue(frame ? { x: frame.x, y: frame.y } : corners[corner]);
   }, [frame, corner, corners, pos]);
 
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
+  const pan = useMemo(() => {
+    function settle(dx: number, dy: number) {
+      pos.flattenOffset();
+      const all = cornersRef.current;
+      const from = all[youtubeView.get().corner];
+      const cx = from.x + dx + PIP_W / 2;
+      const cy = from.y + dy + (PIP_H + BAR_H) / 2;
+      let best: PipCorner = 'bottom-end';
+      let bestD = Infinity;
+      for (const k of Object.keys(all) as PipCorner[]) {
+        const d = (all[k].x + PIP_W / 2 - cx) ** 2 + (all[k].y + (PIP_H + BAR_H) / 2 - cy) ** 2;
+        if (d < bestD) [best, bestD] = [k, d];
+      }
+      Animated.spring(pos, { toValue: all[best], useNativeDriver: false, bounciness: 4 }).start(() => {
+        dragging.current = false;
+      });
+      youtubeView.set({ corner: best });
+    }
+
+    return PanResponder.create({
         onStartShouldSetPanResponder: () => false,
         // Capture, so a drag that starts on ⤢ or ✕ still moves the window instead of tapping.
         onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > DRAG_SLOP || Math.abs(g.dy) > DRAG_SLOP,
@@ -73,27 +90,9 @@ export function YouTubeHost() {
         onPanResponderMove: Animated.event([null, { dx: pos.x, dy: pos.y }], { useNativeDriver: false }),
         onPanResponderRelease: (_, g) => settle(g.dx, g.dy),
         onPanResponderTerminate: (_, g) => settle(g.dx, g.dy),
-      }),
-    [],
-  );
+      });
+  }, [pos]);
 
-  function settle(dx: number, dy: number) {
-    pos.flattenOffset();
-    const all = cornersRef.current;
-    const from = all[youtubeView.get().corner];
-    const cx = from.x + dx + PIP_W / 2;
-    const cy = from.y + dy + (PIP_H + BAR_H) / 2;
-    let best: PipCorner = 'bottom-end';
-    let bestD = Infinity;
-    for (const k of Object.keys(all) as PipCorner[]) {
-      const d = (all[k].x + PIP_W / 2 - cx) ** 2 + (all[k].y + (PIP_H + BAR_H) / 2 - cy) ** 2;
-      if (d < bestD) [best, bestD] = [k, d];
-    }
-    Animated.spring(pos, { toValue: all[best], useNativeDriver: false, bounciness: 4 }).start(() => {
-      dragging.current = false;
-    });
-    youtubeView.set({ corner: best });
-  }
 
   if (!videoId || closed) return null;
 

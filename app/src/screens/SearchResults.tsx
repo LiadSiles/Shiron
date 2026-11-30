@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { relatedWords } from '../api/ai';
 import { connectedProviders } from '../api/keys';
@@ -52,8 +52,11 @@ export function SearchResults({ lib, query, setQuery, submitted }: {
     setRecent(next);
     setSetting(RECENT_KEY, JSON.stringify(next));
   };
+  // On each submit (the count changes), the query as it is then — not on every letter typed.
+  const latest = useRef({ query, remember });
+  latest.current = { query, remember };
   useEffect(() => {
-    if (submitted) remember(query);
+    if (submitted) latest.current.remember(latest.current.query);
   }, [submitted]);
 
   const clearRecent = () => {

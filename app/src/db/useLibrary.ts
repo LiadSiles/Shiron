@@ -39,13 +39,17 @@ async function load() {
   loadingNow = false;
 }
 
+/** Loads the library once, and again after every change. */
+function startOnce() {
+  if (started) return;
+  started = true;
+  onLibraryChange(() => void load());
+  void load();
+}
+
 /** The whole library, kept current: loads on first use and again after every change. */
 export function useLibrary(): LibraryState {
-  if (!started) {
-    started = true;
-    onLibraryChange(() => void load());
-    void load();
-  }
+  startOnce();
   return useStore(libraryStore, (s) => s.lib);
 }
 
