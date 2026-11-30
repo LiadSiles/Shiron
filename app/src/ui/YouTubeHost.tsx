@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { closeYoutube, PipCorner, showPlayer, usePlayerSelect, youtubeView } from '../player/player';
+import { closeYoutube, usePlayerSelect } from '../player/player';
+import { PipCorner, showPlayer, youtubeView } from '../player/screens';
 import { Icon } from './Icon';
 import { cardShadow, radius, space, useTheme } from './theme';
 import { useStore } from './useStore';

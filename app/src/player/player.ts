@@ -1,27 +1,25 @@
-import { playerRoute } from '../core/playerNav';
 import {
-  AudioLockScreenOptions,
   AudioPlaylist,
   AudioPlaylistStatus,
   createAudioPlaylist,
   requestNotificationPermissionsAsync,
   setAudioModeAsync,
 } from 'expo-audio';
-import { Asset } from 'expo-asset';
-import { router } from 'expo-router';
 import { AppState, Platform } from 'react-native';
-import { getCategory, primaryCategoryId, UNSORTED_ID } from '../core/categories';
 import { createStore } from '../core/store';
 import {
   afterEnd, audioAhead, backgroundSlots, foregroundSlots, nativeLoop, nextIndex, nextRepeat, passedOver, previousIndex, Queued,
   RepeatMode, runSlots, upNextAt, upNextCount, withoutPlayedOnce, withoutQueueIndex, withQueueInsert,
 } from '../core/queue';
 import type { SongWithCategories } from '../core/types';
-import { getSong, onLibraryChange, recordPlay } from '../db/repo';
+import { getSong, onLibraryChange } from '../db/repo';
 import { diag } from '../diag/log';
 import { resolveStored } from '../ingest/storage';
 import { toast } from '../ui/toast';
 import { useStore } from '../ui/useStore';
+import { dropSession, finishSession, startSession, track } from './listening';
+import { lockScreenSong, showOnLockScreen, updateLockScreen } from './lockScreen';
+import { showPlayer, youtubeView } from './screens';
 
 /** A song in the queue; `once` = she asked to hear it next (core/queue → Queued). */
 export type QueueSong = SongWithCategories & Queued;
@@ -102,69 +100,16 @@ let expectIndex: number | null = null;
 let ended = false;
 let notificationsAsked = false;
 
-const LOCK_SCREEN: AudioLockScreenOptions = {
-  showNextTrack: true,
-  showPreviousTrack: true,
-  isLiveStream: false, // keeps the seek bar in the notification
-};
 
-/** The song the lock screen shows (in standby: the next audio song, not the YouTube one). */
-let lockScreenSong: SongWithCategories | null = null;
 
-/**
- * Android also gets a repeat button there (our expo-audio patch draws it from `repeatMode` and
- * reports a press as `remoteRepeat`). iOS has no such button since iOS 16 — see player.md.
- */
-function lockScreenOptions(): AudioLockScreenOptions {
-  if (Platform.OS !== 'android') return LOCK_SCREEN;
-  return { ...LOCK_SCREEN, repeatMode: state().repeat } as AudioLockScreenOptions;
-}
 
-function showOnLockScreen(p: AudioPlaylist, song: SongWithCategories) {
-  lockScreenSong = song;
-  p.setActiveForLockScreen(true, lockScreenInfo(song), lockScreenOptions());
-}
-
-/** Listening-time accounting for the ranking (audio and YouTube alike). */
-let session: { songId: string; startedAt: number; listened: number; lastTime: number } | null = null;
-
-/**
- * The lock screen and notification: the song, "<category> · PlayGan" under it (or just
- * "PlayGan"), and the app's own picture — so it is clearly PlayGan playing, not an empty grey
- * square (0.16.0).
- */
-function lockScreenInfo(song: SongWithCategories) {
-  const catId = primaryCategoryId(song);
-  const category = catId !== UNSORTED_ID ? getCategory(catId).name : null;
-  return {
-    title: song.title,
-    artist: category ? `${category} · PlayGan` : 'PlayGan',
-    albumTitle: 'PlayGan',
-    ...(artworkUrl ? { artworkUrl } : {}),
-  };
-}
-
-/** The app's icon as a local file for the lock screen's picture (null until it is ready). */
-let artworkUrl: string | null = null;
-Asset.fromModule(require('../../assets/icon.png'))
-  .downloadAsync()
-  .then((a) => {
-    const url = a.localUri ?? a.uri;
-    // Native code parses it as a URL. In an Android release build the asset is a resource
-    // name ("assets_icon"), which made every song fail to start (CI, 0.16.0 candidate): only a
-    // real file/web URL is passed — on Android the notification shows the app icon anyway.
-    if (/^(file|https?):\/\//.test(url)) artworkUrl = url;
-    else diag('lock screen artwork skipped', url);
-  })
-  .catch((e) => diag('lock screen artwork failed', e));
-
+/** expo-audio's loops plus our patch's "stop" (pause at the end of each song, back at its start). */
+type NativeLoopMode = AudioPlaylist['loop'] | 'stop';
 /**
  * The native loop as last set. Read here, never from `player.loop`: on Android that getter
  * touches ExoPlayer off its thread and throws, which silently cut every status update short
  * at the end of a list — so the app's own end handling never ran there (found in 0.16.0).
  */
-/** expo-audio's loops plus our patch's "stop" (pause at the end of each song, back at its start). */
-type NativeLoopMode = AudioPlaylist['loop'] | 'stop';
 let loopSet: NativeLoopMode = 'none';
 function setLoop(p: AudioPlaylist, loop: NativeLoopMode) {
   loopSet = loop;
@@ -201,25 +146,6 @@ const loopFor = (repeat: RepeatMode) => {
 
 // ---------------------------------------------------------------- the current song
 
-function startSession(song: SongWithCategories) {
-  void finishSession();
-  session = { songId: song.id, startedAt: Date.now(), listened: 0, lastTime: 0 };
-}
-
-function track(seconds: number) {
-  if (!session) return;
-  const delta = seconds - session.lastTime;
-  if (delta > 0 && delta < 2) session.listened += delta;
-  session.lastTime = seconds;
-}
-
-async function finishSession() {
-  const s = session;
-  session = null;
-  if (s && s.listened >= 1) {
-    await recordPlay({ songId: s.songId, startedAt: s.startedAt, listenedSec: Math.round(s.listened) });
-  }
-}
 
 /** The native playlist moved (end of a song, or next/previous from the notification). */
 function onNativeIndex(nativeIndex: number) {
@@ -266,8 +192,7 @@ function moveTo(index: number) {
   const song = state().queue[index];
   startSession(song);
   set({ song, index, position: 0, duration: song.durationSec ?? 0, error: null });
-  lockScreenSong = song;
-  player?.updateLockScreenMetadata(lockScreenInfo(song));
+  updateLockScreen(player, song);
   void refreshCurrent(); // the queue was captured when playback started; names may have come since
 }
 
@@ -287,8 +212,7 @@ async function refreshCurrent() {
   if (fresh.updatedAt === shown.updatedAt && sameCategories(fresh, shown)) return;
   set({ song: fresh, queue: state().queue.map((s) => (s.id === fresh.id ? { ...fresh, once: s.once } : s)) });
   if (!isYoutube(fresh)) {
-    lockScreenSong = fresh;
-    player?.updateLockScreenMetadata(lockScreenInfo(fresh));
+    updateLockScreen(player, fresh);
   }
 }
 
@@ -396,7 +320,7 @@ async function parkAtEnd() {
   ended = false; // the song is loaded again: play and seek work as usual
   parkedAt = Date.now();
   set({ position: 0, playing: false });
-  showOnLockScreen(p, song);
+  showOnLockScreen(p, song, state().repeat);
   diag('list ended, parked on', song.title);
 }
 
@@ -488,54 +412,9 @@ async function startAt(target: number) {
   setLoop(p, loopFor(state().repeat));
   p.volume = 1;
   p.play();
-  showOnLockScreen(p, song);
+  showOnLockScreen(p, song, state().repeat);
 }
 
-/**
- * Where YouTube's player shows (ui/YouTubeHost keeps one player for the whole app, so a video
- * keeps playing while she browses): in the full player's slot (`frame`, window coordinates), or
- * as a small picture-in-picture window — always visible, as YouTube's terms require. `closed`:
- * she closed the small window, which stops the video.
- */
-export interface YoutubeViewState {
-  frame: { x: number; y: number; width: number; height: number } | null;
-  closed: boolean;
-  /** Where she dragged the small window (it snaps to a corner); kept while the app runs. */
-  corner: PipCorner;
-}
-export type PipCorner = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
-export const youtubeView = createStore<YoutubeViewState>({ frame: null, closed: false, corner: 'bottom-end' });
-
-/**
- * How many full-player screens are mounted (normally 0 or 1). A count, not a flag: with two
- * mounted, the first to close used to mark the player as closed while the other was still in
- * the stack, and every later song pushed one more player — back then seemed to do nothing.
- */
-let playerScreens = 0;
-/** When the last push that hasn't mounted yet happened (two taps or a song change at once). */
-let pushedAt = 0;
-
-export function setPlayerScreenOpen(open: boolean) {
-  playerScreens = Math.max(0, playerScreens + (open ? 1 : -1));
-  if (open) pushedAt = 0;
-  // Leaving the full player doesn't stop YouTube: it carries on in the small window.
-  if (!open) youtubeView.set({ frame: null });
-}
-
-/**
- * Show the full player — the one way every button gets there (mini player, the small window's
- * ⤢, a YouTube song starting). If it is already in the stack (details opened on top of it),
- * go back to it instead of stacking a second one.
- */
-export function showPlayer() {
-  youtubeView.set({ closed: false });
-  const route = playerRoute(playerScreens, pushedAt, Date.now(), router.canDismiss());
-  if (route === 'back-to-it') router.dismissTo('/player');
-  else if (route === 'push') {
-    pushedAt = Date.now();
-    router.push('/player');
-  }
-}
 
 /** The small YouTube window's ✕: stops the video and hides the window. */
 export function closeYoutube() {
@@ -713,9 +592,8 @@ export function cycleRepeat() {
   set({ repeat });
   if (player && slots) setLoop(player, loopFor(repeat));
   // Redraw Android's repeat button (its look comes from the options).
-  if (Platform.OS === 'android' && player && lockScreenSong && (standby || !isYoutube(state().song))) {
-    showOnLockScreen(player, lockScreenSong);
-  }
+  const shown = lockScreenSong();
+  if (Platform.OS === 'android' && player && shown && (standby || !isYoutube(state().song))) showOnLockScreen(player, shown, repeat);
 }
 
 export async function seek(seconds: number) {
@@ -835,7 +713,7 @@ async function clearIfCurrent(songId: string) {
   standby = false;
   resumeYoutube = false;
   pendingYoutube = null;
-  session = null;
+  dropSession();
   set({ song: null, queue: [], index: -1, playing: false, position: 0, duration: 0 });
 }
 
@@ -864,7 +742,7 @@ async function onBackground() {
     standby = true;
     loadNative(p, ahead, ahead[0]);
     setLoop(p, loopFor(state().repeat));
-    showOnLockScreen(p, state().queue[ahead[0]]);
+    showOnLockScreen(p, state().queue[ahead[0]], state().repeat);
     diag('background: next on the lock screen', state().queue[ahead[0]].title);
     return;
   }

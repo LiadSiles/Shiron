@@ -87,8 +87,10 @@ app/                         Expo app (React Native, TypeScript, expo-router)
                              the calls; keys.ts keys in expo-secure-store; http.ts timeouts;
                              youtube.ts oEmbed
   src/diag/log.ts            on-phone technical log (Settings → יומן טכני)
-  src/player/player.ts       expo-audio playlist: background, lock screen + notification
-                             next/previous, fade-out pause, seek, queue
+  src/player/player.ts       expo-audio playlist: background, next/previous, fade-out pause,
+                             seek, queue, repeat; lockScreen.ts what the lock screen and
+                             notification show; listening.ts listening time for the ranking;
+                             screens.ts the full player's route and the YouTube window's place
   src/screens/, src/ui/      tabs (home, library), search results, components (list.tsx grouped
                              lists, SearchField, playlists), theme, launch (splash), share.ts
                              (a song out to WhatsApp etc. via the phone's share sheet)

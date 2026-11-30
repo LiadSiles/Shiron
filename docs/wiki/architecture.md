@@ -68,7 +68,7 @@ no-op when nothing changed) and components read them with `useStore(store, selec
 | Store | Module | Read by |
 |---|---|---|
 | library (`{ lib }`) | `db/useLibrary.ts` → `useLibrary()` | every screen with songs |
-| player | `player/player.ts` → `usePlayer()`, `usePlayerSelect(sel)` | player screens; rows select only "am I playing" |
+| player | `player/player.ts` → `usePlayer()`, `usePlayerSelect(sel)` (with `lockScreen.ts`, `listening.ts`; `screens.ts` → `youtubeView`) | player screens; rows select only "am I playing" |
 | `processorStore` | `ingest/processor.ts` | status banner, home banner, settings, background work |
 | `importStore` | `ingest/ingest.ts` | status banner, background work |
 | `viewPrefs` | `ui/viewPrefs.ts` (saved in `settings`) | library, category and playlist screens: sort + rows/tiles |

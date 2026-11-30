@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { getCategory, primaryCategoryId, UNSORTED_ID } from '../core/categories';
-import { next, previous, showPlayer, togglePlay, usePlayer } from '../player/player';
+import { next, previous, togglePlay, usePlayer } from '../player/player';
+import { showPlayer } from '../player/screens';
 import { NextIcon, PauseIcon, PlayIcon, PreviousIcon } from './icons';
 import { CategoryBadge, T } from './components';
 import { showSongMenu } from './menus';

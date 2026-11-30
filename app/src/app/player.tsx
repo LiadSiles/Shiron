@@ -4,7 +4,8 @@ import { Linking, Platform, Pressable, ScrollView, StyleSheet, View, ViewInstanc
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getCategory, primaryCategoryId, UNSORTED_ID } from '../core/categories';
 import { nextRepeat } from '../core/queue';
-import { cycleRepeat, next, previous, seek, setPlayerScreenOpen, togglePlay, upNext, usePlayer, youtubeView } from '../player/player';
+import { cycleRepeat, next, previous, seek, togglePlay, upNext, usePlayer } from '../player/player';
+import { setPlayerScreenOpen, youtubeView } from '../player/screens';
 import { Button, CategoryBadge, T } from '../ui/components';
 import { Icon } from '../ui/Icon';
 import { addToPlaylist } from '../ui/menus';
