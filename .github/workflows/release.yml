@@ -8,6 +8,10 @@ name: Release
 #     (cheap Linux build, for testing on Android). Run this workflow by hand with
 #     "ios: true" to attach an IPA to a build as well.
 #
+# When GitHub has no macOS runner free, the iOS job is cancelled ("not acquired") and nothing is
+# published; the version's tag stays free, so the next push to main that touches the app (or this
+# file) releases it whole. This session's token can't re-run a job (0.18.0).
+#
 # The iOS job runs on macOS, which costs 10× the Actions minutes of Linux on a private repo;
 # that's why it runs per version and not per push. Since 2026-10-27 the repo is public (the
 # owner's Actions billing was blocked), where standard runners are free. See

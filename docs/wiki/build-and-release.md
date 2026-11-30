@@ -30,6 +30,10 @@ target `Shiron` (`ios/Shiron/`).
 - Raw Actions job logs are unreachable (blob storage blocked). Read results through
   `gh api repos/LiadSiles/shiron/check-runs/<job id>/annotations`; every workflow step that
   can fail re-emits its errors as `::error::` lines for this reason.
+- A release whose iOS job GitHub never started ("not acquired by Runner", macOS capacity) is
+  cancelled and publishes nothing; re-running needs a token this session lacks (403), so push
+  again to main (a commit touching `app/**`, `scripts/**` or `release.yml`) — the tag is still
+  free, so it releases the version whole (0.18.0).
 - This session's token cannot dispatch workflows (`workflow_dispatch` → 403). To start a
   release, push a commit that touches `app/**`, `scripts/**` or `release.yml`.
 
