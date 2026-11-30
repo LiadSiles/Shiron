@@ -1,3 +1,4 @@
+import * as Clipboard from 'expo-clipboard';
 import { Directory, File, Paths } from 'expo-file-system';
 import { Platform, Share } from 'react-native';
 import { createStore } from '../core/store';
@@ -39,8 +40,10 @@ export async function shareSong(song: SongWithCategories) {
 }
 
 /**
- * A whole list or category: every audio song as a file and the YouTube songs as one message of
- * links, in one share sheet. `name` is the list's name (the sheet's title).
+ * A whole list or category: every audio song as a file, in one share sheet. The YouTube songs'
+ * links go in the sheet only when there are no files; with files they are copied for her to
+ * paste (core/ingestRules shareBundle: WhatsApp keeps only one of the two). `name` is the list's
+ * name (the sheet's title).
  */
 export async function shareSongs(name: string, songs: SongWithCategories[]) {
   try {
@@ -56,12 +59,16 @@ export async function shareSongs(name: string, songs: SongWithCategories[]) {
       return;
     }
     if (bundle.files.length > 3) toast(`מכינה ${bundle.files.length} שירים לשיתוף…`, 'info');
+    if (bundle.clipboard) await Clipboard.setStringAsync(bundle.clipboard);
     const copies = await copiesForSharing(bundle.files.map((f) => ({ source: files.get(f.songId)!, fileName: f.fileName })));
     const bytes = copies.reduce((sum, c) => sum + (c.size ?? 0), 0);
-    diag('share list', name, `${copies.length} files`, `${Math.round(bytes / 1024)} KB`, bundle.text ? 'with links' : '', `${bundle.notReady} not ready`);
-    if (bundle.notReady) {
-      toast(bundle.notReady === 1 ? 'שיר אחד עוד בהכנה ולא נשלח' : `${bundle.notReady} שירים עוד בהכנה ולא נשלחו`, 'info');
-    }
+    diag('share list', name, `${copies.length} files`, `${Math.round(bytes / 1024)} KB`, bundle.text ? 'with links' : bundle.clipboard ? 'links copied' : '', `${bundle.notReady} not ready`);
+    // One message, above the sheet: what it leaves out, and where the links are.
+    const notes = [
+      bundle.clipboard ? 'קישורי היוטיוב הועתקו: אפשר להדביק אותם בצ׳אט' : null,
+      bundle.notReady === 1 ? 'שיר אחד עוד בהכנה ולא נשלח' : bundle.notReady ? `${bundle.notReady} שירים עוד בהכנה ולא נשלחו` : null,
+    ].filter(Boolean);
+    if (notes.length) toast(notes.join('. '), 'info');
     await shareFiles(copies.map((c) => c.uri), shareMimeType(copies.map((c) => c.name)), bundle.text, name);
   } catch (e) {
     diag('share list failed', name, e);

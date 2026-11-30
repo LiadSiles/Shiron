@@ -17,7 +17,9 @@ appId: app.shiron.gan
     end: "50%, 95%"
     duration: 300
 - waitForAnimationToEnd
-# A whole category: all its songs as files and the YouTube song as a link, in one sheet.
+# A whole category: all its songs as files in one sheet; the YouTube song's link is copied for
+# pasting instead (WhatsApp keeps only files or text — 0.18.0). The diag line "share list · … ·
+# N files · links copied" in diag-*.txt says how many files reached the sheet.
 - runFlow: back.yaml
 - tapOn: "שיתוף כל השירים"
 - extendedWaitUntil:

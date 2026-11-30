@@ -177,10 +177,16 @@ export interface ShareableSong {
  * What "שיתוף" of a whole list or category sends: every audio song as a file (names made unique,
  * a file per name — "שיר (2).m4a"), the YouTube songs as one text of titles and links (no files
  * — terms of service), and how many songs had nothing to send yet (still being prepared).
+ *
+ * Files and links never go into one share sheet: WhatsApp keeps only one kind — on the iPhone it
+ * drops the text, on Android it has dropped the audio files and kept the text — so a list of one
+ * recording and some YouTube songs arrived as "one song" (owner, 0.18.0). With files, the links
+ * come back as `clipboard`, for her to paste; without files, they are the `text` shared.
  */
 export function shareBundle(songs: readonly ShareableSong[]): {
   files: { songId: string; fileName: string }[];
   text: string | null;
+  clipboard: string | null;
   notReady: number;
 } {
   const files: { songId: string; fileName: string }[] = [];
@@ -204,7 +210,8 @@ export function shareBundle(songs: readonly ShareableSong[]): {
     used.add(name.toLowerCase());
     files.push({ songId: s.id, fileName: name });
   }
-  return { files, text: links.length ? links.join('\n\n') : null, notReady };
+  const linkText = links.length ? links.join('\n\n') : null;
+  return { files, text: files.length ? null : linkText, clipboard: files.length ? linkText : null, notReady };
 }
 
 /** One type for every file in a share (the share sheet filters apps by it). */

@@ -152,10 +152,25 @@ describe('sharing a whole list or category', () => {
   const audio = (id: string, title: string, fileExt: string | null = 'm4a') => ({ id, title, kind: 'audio' as const, youtubeId: null, fileExt });
   const yt = (id: string, title: string, youtubeId: string | null = 'dQw4w9WgXcQ') => ({ id, title, kind: 'youtube' as const, youtubeId, fileExt: null });
 
-  it('sends audio songs as files and YouTube songs as links', () => {
+  it('sends audio songs as files, and their YouTube links to the clipboard — never both in one sheet', () => {
     const b = shareBundle([audio('a', 'בוקר טוב'), yt('y', 'שיר מיוטיוב'), audio('b', 'גשם')]);
     expect(b.files).toEqual([{ songId: 'a', fileName: 'בוקר טוב.m4a' }, { songId: 'b', fileName: 'גשם.m4a' }]);
-    expect(b.text).toBe('שיר מיוטיוב\nhttps://youtu.be/dQw4w9WgXcQ');
+    expect(b.text).toBeNull();
+    expect(b.clipboard).toBe('שיר מיוטיוב\nhttps://youtu.be/dQw4w9WgXcQ');
+    expect(b.notReady).toBe(0);
+  });
+
+  it('shares the links themselves when no song has a file', () => {
+    const b = shareBundle([yt('y', 'שיר מיוטיוב'), yt('z', 'עוד שיר', 'aaaaaaaaaaa'), audio('a', 'א', null)]);
+    expect(b.files).toEqual([]);
+    expect(b.text).toBe('שיר מיוטיוב\nhttps://youtu.be/dQw4w9WgXcQ\n\nעוד שיר\nhttps://youtu.be/aaaaaaaaaaa');
+    expect(b.clipboard).toBeNull();
+  });
+
+  it('sends every format in a mixed list as files', () => {
+    const exts = ['aac', 'm4a', 'mp3', 'wav', 'opus', 'ogg', 'flac', 'wma', 'mpg'];
+    const b = shareBundle(exts.map((e, i) => audio(String(i), `שיר ${i}`, e)));
+    expect(b.files.map((f) => f.fileName)).toEqual(exts.map((e, i) => `שיר ${i}.${e}`));
     expect(b.notReady).toBe(0);
   });
 
@@ -172,7 +187,7 @@ describe('sharing a whole list or category', () => {
   });
 
   it('is empty for an empty list', () => {
-    expect(shareBundle([])).toEqual({ files: [], text: null, notReady: 0 });
+    expect(shareBundle([])).toEqual({ files: [], text: null, clipboard: null, notReady: 0 });
   });
 
   it('labels the files with one type', () => {
