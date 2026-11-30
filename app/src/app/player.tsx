@@ -4,7 +4,7 @@ import { Linking, Platform, Pressable, ScrollView, StyleSheet, View, ViewInstanc
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getCategory, primaryCategoryId, UNSORTED_ID } from '../core/categories';
 import { nextRepeat } from '../core/queue';
-import { cycleRepeat, next, previous, seek, togglePlay, upNext, usePlayer } from '../player/player';
+import { cycleRepeat, next, parkCount, previous, seek, togglePlay, upNext, usePlayer } from '../player/player';
 import { setPlayerScreenOpen, youtubeView } from '../player/screens';
 import { Button, CategoryBadge, T } from '../ui/components';
 import { Icon } from '../ui/Icon';
@@ -42,6 +42,16 @@ const REPEAT_TOLD = {
 export default function PlayerScreen() {
   const c = useTheme();
   const p = usePlayer();
+  // A drag carries the park count from when it began (player.seek); VoiceOver's ±10 s has none.
+  const grabbedAt = useRef<number | null>(null);
+  const grab = () => {
+    grabbedAt.current = parkCount();
+  };
+  const seekFromBar = (s: number) => {
+    const at = grabbedAt.current ?? parkCount();
+    grabbedAt.current = null;
+    void seek(s, at);
+  };
 
   useEffect(() => {
     setPlayerScreenOpen(true);
@@ -81,7 +91,7 @@ export default function PlayerScreen() {
       ) : null}
 
       <View style={{ marginTop: space.l }}>
-        <Scrubber position={p.position} duration={p.duration} onSeek={seek} />
+        <Scrubber position={p.position} duration={p.duration} onGrab={grab} onSeek={seekFromBar} />
       </View>
 
       {/* Media controls are not mirrored in RTL: previous on the left, next on the right. */}

@@ -10,17 +10,19 @@ import { useTheme } from './theme';
  * While dragging, the thumb grows and shows the target time; seeking happens on release,
  * so the song doesn't stutter through every point on the way.
  */
-export function Scrubber({ position, duration, onSeek }: {
+export function Scrubber({ position, duration, onSeek, onGrab }: {
   position: number;
   duration: number;
   onSeek: (seconds: number) => void;
+  /** The finger went down on the bar (a seek will follow when it lifts). */
+  onGrab?: () => void;
 }) {
   const c = useTheme();
   const width = useRef(0);
   const startX = useRef(0);
   const [dragging, setDragging] = useState<number | null>(null);
-  const latest = useRef({ duration, onSeek });
-  latest.current = { duration, onSeek };
+  const latest = useRef({ duration, onSeek, onGrab });
+  latest.current = { duration, onSeek, onGrab };
 
   const fractionAt = (x: number) => (width.current > 0 ? Math.max(0, Math.min(1, x / width.current)) : 0);
 
@@ -34,6 +36,7 @@ export function Scrubber({ position, duration, onSeek }: {
         // Where the finger went down (relative to the bar), then follow the horizontal drag.
         onPanResponderGrant: (e) => {
           startX.current = e.nativeEvent.locationX;
+          latest.current.onGrab?.();
           setDragging(fractionAt(startX.current));
         },
         onPanResponderMove: (_e, g) => setDragging(fractionAt(startX.current + g.dx)),
