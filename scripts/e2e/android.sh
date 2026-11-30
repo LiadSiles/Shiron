@@ -63,10 +63,13 @@ suite must:e2e-youtube.yaml "must:e2e-settings.yaml@SHARE=בחירת קבצי ש
   "must:e2e-import.yaml@COUNT=5" must:e2e-player.yaml must:e2e-song.yaml must:e2e-playlist.yaml \
   must:e2e-search.yaml must:e2e-end.yaml must:e2e-stop.yaml must:e2e-background.yaml must:e2e-select.yaml must:share-out-android.yaml \
   "soft:categories.yaml@VARIANT=$VARIANT-cats"
-# The system share sheet really opened each time: the file twice in a row, the link, the category.
+# The system share sheet really opened each time: the file twice in a row, the link, the category
+# (when the share flow ran: a commit can pick its flows).
 kill $CHOOSERLOG 2>/dev/null
 CHOOSERS=$(wc -l < shots/choosers.txt | tr -d ' ')
-if [ "$CHOOSERS" -ge 4 ]; then
+if ! grep -q "share-out-android" "$RESULTS"; then
+  :
+elif [ "$CHOOSERS" -ge 4 ]; then
   echo "PASS $VARIANT share sheet opened $CHOOSERS times" >> "$RESULTS"
 else
   echo "FAIL(must) $VARIANT share sheet opened $CHOOSERS of 4 times" >> "$RESULTS"
