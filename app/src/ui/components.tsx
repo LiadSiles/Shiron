@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { getCategory, primaryCategoryId, UNSORTED_ID } from '../core/categories';
 import { isPreparing } from '../core/ingestRules';
@@ -231,6 +232,13 @@ export function SongTile({ song, queue, size, menu, select, longPress }: {
   );
 }
 
+/**
+ * A long press that replaces the row (arranging) waits for the finger to lift: a row taken away
+ * under a held touch left React Native's touch handling stuck, and no tap or drag on the screen
+ * registered after it (CI, both platforms, 0.18.0).
+ */
+let afterLongPress: (() => void) | null = null;
+
 /** A row's or tile's taps: play / open its sheet, or — selecting — check it. */
 function itemPress(song: SongWithCategories, queue: SongWithCategories[], { menu, select, longPress }: SongItemMode, playing: boolean) {
   if (select) {
@@ -247,7 +255,16 @@ function itemPress(song: SongWithCategories, queue: SongWithCategories[], { menu
     accessibilityLabel: playing ? `השהיית ${song.title}` : `נגני ${song.title}`,
     accessibilityHint: longPress?.hint ?? 'לחיצה ארוכה פותחת את האפשרויות',
     onPress: () => playOrOpen(song, queue),
-    onLongPress: longPress?.run ?? (() => showSongMenu(song, { queue, ...menu })),
+    onLongPress: longPress
+      ? () => {
+          afterLongPress = longPress.run;
+          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); // felt while still held
+        }
+      : () => showSongMenu(song, { queue, ...menu }),
+    onPressOut: () => {
+      afterLongPress?.();
+      afterLongPress = null;
+    },
   };
 }
 

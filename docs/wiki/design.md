@@ -161,8 +161,10 @@ textOn`). "כל השירים" is the first tile. One level only — no group hea
 - `playlist/[id]` — coloured header card (tap the name to rename inline), "נגני הכול",
   "הוספת שירים", the songs as normal `SongRow`s (tap plays from there, the list is the queue).
   A long press on a song (or header "סידור") arranges the list until "סיום הסידור" in a
-  ConfirmBar at the foot (not in the header: a header button whose label changed did not take
-  the next tap on either platform in CI): each row gets a drag handle ≡
+  ConfirmBar at the foot (the same confirm pattern as adding to a list). The switch happens when
+  the finger lifts (`afterLongPress` in `components.tsx`): swapping the row out from under a held
+  touch left React Native's touch handling stuck — no tap or drag anywhere on the screen
+  registered after it (CI, both platforms). Each row gets a drag handle ≡
   at its start (her right) and ✕; the song's actions stay on its ⋮ (`SongItemMode.longPress`).
   Dragging (`ui/useDragReorder.tsx`): React Native's PanResponder + Animated, no gesture
   library; the list's own scrolling is off while arranging (both platforms' scroll views took a
