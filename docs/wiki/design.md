@@ -164,8 +164,13 @@ textOn`). "כל השירים" is the first tile. One level only — no group hea
 - `playlist/pick` (modal) — new list (name field + songs) or adding to one (`id` param): the
   library most-used first, a search field (`searchSongs`), tap toggles; the check circle shows
   the song's position in the list. Saved with one button.
-- `playlist/add?song=` (modal, from the song screen) — her lists with a check each, toggled
-  immediately; or a new list starting with this song.
+- `playlist/add?songs=` (modal, "הוספה לרשימה" from a song's menu or the selection bar) — her
+  lists with a check each, saved on every tap (swiping the window away loses nothing); "אישור"
+  in the bar at the bottom closes it and says what changed (0.18.0 — the owner found no way out
+  but swiping). Or a new list starting with these songs.
+- Both choosing screens are built from `ui/choice.tsx`: `ChoiceRow` (a row to check, with what
+  identifies it, a title, a second line and the mark) and `ConfirmBar` (where things stand, and
+  the one button that finishes).
 - Home: `PlaylistStrip` — a row of 150 pt cards; the round button plays/pauses the whole list.
 
 ## RTL and language

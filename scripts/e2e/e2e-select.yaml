@@ -1,7 +1,7 @@
 # Long-press menus and choosing several songs at once (0.15.0). A category tile's long press
 # offers its actions; in "כל השירים", "בחירה" checks songs, the bar adds the two to a new list
-# in one go, and "ביטול" leaves selecting. Then a list's long press offers deleting it, and it
-# is deleted.
+# in one go, and "ביטול" leaves selecting. A song's "הוספה לרשימה" adds a third and "אישור"
+# closes it. Then a list's long press offers deleting it, and it is deleted.
 appId: app.shiron.gan
 ---
 - runFlow: dismiss.yaml
@@ -29,17 +29,26 @@ appId: app.shiron.gan
 - assertVisible: "2 נבחרו"
 - tapOn: "ביטול"
 - assertNotVisible: "2 נבחרו"
+# One more song into that list from its menu: tick the list, then "אישור" closes the window
+# (0.18.0 — before, only swiping it away did).
+- longPressOn: "נגני gan-party"
+- tapOn: "הוספה לרשימה"
+- tapOn: "רשימה חדשה"
+- assertVisible: "ברשימה אחת"
+- takeScreenshot: ${VARIANT}-add-confirm
+- tapOn: "אישור"
+- assertNotVisible: "ברשימה אחת"
 - runFlow: back.yaml
 # The new list: its long press offers deleting it.
 - scrollUntilVisible:
     element:
-      text: "רשימה.*, 2 שירים"
+      text: "רשימה.*, 3 שירים"
     direction: UP
     optional: true
-- longPressOn: "רשימה.*, 2 שירים"
+- longPressOn: "רשימה.*, 3 שירים"
 - takeScreenshot: ${VARIANT}-sheet-list
 - tapOn: "מחיקת הרשימה"
 - tapOn: "מחיקה"
 - extendedWaitUntil:
-    notVisible: "רשימה.*, 2 שירים"
+    notVisible: "רשימה.*, 3 שירים"
     timeout: 5000

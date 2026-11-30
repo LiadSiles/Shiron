@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useDeferredValue, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getCategory, primaryCategoryId } from '../../core/categories';
 import { cleanName, newPlaylistName, songCount, toggleSong } from '../../core/playlists';
@@ -9,7 +9,8 @@ import { createPlaylist, setPlaylistSongs } from '../../db/repo';
 import { ALL_ID, songsFor } from '../../core/library';
 import { useLibrary } from '../../db/useLibrary';
 import { diag } from '../../diag/log';
-import { Button, CategoryBadge, T } from '../../ui/components';
+import { ChoiceRow, ConfirmBar } from '../../ui/choice';
+import { CategoryBadge, T } from '../../ui/components';
 import { SearchField } from '../../ui/SearchField';
 import { toast } from '../../ui/toast';
 import { font, radius, space, TOUCH, useTheme } from '../../ui/theme';
@@ -92,28 +93,21 @@ export default function PickSongs() {
         contentContainerStyle={{ paddingHorizontal: space.l, paddingBottom: space.l }}
         renderItem={({ item }) => {
           const pos = selected.indexOf(item.id);
-          const on = pos >= 0;
           const catId = primaryCategoryId(item);
           return (
-            <Pressable
+            <ChoiceRow
+              checked={pos >= 0}
               onPress={() => setChosen(toggleSong(selected, item.id))}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: on }}
-              accessibilityLabel={item.title}
-              style={({ pressed }) => [
-                styles.row,
-                { backgroundColor: on ? c.primarySoft : pressed ? c.surfaceAlt : c.surface, borderColor: on ? c.primary : c.line },
-              ]}
-            >
-              <CategoryBadge id={catId} size={40} />
-              <View style={{ flex: 1 }}>
-                <T weight="medium" size={17} numberOfLines={1}>{item.title}</T>
-                <T soft size={13} numberOfLines={1}>{getCategory(catId).name}</T>
-              </View>
-              <View style={[styles.check, { backgroundColor: on ? c.primary : 'transparent', borderColor: on ? c.primary : c.inkSoft }]}>
-                {on ? <T weight="bold" size={14} style={{ color: c.primaryInk }}>{pos + 1}</T> : null}
-              </View>
-            </Pressable>
+              lead={<CategoryBadge id={catId} size={40} />}
+              title={item.title}
+              subtitle={getCategory(catId).name}
+              // The order she picked them in: that is the order they join the list.
+              mark={
+                <View style={[styles.check, { backgroundColor: pos >= 0 ? c.primary : 'transparent', borderColor: pos >= 0 ? c.primary : c.inkSoft }]}>
+                  {pos >= 0 ? <T weight="bold" size={14} style={{ color: c.primaryInk }}>{pos + 1}</T> : null}
+                </View>
+              }
+            />
           );
         }}
         ListEmptyComponent={
@@ -123,10 +117,12 @@ export default function PickSongs() {
         }
       />
 
-      <View style={[styles.bottom, { borderColor: c.line, backgroundColor: c.surface }]}>
-        <T soft style={{ flex: 1 }}>{selected.length ? `נבחרו ${songCount(selected.length)}` : 'הקישי על שירים כדי לבחור'}</T>
-        <Button label={existing ? 'שמירה' : 'יצירת הרשימה'} icon="checkmark" onPress={save} disabled={saving} />
-      </View>
+      <ConfirmBar
+        note={selected.length ? `נבחרו ${songCount(selected.length)}` : 'הקישי על שירים כדי לבחור'}
+        label={existing ? 'שמירה' : 'יצירת הרשימה'}
+        onPress={save}
+        disabled={saving}
+      />
     </SafeAreaView>
   );
 }
@@ -134,22 +130,5 @@ export default function PickSongs() {
 const styles = StyleSheet.create({
   top: { padding: space.l, paddingBottom: space.s, gap: space.s },
   input: { minHeight: TOUCH, borderWidth: 1, borderRadius: radius.m, paddingHorizontal: space.m, marginBottom: space.s },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.m,
-    padding: space.m,
-    minHeight: 64,
-    borderRadius: radius.m,
-    borderWidth: 1,
-    marginBottom: space.s,
-  },
   check: { width: 30, height: 30, borderRadius: 15, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  bottom: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.m,
-    padding: space.l,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
 });
