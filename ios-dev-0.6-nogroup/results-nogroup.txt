@@ -1,2 +1,2 @@
-PASS nogroup launch.yaml
+FAIL(must) nogroup launch.yaml (did not run)
 PASS nogroup open-link.yaml
