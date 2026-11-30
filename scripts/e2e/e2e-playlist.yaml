@@ -27,6 +27,7 @@ appId: app.shiron.gan
     direction: UP
     duration: 1500
 - waitForAnimationToEnd
+- takeScreenshot: ${VARIANT}-arranged
 - tapOn: "סיום הסידור"
 - takeScreenshot: ${VARIANT}-playlist
 - tapOn: "נגני הכול"

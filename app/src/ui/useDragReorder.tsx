@@ -93,6 +93,7 @@ class DragController {
   }
 
   private grab(index: number, pageY: number) {
+    diag('drag start', index, `of ${this.count}`, `row ${Math.round(this.rowH)}`);
     this.from = this.to = this.held = index;
     this.gestureDy = 0;
     this.startOffset = this.offset;
@@ -134,8 +135,8 @@ class DragController {
     cancelAnimationFrame(this.raf);
     const { from, to } = this;
     this.from = -1;
+    diag('drag end', from, '→', to, commit ? '' : 'cancelled');
     if (commit && from !== to) {
-      diag('drag', from, '→', to);
       this.onMove(from, to);
       setTimeout(() => this.held === from && this.settle(), 1500); // the new order never arrived
     } else {
