@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, FlatList, FlatListProps, GestureResponderHandlers, PanResponder, PanResponderInstance, View } from 'react-native';
 import { dragShift } from '../core/playlists';
+import { diag } from '../diag/log';
 
 /** How close to the list's top or bottom edge (pt) a held row makes the list scroll, and how fast. */
 const EDGE = 72;
@@ -84,7 +85,10 @@ class DragController {
         this.follow();
       },
       onPanResponderRelease: () => this.release(true),
-      onPanResponderTerminate: () => this.release(false),
+      onPanResponderTerminate: () => {
+        diag('drag cut off by the system', index);
+        this.release(false);
+      },
     });
   }
 
@@ -131,6 +135,7 @@ class DragController {
     const { from, to } = this;
     this.from = -1;
     if (commit && from !== to) {
+      diag('drag', from, '→', to);
       this.onMove(from, to);
       setTimeout(() => this.held === from && this.settle(), 1500); // the new order never arrived
     } else {
@@ -144,8 +149,10 @@ class DragController {
 
 /**
  * Drag-and-drop ordering for a FlatList of rows of one height, with React Native's own
- * PanResponder and Animated — no gesture library. The list scrolls by itself while a row is held
- * near its edge. `onMove(from, to)` is called once, when the row is let go; `orderKey` (the ids in
+ * PanResponder and Animated — no gesture library. The list's own scrolling is off while it is
+ * in use: on both platforms the native scroll view took a quick vertical drag before the app
+ * could lock it, and the row never moved (CI, 0.18.0). It scrolls by itself instead while a row
+ * is held near its edge. `onMove(from, to)` is called once, when the row is let go; `orderKey` (the ids in
  * order) tells it the new order has arrived, so rows never flash back to the old one.
  */
 export function useDragReorder<T>(count: number, orderKey: string, onMove: (from: number, to: number) => void) {
@@ -188,7 +195,7 @@ export function useDragReorder<T>(count: number, orderKey: string, onMove: (from
     /** Spread on the FlatList (wrapped in a View with `frameRef`). */
     listProps: {
       ref: listRef,
-      scrollEnabled: !held,
+      scrollEnabled: false,
       scrollEventThrottle: 16,
       onScroll: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
         drag.offset = e.nativeEvent.contentOffset.y;

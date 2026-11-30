@@ -163,7 +163,8 @@ textOn`). "כל השירים" is the first tile. One level only — no group hea
   A long press on a song (or header "סידור") arranges the list: each row gets a drag handle ≡
   at its start (her right) and ✕; the song's actions stay on its ⋮ (`SongItemMode.longPress`).
   Dragging (`ui/useDragReorder.tsx`): React Native's PanResponder + Animated, no gesture
-  library; the held row follows the finger above the others (zIndex on a stable
+  library; the list's own scrolling is off while arranging (both platforms' scroll views took a
+  quick drag before the app could lock them — CI), and it scrolls itself near the edges instead; the held row follows the finger above the others (zIndex on a stable
   `CellRendererComponent`), the rows it passes step aside (`core/playlists dragShift`, tested
   against `moveSong`), a haptic tick per place, and the list scrolls itself near its edges. The
   order is saved once, on letting go. VoiceOver / TalkBack: the handle is "adjustable" — up /

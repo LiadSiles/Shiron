@@ -34,10 +34,11 @@ appId: app.shiron.gan
 - longPressOn: "נגני gan-party"
 - tapOn: "הוספה לרשימה"
 - tapOn: "רשימה חדשה"
-- assertVisible: "ברשימה אחת"
+# "ברשימה אחת", or more if an earlier flow left a list with gan-party in it.
+- assertVisible: "ב(רשימה אחת|־\\d+ רשימות)"
 - takeScreenshot: ${VARIANT}-add-confirm
 - tapOn: "אישור"
-- assertNotVisible: "ברשימה אחת"
+- assertNotVisible: "אישור"
 - runFlow: back.yaml
 # The new list: its long press offers deleting it.
 - scrollUntilVisible:
