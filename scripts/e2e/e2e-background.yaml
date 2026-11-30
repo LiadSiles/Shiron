@@ -44,8 +44,13 @@ appId: app.shiron.gan
 - assertNotVisible: "מתנגן: שיר מיוטיוב.*"
 - assertNotVisible: "סגירת הסרטון"
 - takeScreenshot: ${VARIANT}-bg-next
-# The video was paused as she left — the technical log says so (Settings → יומן טכני).
-- runFlow: back.yaml
+# The video was paused as she left — the technical log says so (Settings → יומן טכני). Back only
+# if the tabs aren't showing: on Android, back from a tab left the app (CI, 0.18.0).
+- runFlow:
+    when:
+      notVisible: "הגדרות"
+    commands:
+      - runFlow: back.yaml
 - tapOn: "הגדרות"
 # On the iPhone the row reads as one element with its subtitle.
 - scrollUntilVisible:
