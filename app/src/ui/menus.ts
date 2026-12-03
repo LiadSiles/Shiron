@@ -61,7 +61,7 @@ export function showSongMenu(song: SongWithCategories, ctx: SongMenuContext) {
     title: song.title,
     subtitle: song.kind === 'youtube' ? 'יוטיוב' : cat.id === UNSORTED_ID ? undefined : cat.name,
     art: { emoji: cat.icon, color: cat.color },
-    actions: actions.filter((a): a is SheetAction => !!a),
+    actions,
   });
 }
 
@@ -82,7 +82,7 @@ export function showCategoryMenu(
     title: cat.name,
     subtitle: songCount(songs.length),
     art: { emoji: cat.icon, icon: cat.icon ? undefined : 'musical-notes', color: cat.color },
-    actions: actions.filter((a): a is SheetAction => !!a),
+    actions,
   });
 }
 
@@ -100,7 +100,7 @@ export function showPlaylistMenu(list: Playlist, songs: SongWithCategories[]) {
     title: list.name,
     subtitle: songCount(songs.length),
     art: { icon: 'list', color: playlistColor(list.id) },
-    actions: actions.filter((a): a is SheetAction => !!a),
+    actions,
   });
 }
 

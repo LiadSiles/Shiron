@@ -42,7 +42,7 @@ export function useSelection() {
   };
 }
 
-export type Selection = ReturnType<typeof useSelection>;
+type Selection = ReturnType<typeof useSelection>;
 
 /** The header while selecting: "3 נבחרו", "ביטול" where back was, "הכול" / "ניקוי". */
 export function selectionHeader(sel: Selection, allIds: string[]) {
@@ -59,10 +59,10 @@ export function selectionHeader(sel: Selection, allIds: string[]) {
   };
 }
 
-function HeaderText({ label, onPress }: { label: string; onPress: () => void }) {
+function HeaderText({ label, onPress, a11y }: { label: string; onPress: () => void; a11y?: string }) {
   const c = useTheme();
   return (
-    <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" style={styles.headerBtn}>
+    <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={a11y} style={styles.headerBtn}>
       <T weight="medium" size={17} style={{ color: c.primary }}>{label}</T>
     </Pressable>
   );
@@ -70,12 +70,7 @@ function HeaderText({ label, onPress }: { label: string; onPress: () => void }) 
 
 /** The header button that starts selecting. */
 export function SelectButton({ onPress }: { onPress: () => void }) {
-  const c = useTheme();
-  return (
-    <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel="בחירת כמה שירים" style={styles.headerBtn}>
-      <T weight="medium" size={17} style={{ color: c.primary }}>בחירה</T>
-    </Pressable>
-  );
+  return <HeaderText label="בחירה" a11y="בחירת כמה שירים" onPress={onPress} />;
 }
 
 export interface BulkAction {

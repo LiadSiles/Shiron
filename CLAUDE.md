@@ -140,5 +140,7 @@ docs/wiki/                   engineering knowledge (this is for you)
   component (e.g. `ui/choice.tsx`, `songsBulkActions`, the player's `loadNative`); logic that
   is not React stays out of components (a hook or a small class, like `useDragReorder`'s
   controller). ESLint must pass with no warnings — fix the code rather than disabling a rule.
+  Before a release, look for leftovers: `npx knip` (unused files and exports; the config plugins
+  it lists are false positives) and `npx jscpd src --min-tokens 40` (copied blocks).
 - Prefer verifying over assuming: run the code, the tests, or a prebuild; for device-only
   behaviour, say plainly that it is untested on a device.

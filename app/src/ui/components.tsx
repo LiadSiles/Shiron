@@ -9,7 +9,7 @@ import { showSongMenu, SongMenuContext } from './menus';
 import { playOrOpen } from './play';
 import { T } from './text';
 import { Icon, IconName } from './Icon';
-import { PauseIcon, PlayIcon } from './icons';
+import { PlayPauseIcon } from './icons';
 import { radius, space, TOUCH, useTheme } from './theme';
 import { useAiConnected } from './useAiConnected';
 
@@ -103,7 +103,7 @@ export function SongTitle({ song, style, ...props }: Omit<React.ComponentProps<t
  * here (ui/menus). `select`: the screen is selecting several songs — a tap (or a long press)
  * checks or unchecks this one, nothing plays, and a check circle takes the badge's place.
  */
-export interface SongItemMode {
+interface SongItemMode {
   menu?: Omit<SongMenuContext, 'queue'>;
   select?: { selected: boolean; onToggle: () => void } | null;
   /** In place of opening the song's actions on a long press (they stay on ⋮), e.g. arranging a list. */
@@ -141,8 +141,7 @@ export function SongRow({ song, queue, showCategory = true, query, menu, select,
   query?: string;
 } & SongItemMode) {
   const c = useTheme();
-  // Only "is this the song, and is it playing" — not every position tick.
-  const mine = usePlayerSelect((p) => (p.song?.id !== song.id ? 'other' : p.playing ? 'playing' : 'paused'));
+  const mine = usePlayState(song);
   const active = mine !== 'other';
   const playing = mine === 'playing';
   const catId = primaryCategoryId(song);
@@ -164,7 +163,7 @@ export function SongRow({ song, queue, showCategory = true, query, menu, select,
         <CheckCircle checked={select.selected} />
       ) : active ? (
         <View style={[styles.lead, { backgroundColor: c.primary }]}>
-          {playing ? <PauseIcon size={18} color={c.primaryInk} /> : <PlayIcon size={18} color={c.primaryInk} />}
+          <PlayPauseIcon playing={playing} size={18} color={c.primaryInk} />
         </View>
       ) : isPreparing(song) ? (
         <View style={[styles.lead, { backgroundColor: c.surfaceAlt }]}>
@@ -177,17 +176,7 @@ export function SongRow({ song, queue, showCategory = true, query, menu, select,
         <SongTitle song={song} query={query} weight={active ? 'bold' : 'medium'} size={18} numberOfLines={1} style={active ? { color: c.primary } : null} />
         {details ? <T soft size={13} numberOfLines={1}>{details}</T> : null}
       </View>
-      {select ? null : (
-        <Pressable
-          onPress={() => showSongMenu(song, { queue, ...menu })}
-          hitSlop={4}
-          accessibilityRole="button"
-          accessibilityLabel={`אפשרויות: ${song.title}`}
-          style={({ pressed }) => [styles.more, { backgroundColor: pressed ? c.surfaceAlt : 'transparent' }]}
-        >
-          <Icon name="ellipsis-vertical" size={20} color={c.inkSoft} />
-        </Pressable>
-      )}
+      {select ? null : <MoreButton song={song} queue={queue} menu={menu} size={20} style={styles.more} />}
     </Pressable>
   );
 }
@@ -202,7 +191,7 @@ export function SongTile({ song, queue, size, menu, select, longPress }: {
   size: number;
 } & SongItemMode) {
   const c = useTheme();
-  const mine = usePlayerSelect((p) => (p.song?.id !== song.id ? 'other' : p.playing ? 'playing' : 'paused'));
+  const mine = usePlayState(song);
   const active = mine !== 'other';
   const cat = getCategory(primaryCategoryId(song));
   const details = rowDetails(song, true, useAiConnected());
@@ -225,29 +214,46 @@ export function SongTile({ song, queue, size, menu, select, longPress }: {
           <CheckCircle checked={select.selected} />
         ) : active ? (
           <View style={[styles.tileLead, { backgroundColor: c.primary }]}>
-            {mine === 'playing' ? <PauseIcon size={16} color={c.primaryInk} /> : <PlayIcon size={16} color={c.primaryInk} />}
+            <PlayPauseIcon playing={mine === 'playing'} size={16} color={c.primaryInk} />
           </View>
         ) : isPreparing(song) ? (
           <ActivityIndicator color={c.inkSoft} />
         ) : (
           <Text style={{ fontSize: size * 0.22 }}>{cat.icon}</Text>
         )}
-        {select ? null : (
-          <Pressable
-            onPress={() => showSongMenu(song, { queue, ...menu })}
-            hitSlop={4}
-            accessibilityRole="button"
-            accessibilityLabel={`אפשרויות: ${song.title}`}
-            style={styles.tileMore}
-          >
-            <Icon name="ellipsis-vertical" size={18} color={c.inkSoft} />
-          </Pressable>
-        )}
+        {select ? null : <MoreButton song={song} queue={queue} menu={menu} size={18} style={styles.tileMore} />}
       </View>
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <SongTitle song={song} weight="bold" size={16} numberOfLines={3} style={active ? { color: c.primary } : undefined} />
         {details ? <T soft size={12} numberOfLines={1}>{details}</T> : null}
       </View>
+    </Pressable>
+  );
+}
+
+/** This song's place in the player: only "is it the song, and is it playing" — not every position tick. */
+function usePlayState(song: SongWithCategories): 'other' | 'playing' | 'paused' {
+  return usePlayerSelect((p) => (p.song?.id !== song.id ? 'other' : p.playing ? 'playing' : 'paused'));
+}
+
+/** ⋮ on a row or tile: the song's actions. */
+function MoreButton({ song, queue, menu, size, style }: {
+  song: SongWithCategories;
+  queue: SongWithCategories[];
+  menu: SongItemMode['menu'];
+  size: number;
+  style: ViewStyle;
+}) {
+  const c = useTheme();
+  return (
+    <Pressable
+      onPress={() => showSongMenu(song, { queue, ...menu })}
+      hitSlop={4}
+      accessibilityRole="button"
+      accessibilityLabel={`אפשרויות: ${song.title}`}
+      style={({ pressed }) => [style, { backgroundColor: pressed ? c.surfaceAlt : 'transparent' }]}
+    >
+      <Icon name="ellipsis-vertical" size={size} color={c.inkSoft} />
     </Pressable>
   );
 }
@@ -337,7 +343,7 @@ const styles = StyleSheet.create({
   tile: { borderRadius: radius.m, padding: space.m, borderWidth: 2, overflow: 'hidden' },
   tileTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   tileLead: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  tileMore: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', marginTop: -8, marginEnd: -8 },
+  tileMore: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginTop: -8, marginEnd: -8 },
   button: {
     minHeight: TOUCH,
     borderRadius: radius.m,

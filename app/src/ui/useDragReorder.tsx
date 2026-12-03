@@ -65,9 +65,13 @@ class DragController {
     }
   }
 
-  /** Every row back to its own place at once (the new order is on screen, or nothing moved). */
-  settle = () => {
-    this.dy.setValue(0);
+  /**
+   * Every row back to its own place: at once when the new order is on screen, the held row
+   * springing back when nothing moved (`spring`).
+   */
+  settle = (spring = false) => {
+    if (spring) Animated.spring(this.dy, { toValue: 0, useNativeDriver: true }).start();
+    else this.dy.setValue(0);
     this.shifts.forEach((v) => v.setValue(0));
     this.held = -1;
     this.setHeld(null);
@@ -143,10 +147,7 @@ class DragController {
       this.onMove(from, to);
       setTimeout(() => this.held === from && this.settle(), 1500); // the new order never arrived
     } else {
-      Animated.spring(this.dy, { toValue: 0, useNativeDriver: true }).start();
-      this.shifts.forEach((v) => v.setValue(0));
-      this.held = -1;
-      this.setHeld(null);
+      this.settle(true);
     }
   }
 }

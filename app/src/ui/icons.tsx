@@ -30,16 +30,18 @@ function Bar({ size, color, width }: { size: number; color: string; width: numbe
   return <View style={{ width, height: size, backgroundColor: color, borderRadius: width / 3 }} />;
 }
 
-export function PlayIcon({ size = 18, color }: { size?: number; color: string }) {
-  // Nudged right: a triangle looks off-centre when its box is centred.
-  return (
-    <View style={{ direction: 'ltr', marginLeft: size * 0.15 }}>
-      <Triangle size={size} color={color} pointing="right" />
-    </View>
-  );
-}
+type IconProps = { size?: number; color: string };
 
-export function PauseIcon({ size = 18, color }: { size?: number; color: string }) {
+/** Pause while `playing`, else play: what tapping it will do. */
+export function PlayPauseIcon({ playing, size = 18, color }: IconProps & { playing: boolean }) {
+  if (!playing) {
+    // Nudged right: a triangle looks off-centre when its box is centred.
+    return (
+      <View style={{ direction: 'ltr', marginLeft: size * 0.15 }}>
+        <Triangle size={size} color={color} pointing="right" />
+      </View>
+    );
+  }
   const bar = Math.max(3, size * 0.3);
   return (
     <View style={{ direction: 'ltr', flexDirection: 'row', gap: size * 0.22 }}>
@@ -49,20 +51,14 @@ export function PauseIcon({ size = 18, color }: { size?: number; color: string }
   );
 }
 
-export function NextIcon({ size = 18, color }: { size?: number; color: string }) {
+/** ▶| next or |◀ previous. */
+export function SkipIcon({ to, size = 18, color }: IconProps & { to: 'next' | 'previous' }) {
+  const triangle = <Triangle size={size} color={color} pointing={to === 'next' ? 'right' : 'left'} />;
+  const bar = <Bar size={size} color={color} width={Math.max(2, size * 0.16)} />;
   return (
     <View style={{ direction: 'ltr', flexDirection: 'row', alignItems: 'center' }}>
-      <Triangle size={size} color={color} pointing="right" />
-      <Bar size={size} color={color} width={Math.max(2, size * 0.16)} />
-    </View>
-  );
-}
-
-export function PreviousIcon({ size = 18, color }: { size?: number; color: string }) {
-  return (
-    <View style={{ direction: 'ltr', flexDirection: 'row', alignItems: 'center' }}>
-      <Bar size={size} color={color} width={Math.max(2, size * 0.16)} />
-      <Triangle size={size} color={color} pointing="left" />
+      {to === 'next' ? triangle : bar}
+      {to === 'next' ? bar : triangle}
     </View>
   );
 }

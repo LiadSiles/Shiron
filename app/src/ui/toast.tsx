@@ -5,7 +5,7 @@ import { T } from './text';
 import { Icon, IconName } from './Icon';
 import { cardShadow, radius, space, useTheme } from './theme';
 
-export type ToastKind = 'success' | 'info' | 'error';
+type ToastKind = 'success' | 'info' | 'error';
 type Listener = (msg: string, kind: ToastKind) => void;
 const listeners = new Set<Listener>();
 

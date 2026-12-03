@@ -2,13 +2,29 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { getCategory, primaryCategoryId, UNSORTED_ID } from '../core/categories';
 import { next, previous, togglePlay, usePlayer } from '../player/player';
 import { showPlayer } from '../player/screens';
-import { NextIcon, PauseIcon, PlayIcon, PreviousIcon } from './icons';
+import { ActivityDock } from './ActivityDock';
+import { PlayPauseIcon, SkipIcon } from './icons';
 import { CategoryBadge, SongTitle, T } from './components';
 import { showSongMenu } from './menus';
 import { radius, space, TOUCH, useTheme } from './theme';
 
+/**
+ * The foot of a screen of songs: what is being added and what is playing — or `instead`, e.g.
+ * the selection's actions while she selects.
+ */
+export function ScreenFoot({ instead }: { instead?: React.ReactNode }) {
+  return (
+    instead ?? (
+      <>
+        <ActivityDock />
+        <MiniPlayer />
+      </>
+    )
+  );
+}
+
 /** Always visible above the tab bar while a song is loaded. */
-export function MiniPlayer() {
+function MiniPlayer() {
   const c = useTheme();
   const p = usePlayer();
   if (!p.song) return null;
@@ -39,7 +55,7 @@ export function MiniPlayer() {
           every player. Previous restarts the song after its first seconds, as in the full player. */}
       <View style={styles.controls}>
         <Pressable onPress={() => previous()} accessibilityLabel="השיר הקודם" hitSlop={4} style={[styles.btn, { backgroundColor: c.surfaceAlt }]}>
-          <PreviousIcon size={14} color={c.ink} />
+          <SkipIcon to="previous" size={14} color={c.ink} />
         </Pressable>
         <Pressable
           onPress={() => togglePlay()}
@@ -47,11 +63,11 @@ export function MiniPlayer() {
           hitSlop={4}
           style={[styles.btn, { backgroundColor: c.primary }]}
         >
-          {p.playing ? <PauseIcon size={16} color={c.primaryInk} /> : <PlayIcon size={16} color={c.primaryInk} />}
+          <PlayPauseIcon playing={p.playing} size={16} color={c.primaryInk} />
         </Pressable>
         {p.index < p.queue.length - 1 || (p.repeat === 'all' && p.queue.length > 1) ? (
           <Pressable onPress={() => next()} accessibilityLabel="השיר הבא" hitSlop={4} style={[styles.btn, { backgroundColor: c.surfaceAlt }]}>
-            <NextIcon size={14} color={c.ink} />
+            <SkipIcon to="next" size={14} color={c.ink} />
           </Pressable>
         ) : null}
       </View>

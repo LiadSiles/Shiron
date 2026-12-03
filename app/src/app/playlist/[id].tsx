@@ -14,8 +14,7 @@ import { Button, CategoryBadge, EmptyState, playAll, SongRow, SongTile, SongTitl
 import { ConfirmBar } from '../../ui/choice';
 import { Icon } from '../../ui/Icon';
 import { DragRow, useDragReorder } from '../../ui/useDragReorder';
-import { ActivityDock } from '../../ui/ActivityDock';
-import { MiniPlayer } from '../../ui/MiniPlayer';
+import { ScreenFoot } from '../../ui/MiniPlayer';
 import { confirmDeletePlaylist, removeFromPlaylist, songsBulkActions } from '../../ui/menus';
 import { SelectButton, selectionHeader, SelectionBar, useSelection } from '../../ui/selection';
 import { shareSongs } from '../../ui/share';
@@ -219,24 +218,23 @@ export default function PlaylistScreen() {
         }
       />
       </View>
-      {arranging ? (
-        <ConfirmBar note={songCount(songs.length)} label="סיום הסידור" onPress={() => setArranging(false)} />
-      ) : sel.active ? (
-        <SelectionBar
-          count={picked.length}
-          actions={songsBulkActions(picked, list.name, {
-            icon: 'remove-circle-outline',
-            label: 'הוצאה',
-            danger: true,
-            onPress: () => void removeFromPlaylist(list, picked.map((s) => s.id)).then(sel.end),
-          })}
-        />
-      ) : (
-        <>
-          <ActivityDock />
-          <MiniPlayer />
-        </>
-      )}
+      <ScreenFoot
+        instead={
+          arranging ? (
+            <ConfirmBar note={songCount(songs.length)} label="סיום הסידור" onPress={() => setArranging(false)} />
+          ) : sel.active ? (
+            <SelectionBar
+              count={picked.length}
+              actions={songsBulkActions(picked, list.name, {
+                icon: 'remove-circle-outline',
+                label: 'הוצאה',
+                danger: true,
+                onPress: () => void removeFromPlaylist(list, picked.map((s) => s.id)).then(sel.end),
+              })}
+            />
+          ) : null
+        }
+      />
     </SafeAreaView>
   );
 }

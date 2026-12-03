@@ -16,7 +16,7 @@ export interface SheetAction {
   danger?: boolean;
 }
 
-export interface Sheet {
+interface Sheet {
   title: string;
   subtitle?: string;
   /** What the menu is about, as its tile: an emoji or an icon on its colour. */
@@ -32,9 +32,10 @@ const sheetStore = createStore<{ sheet: Sheet | null }>({ sheet: null });
  * sees what she is acting on, the actions as big rows, deleting set apart in red, and "ביטול".
  * A light tap of the phone says it opened.
  */
-export function showActions(sheet: Sheet) {
+/** Opens the sheet; `false` entries are actions that don't apply here, left out. */
+export function showActions({ actions, ...sheet }: Omit<Sheet, 'actions'> & { actions: (SheetAction | false)[] }) {
   void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
-  sheetStore.set({ sheet });
+  sheetStore.set({ sheet: { ...sheet, actions: actions.filter((a): a is SheetAction => !!a) } });
 }
 
 const close = () => sheetStore.set({ sheet: null });

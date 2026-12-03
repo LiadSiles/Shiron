@@ -11,7 +11,7 @@ import { Icon } from '../ui/Icon';
 import { addToPlaylist } from '../ui/menus';
 import { shareSong } from '../ui/share';
 import { toast } from '../ui/toast';
-import { NextIcon, PauseIcon, PlayIcon, PreviousIcon } from '../ui/icons';
+import { PlayPauseIcon, SkipIcon } from '../ui/icons';
 import { Scrubber } from '../ui/Scrubber';
 import { ActionBar } from '../ui/list';
 import { cardShadow, radius, space, useTheme } from '../ui/theme';
@@ -98,14 +98,14 @@ export default function PlayerScreen() {
       <View style={styles.controls}>
         <View style={styles.repeat} />
         <Pressable onPress={() => previous()} accessibilityLabel="שיר קודם / לתחילת השיר" style={[styles.side, { backgroundColor: c.surfaceAlt }]}>
-          <PreviousIcon size={20} color={c.ink} />
+          <SkipIcon to="previous" size={20} color={c.ink} />
         </Pressable>
         <Pressable
           onPress={() => togglePlay()}
           accessibilityLabel={p.playing ? 'השהיה' : 'ניגון'}
           style={[styles.main, { backgroundColor: c.primary }]}
         >
-          {p.playing ? <PauseIcon size={34} color={c.primaryInk} /> : <PlayIcon size={34} color={c.primaryInk} />}
+          <PlayPauseIcon playing={p.playing} size={34} color={c.primaryInk} />
         </Pressable>
         <Pressable
           onPress={() => next()}
@@ -113,7 +113,7 @@ export default function PlayerScreen() {
           accessibilityLabel="השיר הבא"
           style={[styles.side, { backgroundColor: c.surfaceAlt, opacity: atEnd ? 0.35 : 1 }]}
         >
-          <NextIcon size={20} color={c.ink} />
+          <SkipIcon to="next" size={20} color={c.ink} />
         </Pressable>
         {/* Repeat sits with the controls, where music apps put it; on, it takes the accent
             colour, and "1" marks repeating this song. */}

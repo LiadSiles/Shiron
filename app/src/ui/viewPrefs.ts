@@ -4,7 +4,7 @@ import { getSetting, setSetting } from '../db/repo';
 import { launchReady } from './launch';
 
 /** How she likes to see things; remembered across launches (settings table). */
-export interface ViewPrefs {
+interface ViewPrefs {
   /** Library: category tiles or rows. */
   libraryLayout: Layout;
   categorySort: CategorySort;

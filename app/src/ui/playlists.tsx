@@ -9,7 +9,7 @@ import { playAll } from './play';
 import { T } from './text';
 import { Icon } from './Icon';
 import { showPlaylistMenu } from './menus';
-import { PauseIcon, PlayIcon } from './icons';
+import { PlayPauseIcon } from './icons';
 import { radius, space, TOUCH, useTheme } from './theme';
 
 export function openPlaylist(id: string) {
@@ -56,7 +56,7 @@ export function PlaylistStrip({ playlists, byId }: { playlists: Playlist[]; byId
                 hitSlop={8}
                 style={[styles.play, { backgroundColor: ink }]}
               >
-                {playingThis ? <PauseIcon size={18} color={color} /> : <PlayIcon size={18} color={color} />}
+                <PlayPauseIcon playing={playingThis} size={18} color={color} />
               </Pressable>
             ) : null}
           </Pressable>

@@ -9,8 +9,7 @@ import { ALL_ID, RECENT_ID, songsFor } from '../../core/library';
 import { useLibrary } from '../../db/useLibrary';
 import { Button, CategoryBadge, EmptyState, playAll, SongRow, SongTile, T } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
-import { ActivityDock } from '../../ui/ActivityDock';
-import { MiniPlayer } from '../../ui/MiniPlayer';
+import { ScreenFoot } from '../../ui/MiniPlayer';
 import { confirmDeleteSongs, songsBulkActions } from '../../ui/menus';
 import { SelectButton, selectionHeader, SelectionBar, useSelection } from '../../ui/selection';
 import { shareSongs } from '../../ui/share';
@@ -122,22 +121,21 @@ export default function CategoryScreen() {
         }
         ListEmptyComponent={<EmptyState emoji={cat.icon} title="אין כאן שירים עדיין" body="שירים שיסווגו לקטגוריה הזו יופיעו כאן." />}
       />
-      {sel.active ? (
-        <SelectionBar
-          count={picked.length}
-          actions={songsBulkActions(picked, title, {
-            icon: 'trash-outline',
-            label: 'מחיקה',
-            danger: true,
-            onPress: () => confirmDeleteSongs(picked, sel.end),
-          })}
-        />
-      ) : (
-        <>
-          <ActivityDock />
-          <MiniPlayer />
-        </>
-      )}
+      <ScreenFoot
+        instead={
+          sel.active ? (
+            <SelectionBar
+              count={picked.length}
+              actions={songsBulkActions(picked, title, {
+                icon: 'trash-outline',
+                label: 'מחיקה',
+                danger: true,
+                onPress: () => confirmDeleteSongs(picked, sel.end),
+              })}
+            />
+          ) : null
+        }
+      />
     </SafeAreaView>
   );
 }

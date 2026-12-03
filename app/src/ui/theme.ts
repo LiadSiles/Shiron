@@ -36,7 +36,7 @@ const dark: typeof light = {
   scrim: 'rgba(0, 0, 0, 0.6)',
 };
 
-export type Palette = typeof light;
+type Palette = typeof light;
 
 /** Dark mode matters for nap time in a darkened room. */
 export function useTheme(): Palette {
