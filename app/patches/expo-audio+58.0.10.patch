@@ -1,48 +1,61 @@
 diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlaylist.kt b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlaylist.kt
-index bf3f9c5..bf21a5d 100644
+index bf3f9c5..2a1bf7e 100644
 --- a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlaylist.kt
 +++ b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlaylist.kt
-@@ -75,20 +75,41 @@ class AudioPlaylist(
+@@ -39,6 +39,9 @@ class AudioPlaylist(
+   private var sources: MutableList<AudioSource> = initialSources.toMutableList()
+   private var currentRate = 1f
+   private var previousMediaItemIndex = 0
++  // [shiron] Kept here, before anything reads it: "single" and "stop" both pause ExoPlayer at the
++  // end of each item, which its repeat mode alone can't tell apart.
++  private var mode = LoopMode.NONE
+ 
+   override var isActiveForLockScreen = false
+   override var metadata: Metadata? = null
+@@ -75,20 +78,38 @@ class AudioPlaylist(
    }
  
    var loopMode: LoopMode
 -    get() = when (ref.repeatMode) {
 -      Player.REPEAT_MODE_ONE -> LoopMode.SINGLE
 -      Player.REPEAT_MODE_ALL -> LoopMode.ALL
-+    get() = when {
-+      ref.pauseAtEndOfMediaItems -> LoopMode.STOP // [shiron]
-+      ref.repeatMode == Player.REPEAT_MODE_ONE -> LoopMode.SINGLE
-+      ref.repeatMode == Player.REPEAT_MODE_ALL -> LoopMode.ALL
-       else -> LoopMode.NONE
-     }
+-      else -> LoopMode.NONE
+-    }
++    get() = mode
      set(value) {
-       ref.repeatMode = when (value) {
-         LoopMode.SINGLE -> Player.REPEAT_MODE_ONE
-         LoopMode.ALL -> Player.REPEAT_MODE_ALL
+-      ref.repeatMode = when (value) {
+-        LoopMode.SINGLE -> Player.REPEAT_MODE_ONE
+-        LoopMode.ALL -> Player.REPEAT_MODE_ALL
 -        LoopMode.NONE -> Player.REPEAT_MODE_OFF
-+        LoopMode.NONE, LoopMode.STOP -> Player.REPEAT_MODE_OFF
-       }
+-      }
++      mode = value
++      ref.repeatMode = if (value == LoopMode.ALL) Player.REPEAT_MODE_ALL else Player.REPEAT_MODE_OFF
 +      // [shiron] ExoPlayer pauses at the end of each item itself, so nothing after it starts
-+      // (in the background too); stopListener takes it back to the song's start.
-+      ref.pauseAtEndOfMediaItems = value == LoopMode.STOP
++      // (in the background too); endListener takes it from there.
++      ref.pauseAtEndOfMediaItems = value == LoopMode.STOP || value == LoopMode.SINGLE
        sendStatusUpdate(mapOf("loop" to value.value))
      }
  
-+  // [shiron] "stop" mode: paused at the end of a song → back to its start, and the app is told
-+  // the song finished (as when a list ends).
-+  private val stopListener = object : Player.Listener {
++  // [shiron] At the end of a song, paused there by ExoPlayer: back to its start. "single" plays
++  // it again — a seek, not REPEAT_MODE_ONE: with that, the notification's progress bar stayed at
++  // the end while the song played again (owner's phone, 0.20.0). "stop" waits, and the app is
++  // told the song finished (as when a list ends).
++  private val endListener = object : Player.Listener {
 +    override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-+      if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) {
-+        intendedPlayingState = false
-+        ref.seekTo(ref.currentMediaItemIndex, 0)
-+        sendStatusUpdate(mapOf("playing" to false, "didJustFinish" to true))
++      if (playWhenReady || reason != Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) return
++      ref.seekTo(ref.currentMediaItemIndex, 0)
++      if (mode == LoopMode.SINGLE) {
++        ref.play()
++        return
 +      }
++      intendedPlayingState = false
++      sendStatusUpdate(mapOf("playing" to false, "didJustFinish" to true))
 +    }
 +  }
 +
 +  // [shiron] After the property above: Kotlin runs initializers in the order they are written.
 +  init {
-+    ref.addListener(stopListener)
++    ref.addListener(endListener)
 +  }
 +
    fun getSources(): List<AudioSource> {
