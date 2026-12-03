@@ -7,5 +7,3 @@ PASS android-add-gan-party add-android.yaml
 PASS android-add-boker-tov add-android.yaml
 PASS android e2e-import.yaml
 PASS android e2e-recent.yaml
-FAIL(must) android e2e-end.yaml
-PASS android e2e-stop.yaml
