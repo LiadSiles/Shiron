@@ -178,30 +178,34 @@ export default function BackgroundScreen() {
             ))}
           </ScrollView>
         ) : (
-          <View style={styles.row}>
-            {PEN_COLORS.map((color) => (
-              <Pressable
-                key={color}
-                onPress={() => setPen({ ...pen, color })}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: pen.color === color }}
-                accessibilityLabel="צבע"
-                style={[styles.dot, { backgroundColor: color, borderColor: pen.color === color ? c.ink : 'transparent' }]}
-              />
-            ))}
-            {PEN_WIDTHS.map((width, i) => (
-              <Pressable
-                key={width}
-                onPress={() => setPen({ ...pen, width })}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: pen.width === width }}
-                accessibilityLabel={['קו דק', 'קו בינוני', 'קו עבה'][i]}
-                style={[styles.widthBtn, { borderColor: pen.width === width ? c.primary : c.line }]}
-              >
-                <View style={{ width: 6 + i * 6, height: 6 + i * 6, borderRadius: 12, backgroundColor: c.ink }} />
-              </Pressable>
-            ))}
-          </View>
+          <>
+            <View style={styles.row}>
+              {PEN_COLORS.map((color) => (
+                <Pressable
+                  key={color}
+                  onPress={() => setPen({ ...pen, color })}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: pen.color === color }}
+                  accessibilityLabel="צבע"
+                  style={[styles.dot, { backgroundColor: color, borderColor: pen.color === color ? c.ink : 'transparent' }]}
+                />
+              ))}
+            </View>
+            <View style={styles.row}>
+              {PEN_WIDTHS.map((width, i) => (
+                <Pressable
+                  key={width}
+                  onPress={() => setPen({ ...pen, width })}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: pen.width === width }}
+                  accessibilityLabel={['קו דק', 'קו בינוני', 'קו עבה'][i]}
+                  style={[styles.widthBtn, { borderColor: pen.width === width ? c.primary : c.line }]}
+                >
+                  <View style={{ width: 6 + i * 6, height: 6 + i * 6, borderRadius: 12, backgroundColor: c.ink }} />
+                </Pressable>
+              ))}
+            </View>
+          </>
         )}
 
         <View style={styles.row}>
