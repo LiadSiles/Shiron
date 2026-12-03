@@ -1,34 +1,10 @@
-12-03 12:21:43.416 I/ReactNativeJS( 6603): '[diag]', '03/12 12:21:43 lock screen artwork skipped · assets_icon'
-12-03 12:21:53.513 I/ReactNativeJS( 6603): '[diag]', '03/12 12:21:53 share received · type weburl · 0 files · https://www.youtube.com/watch?v=dQw4w9WgXcQ'
-12-03 12:22:32.532 I/ReactNativeJS( 7226): '[diag]', '03/12 12:22:32 lock screen artwork skipped · assets_icon'
-12-03 12:22:47.390 I/ReactNativeJS( 7226): '[diag]', '03/12 12:22:47 import · boker-tov.mp3 · 313 KB · from file:///data/user/0/app.shiron.gan/files/songs/e8de7bb0-12f7'
-12-03 12:23:02.440 I/ReactNativeJS( 7226): '[diag]', '03/12 12:23:02 converted · boker-tov.mp3 · 38.5 s of 40.0 s · gain 17.74 dB · 461 KB · 14790 ms'
-12-03 12:23:15.284 I/ReactNativeJS( 7589): '[diag]', '03/12 12:23:15 lock screen artwork skipped · assets_icon'
-12-03 12:23:29.043 I/ReactNativeJS( 7589): '[diag]', '03/12 12:23:29 import · voice-whatsapp.opus · 188 KB · from file:///data/user/0/app.shiron.gan/files/songs/a5db85ce-eede'
-12-03 12:23:44.061 I/ReactNativeJS( 7589): '[diag]', '03/12 12:23:44 converted · voice-whatsapp.opus · 38.5 s of 40.1 s · gain 14.03 dB · 462 KB · 14901 ms'
-12-03 12:23:56.564 I/ReactNativeJS( 7835): '[diag]', '03/12 12:23:56 lock screen artwork skipped · assets_icon'
-12-03 12:24:09.595 I/ReactNativeJS( 7835): '[diag]', '03/12 12:24:09 import · old-song.wma · 647 KB · from file:///data/user/0/app.shiron.gan/files/songs/0345f52a-180d'
-12-03 12:24:23.906 I/ReactNativeJS( 7835): '[diag]', '03/12 12:24:23 converted · old-song.wma · 38.3 s of 39.6 s · gain 14.04 dB · 458 KB · 14209 ms'
-12-03 12:24:37.001 I/ReactNativeJS( 8086): '[diag]', '03/12 12:24:37 lock screen artwork skipped · assets_icon'
-12-03 12:24:51.096 I/ReactNativeJS( 8086): '[diag]', '03/12 12:24:51 import · gan-party.mpg · 674 KB · from file:///data/user/0/app.shiron.gan/files/songs/02d7ac1e-2908'
-12-03 12:25:05.811 I/ReactNativeJS( 8086): '[diag]', '03/12 12:25:05 converted · gan-party.mpg · 38.8 s of 40.2 s · gain 14.04 dB · 464 KB · 14349 ms'
-12-03 12:25:19.290 I/ReactNativeJS( 8361): '[diag]', '03/12 12:25:19 lock screen artwork skipped · assets_icon'
-12-03 12:25:33.468 I/ReactNativeJS( 8361): '[diag]', '03/12 12:25:33 import · boker-tov.mp3 · 313 KB · from file:///data/user/0/app.shiron.gan/files/songs/3c733cb2-1a81'
-12-03 12:26:00.196 I/ReactNativeJS( 8579): '[diag]', '03/12 12:26:00 lock screen artwork skipped · assets_icon'
-12-03 12:26:10.803 I/ReactNativeJS( 8579): '[diag]', '03/12 12:26:10 play · boker-tov · 4/5 · native 4'
-12-03 12:26:10.817 I/MediaFocusControl(  518): requestAudioFocus() from uid/pid 10192/8579 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@5b3abddrh@5cbb352 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
-12-03 12:26:29.006 I/MediaFocusControl(  518): abandonAudioFocus() from uid/pid 10192/8579 clientId=android.media.AudioManager@5b3abddrh@5cbb352
-12-03 12:26:29.079 I/ReactNativeJS( 8579): '[diag]', '03/12 12:26:29 play · voice-whatsapp · 3/5 · native 4'
-12-03 12:26:29.089 I/MediaFocusControl(  518): requestAudioFocus() from uid/pid 10192/8579 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@5b3abddrh@5cbb352 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
-12-03 12:26:46.971 I/MediaFocusControl(  518): abandonAudioFocus() from uid/pid 10192/8579 clientId=android.media.AudioManager@5b3abddrh@5cbb352
-12-03 12:26:47.010 I/ReactNativeJS( 8579): '[diag]', '03/12 12:26:47 play · old-song · 2/5 · native 4'
-12-03 12:26:47.012 I/MediaFocusControl(  518): requestAudioFocus() from uid/pid 10192/8579 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@5b3abddrh@5cbb352 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
-12-03 12:27:06.937 I/MediaFocusControl(  518): abandonAudioFocus() from uid/pid 10192/8579 clientId=android.media.AudioManager@5b3abddrh@5cbb352
-12-03 12:27:06.980 I/ReactNativeJS( 8579): '[diag]', '03/12 12:27:06 play · gan-party · 1/5 · native 4'
-12-03 12:27:06.981 I/MediaFocusControl(  518): requestAudioFocus() from uid/pid 10192/8579 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@5b3abddrh@5cbb352 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
-12-03 12:27:40.674 I/MediaFocusControl(  518): AudioFocus  removeFocusStackEntryOnDeath(): removing entry for android.os.BinderProxy@96cbe63
-12-03 12:27:42.291 I/ReactNativeJS( 8825): '[diag]', '03/12 12:27:42 lock screen artwork skipped · assets_icon'
-12-03 12:27:50.747 I/ReactNativeJS( 8825): '[diag]', '03/12 12:27:50 play · gan-party · 1/5 · native 4'
-12-03 12:27:50.768 I/MediaFocusControl(  518): requestAudioFocus() from uid/pid 10192/8825 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@b523386rh@d56f447 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
-12-03 12:30:12.140 I/MediaFocusControl(  518): abandonAudioFocus() from uid/pid 10192/8825 clientId=android.media.AudioManager@b523386rh@d56f447
-12-03 12:30:12.144 I/ReactNativeJS( 8825): '[diag]', '03/12 12:30:12 ended · voice-whatsapp · repeat stop'
+12-03 12:45:45.808 I/ReactNativeJS( 6251): '[diag]', '03/12 12:45:45 lock screen artwork skipped · assets_icon'
+12-03 12:45:50.929 I/ReactNativeJS( 6251): '[diag]', '03/12 12:45:50 share received · type weburl · 0 files · https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+12-03 12:46:24.491 I/ReactNativeJS( 6998): '[diag]', '03/12 12:46:24 lock screen artwork skipped · assets_icon'
+12-03 12:46:38.772 I/ReactNativeJS( 6998): '[diag]', '03/12 12:46:38 import · boker-tov.mp3 · 313 KB · from file:///data/user/0/app.shiron.gan/files/songs/5f9d85ac-68a6'
+12-03 12:46:53.474 I/ReactNativeJS( 6998): '[diag]', '03/12 12:46:53 converted · boker-tov.mp3 · 38.5 s of 40.0 s · gain 17.74 dB · 461 KB · 14456 ms'
+12-03 12:47:05.998 I/ReactNativeJS( 7371): '[diag]', '03/12 12:47:05 lock screen artwork skipped · assets_icon'
+12-03 12:47:19.902 I/ReactNativeJS( 7371): '[diag]', '03/12 12:47:19 import · voice-whatsapp.opus · 188 KB · from file:///data/user/0/app.shiron.gan/files/songs/e34562bb-c44b'
+12-03 12:47:34.351 I/ReactNativeJS( 7371): '[diag]', '03/12 12:47:34 converted · voice-whatsapp.opus · 38.5 s of 40.1 s · gain 14.03 dB · 462 KB · 14363 ms'
+12-03 12:47:47.107 I/ReactNativeJS( 7622): '[diag]', '03/12 12:47:47 lock screen artwork skipped · assets_icon'
+12-03 12:48:02.779 I/ReactNativeJS( 7622): '[diag]', '03/12 12:48:02 import · old-song.wma · 647 KB · from file:///data/user/0/app.shiron.gan/files/songs/f7436313-368a'
