@@ -1,4 +1,6 @@
 PASS android launch.yaml
+PASS android e2e-settings.yaml
+PASS android e2e-look.yaml
 PASS android-add-boker-tov add-android.yaml
 PASS android-add-voice-whatsapp add-android.yaml
 PASS android-add-old-song add-android.yaml
@@ -6,6 +8,4 @@ PASS android-add-gan-party add-android.yaml
 PASS android-add-boker-tov add-android.yaml
 PASS android e2e-import.yaml
 PASS android e2e-player.yaml
-PASS android e2e-recent.yaml
-PASS android e2e-end.yaml
-PASS android e2e-stop.yaml
+PASS android e2e-playlist.yaml
