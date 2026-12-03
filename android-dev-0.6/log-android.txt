@@ -1,44 +1,70 @@
-12-03 13:59:34.899 I/ReactNativeJS( 6326): '[diag]', '03/12 13:59:34 lock screen artwork skipped · assets_icon'
-12-03 13:59:42.121 I/ReactNativeJS( 6326): '[diag]', '03/12 13:59:42 share received · type weburl · 0 files · https://www.youtube.com/watch?v=dQw4w9WgXcQ'
-12-03 14:00:30.190 I/ReactNativeJS( 6326): '[diag]', '03/12 14:00:30 play youtube · שיר מיוטיוב · 1/1'
-12-03 14:00:38.419 I/MediaFocusControl(  521): requestAudioFocus() from uid/pid 10192/6326 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@5cdddb7org.chromium.content.browser.AudioFocusDelegate@4bf5924 callingPack=app.shiron.gan req=1 flags=0x0 sdk=36
-12-03 14:04:11.937 I/MediaFocusControl(  521): abandonAudioFocus() from uid/pid 10192/6326 clientId=android.media.AudioManager@5cdddb7org.chromium.content.browser.AudioFocusDelegate@4bf5924
-12-03 14:04:12.112 I/ReactNativeJS( 6326): '[diag]', '03/12 14:04:12 ended · שיר מיוטיוב · repeat off · youtube'
-12-03 14:04:47.261 I/ReactNativeJS( 7625): '[diag]', '03/12 14:04:47 lock screen artwork skipped · assets_icon'
-12-03 14:04:59.393 I/ReactNativeJS( 7625): '[diag]', '03/12 14:04:59 import · boker-tov.mp3 · 313 KB · from file:///data/user/0/app.shiron.gan/files/songs/283f729a-2b81'
-12-03 14:05:13.820 I/ReactNativeJS( 7625): '[diag]', '03/12 14:05:13 converted · boker-tov.mp3 · 38.5 s of 40.0 s · gain 17.74 dB · 461 KB · 14375 ms'
-12-03 14:05:26.739 I/ReactNativeJS( 7965): '[diag]', '03/12 14:05:26 lock screen artwork skipped · assets_icon'
-12-03 14:05:40.518 I/ReactNativeJS( 7965): '[diag]', '03/12 14:05:40 import · voice-whatsapp.opus · 188 KB · from file:///data/user/0/app.shiron.gan/files/songs/7ae17c1c-c03f'
-12-03 14:05:55.114 I/ReactNativeJS( 7965): '[diag]', '03/12 14:05:55 converted · voice-whatsapp.opus · 38.5 s of 40.1 s · gain 14.03 dB · 462 KB · 14464 ms'
-12-03 14:06:07.131 I/ReactNativeJS( 8203): '[diag]', '03/12 14:06:07 lock screen artwork skipped · assets_icon'
-12-03 14:06:20.789 I/ReactNativeJS( 8203): '[diag]', '03/12 14:06:20 import · old-song.wma · 647 KB · from file:///data/user/0/app.shiron.gan/files/songs/cf8a883d-f096'
-12-03 14:06:35.036 I/ReactNativeJS( 8203): '[diag]', '03/12 14:06:35 converted · old-song.wma · 38.3 s of 39.6 s · gain 14.04 dB · 458 KB · 14018 ms'
-12-03 14:06:47.253 I/ReactNativeJS( 8434): '[diag]', '03/12 14:06:47 lock screen artwork skipped · assets_icon'
-12-03 14:07:01.612 I/ReactNativeJS( 8434): '[diag]', '03/12 14:07:01 import · gan-party.mpg · 674 KB · from file:///data/user/0/app.shiron.gan/files/songs/83518346-39e9'
-12-03 14:07:15.849 I/ReactNativeJS( 8434): '[diag]', '03/12 14:07:15 converted · gan-party.mpg · 38.8 s of 40.2 s · gain 14.04 dB · 464 KB · 14018 ms'
-12-03 14:07:28.440 I/ReactNativeJS( 8686): '[diag]', '03/12 14:07:28 lock screen artwork skipped · assets_icon'
-12-03 14:07:41.888 I/ReactNativeJS( 8686): '[diag]', '03/12 14:07:41 import · boker-tov.mp3 · 313 KB · from file:///data/user/0/app.shiron.gan/files/songs/d003b8b9-36cd'
-12-03 14:08:07.727 I/ReactNativeJS( 8904): '[diag]', '03/12 14:08:07 lock screen artwork skipped · assets_icon'
-12-03 14:08:17.984 I/ReactNativeJS( 8904): '[diag]', '03/12 14:08:17 play · boker-tov · 5/5 · native 4'
-12-03 14:08:17.986 I/MediaFocusControl(  521): requestAudioFocus() from uid/pid 10192/8904 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@67d85abrh@f6e3408 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
-12-03 14:08:35.022 I/MediaFocusControl(  521): abandonAudioFocus() from uid/pid 10192/8904 clientId=android.media.AudioManager@67d85abrh@f6e3408
-12-03 14:08:35.058 I/ReactNativeJS( 8904): '[diag]', '03/12 14:08:35 play · voice-whatsapp · 4/5 · native 4'
-12-03 14:08:35.060 I/MediaFocusControl(  521): requestAudioFocus() from uid/pid 10192/8904 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@67d85abrh@f6e3408 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
-12-03 14:08:51.562 I/MediaFocusControl(  521): abandonAudioFocus() from uid/pid 10192/8904 clientId=android.media.AudioManager@67d85abrh@f6e3408
-12-03 14:08:51.615 I/ReactNativeJS( 8904): '[diag]', '03/12 14:08:51 play · old-song · 3/5 · native 4'
-12-03 14:08:51.616 I/MediaFocusControl(  521): requestAudioFocus() from uid/pid 10192/8904 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@67d85abrh@f6e3408 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
-12-03 14:09:09.062 I/MediaFocusControl(  521): abandonAudioFocus() from uid/pid 10192/8904 clientId=android.media.AudioManager@67d85abrh@f6e3408
-12-03 14:09:09.083 I/ReactNativeJS( 8904): '[diag]', '03/12 14:09:09 play · gan-party · 2/5 · native 4'
-12-03 14:09:09.084 I/MediaFocusControl(  521): requestAudioFocus() from uid/pid 10192/8904 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@67d85abrh@f6e3408 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
-12-03 14:09:43.757 I/MediaFocusControl(  521): AudioFocus  removeFocusStackEntryOnDeath(): removing entry for android.os.BinderProxy@d511e3d
-12-03 14:09:45.085 I/ReactNativeJS( 9163): '[diag]', '03/12 14:09:45 lock screen artwork skipped · assets_icon'
-12-03 14:09:52.279 I/ReactNativeJS( 9163): '[diag]', '03/12 14:09:52 play youtube · שיר מיוטיוב · 1/5'
-12-03 14:09:56.883 I/MediaFocusControl(  521): requestAudioFocus() from uid/pid 10192/9163 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@c134f98org.chromium.content.browser.AudioFocusDelegate@e0963f1 callingPack=app.shiron.gan req=1 flags=0x0 sdk=36
-12-03 14:11:16.384 I/ReactNativeJS( 9163): '[diag]', '03/12 14:11:16 background: youtube paused · שיר מיוטיוב · resumes on return'
-12-03 14:11:16.898 I/MediaFocusControl(  521): abandonAudioFocus() from uid/pid 10192/9163 clientId=android.media.AudioManager@c134f98org.chromium.content.browser.AudioFocusDelegate@e0963f1
-12-03 14:11:17.100 I/ReactNativeJS( 9163): '[diag]', '03/12 14:11:17 background: next on the lock screen · gan-party'
-12-03 14:11:21.444 I/MediaFocusControl(  521): requestAudioFocus() from uid/pid 10192/9163 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@c134f98org.chromium.content.browser.AudioFocusDelegate@e0963f1 callingPack=app.shiron.gan req=1 flags=0x0 sdk=36
-12-03 14:13:35.083 I/MediaFocusControl(  521): abandonAudioFocus() from uid/pid 10192/9163 clientId=android.media.AudioManager@c134f98org.chromium.content.browser.AudioFocusDelegate@e0963f1
-12-03 14:13:35.240 I/ReactNativeJS( 9163): '[diag]', '03/12 14:13:35 ended · שיר מיוטיוב · repeat all · youtube'
-12-03 14:13:36.056 I/ReactNativeJS( 9163): '[diag]', '03/12 14:13:36 play · gan-party · 2/5 · native 4'
-12-03 14:13:36.058 I/MediaFocusControl(  521): requestAudioFocus() from uid/pid 10192/9163 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@c134f98rh@539e203 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
+12-03 15:40:54.843 I/ReactNativeJS( 6257): '[diag]', '03/12 15:40:54 lock screen artwork skipped · assets_icon'
+12-03 15:41:03.262 I/ReactNativeJS( 6257): '[diag]', '03/12 15:41:03 share received · type weburl · 0 files · https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+12-03 15:42:01.169 I/ReactNativeJS( 6257): '[diag]', '03/12 15:42:01 play youtube · שיר מיוטיוב · 1/1'
+12-03 15:42:09.014 I/MediaFocusControl(  524): requestAudioFocus() from uid/pid 10192/6257 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@fef6c8forg.chromium.content.browser.AudioFocusDelegate@19efb1c callingPack=app.shiron.gan req=1 flags=0x0 sdk=36
+12-03 15:45:43.450 I/MediaFocusControl(  524): abandonAudioFocus() from uid/pid 10192/6257 clientId=android.media.AudioManager@fef6c8forg.chromium.content.browser.AudioFocusDelegate@19efb1c
+12-03 15:45:43.806 I/ReactNativeJS( 6257): '[diag]', '03/12 15:45:43 ended · שיר מיוטיוב · repeat off · youtube'
+12-03 15:46:28.996 I/ReactNativeJS( 7848): '[diag]', '03/12 15:46:28 lock screen artwork skipped · assets_icon'
+12-03 15:46:45.036 I/ReactNativeJS( 7848): '[diag]', '03/12 15:46:45 import · boker-tov.mp3 · 313 KB · from file:///data/user/0/app.shiron.gan/files/songs/bb546ec4-fa54'
+12-03 15:47:00.350 I/ReactNativeJS( 7848): '[diag]', '03/12 15:47:00 converted · boker-tov.mp3 · 38.5 s of 40.0 s · gain 17.74 dB · 461 KB · 15203 ms'
+12-03 15:47:13.723 I/ReactNativeJS( 8195): '[diag]', '03/12 15:47:13 lock screen artwork skipped · assets_icon'
+12-03 15:47:45.491 I/ReactNativeJS( 8195): '[diag]', '03/12 15:47:45 import · voice-whatsapp.opus · 188 KB · from file:///data/user/0/app.shiron.gan/files/songs/105b85c9-4f30'
+12-03 15:48:00.960 I/ReactNativeJS( 8195): '[diag]', '03/12 15:48:00 converted · voice-whatsapp.opus · 38.5 s of 40.1 s · gain 14.03 dB · 462 KB · 15322 ms'
+12-03 15:48:13.130 I/ReactNativeJS( 8486): '[diag]', '03/12 15:48:13 lock screen artwork skipped · assets_icon'
+12-03 15:48:27.733 I/ReactNativeJS( 8486): '[diag]', '03/12 15:48:27 import · old-song.wma · 647 KB · from file:///data/user/0/app.shiron.gan/files/songs/7ff42a1a-72e6'
+12-03 15:48:42.174 I/ReactNativeJS( 8486): '[diag]', '03/12 15:48:42 converted · old-song.wma · 38.3 s of 39.6 s · gain 14.04 dB · 458 KB · 14273 ms'
+12-03 15:48:55.681 I/ReactNativeJS( 8738): '[diag]', '03/12 15:48:55 lock screen artwork skipped · assets_icon'
+12-03 15:49:10.382 I/ReactNativeJS( 8738): '[diag]', '03/12 15:49:10 import · gan-party.mpg · 674 KB · from file:///data/user/0/app.shiron.gan/files/songs/89809f6b-1e92'
+12-03 15:49:25.252 I/ReactNativeJS( 8738): '[diag]', '03/12 15:49:25 converted · gan-party.mpg · 38.8 s of 40.2 s · gain 14.04 dB · 464 KB · 14500 ms'
+12-03 15:49:38.284 I/ReactNativeJS( 8999): '[diag]', '03/12 15:49:38 lock screen artwork skipped · assets_icon'
+12-03 15:49:52.944 I/ReactNativeJS( 8999): '[diag]', '03/12 15:49:52 import · boker-tov.mp3 · 313 KB · from file:///data/user/0/app.shiron.gan/files/songs/dbb607b2-5f09'
+12-03 15:50:31.285 I/ReactNativeJS( 9240): '[diag]', '03/12 15:50:31 play · boker-tov · 5/5 · native 4'
+12-03 15:50:31.289 I/MediaFocusControl(  524): requestAudioFocus() from uid/pid 10192/9240 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@93d6599rh@16f105e callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
+12-03 15:50:47.992 I/MediaFocusControl(  524): abandonAudioFocus() from uid/pid 10192/9240 clientId=android.media.AudioManager@93d6599rh@16f105e
+12-03 15:50:48.021 I/ReactNativeJS( 9240): '[diag]', '03/12 15:50:48 play · voice-whatsapp · 4/5 · native 4'
+12-03 15:50:48.024 I/MediaFocusControl(  524): requestAudioFocus() from uid/pid 10192/9240 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@93d6599rh@16f105e callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
+12-03 15:51:06.526 I/MediaFocusControl(  524): abandonAudioFocus() from uid/pid 10192/9240 clientId=android.media.AudioManager@93d6599rh@16f105e
+12-03 15:51:06.550 I/ReactNativeJS( 9240): '[diag]', '03/12 15:51:06 play · old-song · 3/5 · native 4'
+12-03 15:51:06.553 I/MediaFocusControl(  524): requestAudioFocus() from uid/pid 10192/9240 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@93d6599rh@16f105e callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
+12-03 15:51:25.459 I/MediaFocusControl(  524): abandonAudioFocus() from uid/pid 10192/9240 clientId=android.media.AudioManager@93d6599rh@16f105e
+12-03 15:51:25.483 I/ReactNativeJS( 9240): '[diag]', '03/12 15:51:25 play · gan-party · 2/5 · native 4'
+12-03 15:51:25.489 I/MediaFocusControl(  524): requestAudioFocus() from uid/pid 10192/9240 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@93d6599rh@16f105e callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
+12-03 15:51:56.321 I/MediaFocusControl(  524): AudioFocus  removeFocusStackEntryOnDeath(): removing entry for android.os.BinderProxy@e758ab8
+12-03 15:51:57.312 I/ReactNativeJS( 9472): '[diag]', '03/12 15:51:57 lock screen artwork skipped · assets_icon'
+12-03 15:52:06.191 I/ReactNativeJS( 9472): '[diag]', '03/12 15:52:06 play · gan-party · 2/5 · native 4'
+12-03 15:52:06.194 I/MediaFocusControl(  524): requestAudioFocus() from uid/pid 10192/9472 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@5ba86c2rh@186acd3 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
+12-03 15:52:26.500 I/MediaFocusControl(  524): abandonAudioFocus() from uid/pid 10192/9472 clientId=android.media.AudioManager@5ba86c2rh@186acd3
+12-03 15:52:26.625 I/ReactNativeJS( 9472): '[diag]', '03/12 15:52:26 play · old-song · 3/5 · native 4'
+12-03 15:52:26.642 I/MediaFocusControl(  524): requestAudioFocus() from uid/pid 10192/9472 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@5ba86c2rh@186acd3 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
+12-03 15:52:48.551 I/MediaFocusControl(  524): abandonAudioFocus() from uid/pid 10192/9472 clientId=android.media.AudioManager@5ba86c2rh@186acd3
+12-03 15:52:48.611 I/ReactNativeJS( 9472): '[diag]', '03/12 15:52:48 play · boker-tov · 5/5 · native 4'
+12-03 15:52:48.611 I/MediaFocusControl(  524): requestAudioFocus() from uid/pid 10192/9472 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@5ba86c2rh@186acd3 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
+12-03 15:52:48.642 I/ReactNativeJS( 9472): '[diag]', '03/12 15:52:48 ended · boker-tov · repeat off · native loop none'
+12-03 15:52:48.674 I/MediaFocusControl(  524): abandonAudioFocus() from uid/pid 10192/9472 clientId=android.media.AudioManager@5ba86c2rh@186acd3
+12-03 15:52:48.799 I/ReactNativeJS( 9472): '[diag]', '03/12 15:52:48 list ended, parked on · boker-tov'
+12-03 15:52:56.027 I/ReactNativeJS( 9472): '[diag]', '03/12 15:52:56 play · voice-whatsapp · 4/5 · native 4'
+12-03 15:52:56.029 I/MediaFocusControl(  524): requestAudioFocus() from uid/pid 10192/9472 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@5ba86c2rh@186acd3 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
+12-03 15:53:50.834 I/MediaFocusControl(  524): abandonAudioFocus() from uid/pid 10192/9472 clientId=android.media.AudioManager@5ba86c2rh@186acd3
+12-03 15:53:50.938 I/ReactNativeJS( 9472): '[diag]', '03/12 15:53:50 play · gan-party · 3/5 · native 4'
+12-03 15:53:50.940 I/MediaFocusControl(  524): requestAudioFocus() from uid/pid 10192/9472 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@5ba86c2rh@186acd3 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
+12-03 15:54:13.037 I/MediaFocusControl(  524): abandonAudioFocus() from uid/pid 10192/9472 clientId=android.media.AudioManager@5ba86c2rh@186acd3
+12-03 15:54:32.307 I/ReactNativeJS( 9731): '[diag]', '03/12 15:54:32 lock screen artwork skipped · assets_icon'
+12-03 15:54:41.273 I/ReactNativeJS( 9731): '[diag]', '03/12 15:54:41 play · old-song · 1/1 · native 1'
+12-03 15:54:41.369 I/MediaFocusControl(  524): requestAudioFocus() from uid/pid 10192/9731 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@a2dbf6erh@2e2360f callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
+12-03 15:55:19.796 I/ReactNativeJS( 9731): '[diag]', '03/12 15:55:19 ended · old-song · repeat off · native loop none'
+12-03 15:55:19.798 I/MediaFocusControl(  524): abandonAudioFocus() from uid/pid 10192/9731 clientId=android.media.AudioManager@a2dbf6erh@2e2360f
+12-03 15:55:19.818 I/ReactNativeJS( 9731): '[diag]', '03/12 15:55:19 list ended, parked on · old-song'
+12-03 15:55:28.185 I/MediaFocusControl(  524): requestAudioFocus() from uid/pid 10192/9731 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@a2dbf6erh@2e2360f callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
+12-03 15:55:28.228 I/ReactNativeJS( 9731): '[diag]', '03/12 15:55:28 playing after the end of the list'
+12-03 15:55:30.256 I/ReactNativeJS( 9731): '[diag]', '03/12 15:55:30 ended · old-song · repeat off · native loop none'
+12-03 15:55:30.258 I/MediaFocusControl(  524): abandonAudioFocus() from uid/pid 10192/9731 clientId=android.media.AudioManager@a2dbf6erh@2e2360f
+12-03 15:55:30.314 I/ReactNativeJS( 9731): '[diag]', '03/12 15:55:30 list ended, parked on · old-song'
+12-03 15:55:55.780 I/ReactNativeJS(10028): '[diag]', '03/12 15:55:55 lock screen artwork skipped · assets_icon'
+12-03 15:56:04.921 I/ReactNativeJS(10028): '[diag]', '03/12 15:56:04 play · gan-party · 2/5 · native 3'
+12-03 15:56:04.922 I/MediaFocusControl(  524): requestAudioFocus() from uid/pid 10192/10028 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@efdac67rh@b33fa14 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
+12-03 15:56:21.838 I/MediaFocusControl(  524): abandonAudioFocus() from uid/pid 10192/10028 clientId=android.media.AudioManager@efdac67rh@b33fa14
+12-03 15:56:34.119 I/MediaFocusControl(  524): requestAudioFocus() from uid/pid 10192/10028 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@efdac67rh@b33fa14 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
+12-03 15:56:49.379 I/ReactNativeJS(10028): '[diag]', '03/12 15:56:49 ended · gan-party · repeat stop'
+12-03 15:56:49.380 I/MediaFocusControl(  524): abandonAudioFocus() from uid/pid 10192/10028 clientId=android.media.AudioManager@efdac67rh@b33fa14
+12-03 15:56:54.418 I/MediaFocusControl(  524): requestAudioFocus() from uid/pid 10192/10028 AA=USAGE_UNKNOWN/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@efdac67rh@b33fa14 callingPack=app.shiron.gan req=2 flags=0x1 sdk=36
+12-03 15:57:19.952 I/MediaFocusControl(  524): abandonAudioFocus() from uid/pid 10192/10028 clientId=android.media.AudioManager@efdac67rh@b33fa14
