@@ -242,7 +242,14 @@ function onStatus(status: AudioPlaylistStatus) {
     return;
   }
   if (isYoutube(state().song)) return; // the native player is idle while YouTube plays
-  if (typeof status.currentIndex === 'number') onNativeIndex(status.currentIndex);
+  // About the native list loaded now — not the one before it, nor the moment it is cleared to
+  // load another: on Android clearing ends playback, and that "didJustFinish" (no tracks) was
+  // taken as the end of the song she had just tapped when it was the last one loaded — the app
+  // moved straight on to the next (owner: the third of three in "ניגנת לאחרונה"; CI log, 0.20.1).
+  const current = status.trackCount === undefined || status.trackCount === slots?.length;
+  // …and once the native list is on the song asked for.
+  const finished = !!status.didJustFinish && current && expectIndex === null;
+  if (current && typeof status.currentIndex === 'number') onNativeIndex(status.currentIndex);
   if (typeof status.currentTime === 'number') track(status.currentTime);
   // Not in the typed status, but both platforms report playback errors here.
   const raw = (status as { error?: unknown }).error;
@@ -264,7 +271,7 @@ function onStatus(status: AudioPlaylistStatus) {
   if (typeof status.currentTime === 'number' && Date.now() >= seekingUntil) patch.position = status.currentTime;
   if (status.duration) patch.duration = status.duration;
   set(patch);
-  if (status.didJustFinish && loopSet === 'stop') {
+  if (finished && loopSet === 'stop') {
     // Stop at the end of the song (0.17.0): the phone has already paused and gone back to this
     // song's start, whichever song of the list it was. Nothing to load; play starts it again.
     diag('ended', state().song?.title ?? '?', 'repeat stop');
@@ -272,7 +279,7 @@ function onStatus(status: AudioPlaylistStatus) {
     set({ playing: false, position: 0 });
     return;
   }
-  if (status.didJustFinish && slots?.length && state().index === slots[slots.length - 1]) {
+  if (finished && slots?.length && state().index === slots[slots.length - 1]) {
     // The last loaded song ended. A native loop ("single" for repeat-one, "all" around a list
     // it holds whole) has already started the next round; otherwise the app decides.
     const loop = loopSet;

@@ -169,6 +169,13 @@ source, fixed in `app/patches/expo-audio+58.0.10.patch`:
   still saw the bar at the end. 0.16.1 starts the song over as a fresh item
   (`rebuildPlaylist(startingAt:)`, the way a track change does), so Now Playing gets a new item
   at 0 like when a song changes. Untested on a phone until the owner tries it.
+- **Reports about another native list** (0.20.1): a status whose `trackCount` isn't the loaded
+  list's comes from the one before it, or from clearing it to load another — on Android
+  clearing ends playback, which reports `didJustFinish`. Taken as the end of the song just
+  tapped (when it was the last loaded), the app moved straight on: the owner's "third of three
+  in ניגנת לאחרונה played another", seen in e2e-recent's log. `onStatus` handles index and end
+  reports only from the loaded list, and ends only once it is on the song asked for
+  (`expectIndex` cleared).
 - **Repeat one on Android** (owner, 0.20.0: in the background the song played again but the
   notification's bar stayed at the end). ExoPlayer's `REPEAT_MODE_ONE` wraps inside the same
   item, and the notification didn't follow. 0.20.1: `single` uses `pauseAtEndOfMediaItems`
