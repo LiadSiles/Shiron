@@ -47,7 +47,7 @@ suite must:launch.yaml
 # The link the extension sends without an App Group, straight to the app.
 if [ "$VARIANT" = group ]; then SHARE="הקלטות וקישורים"; else SHARE="רק קישורים"; fi
 FLOWS=("must:open-link.yaml@LINK=shiron://share?text=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DdQw4w9WgXcQ"
-  must:e2e-youtube.yaml "must:e2e-settings.yaml@SHARE=$SHARE")
+  must:e2e-youtube.yaml "must:e2e-settings.yaml@SHARE=$SHARE" must:e2e-look.yaml)
 if [ "$VARIANT" = group ]; then
   # Files the way the share extension hands them over (only an App Group can carry files), in
   # one share: mp3, voice note, WMA, MPG, the mp3 again (must not double), a broken "mp3"

@@ -20,6 +20,7 @@ import { setViewPref, viewPrefs } from '../../ui/viewPrefs';
 import { ViewControls } from '../../ui/ViewControls';
 import { openCategoryEditor } from '../../ui/routes';
 import { categoryArt } from '../../player/artwork';
+import { AppBackground } from '../../ui/AppBackground';
 
 const COLUMNS = 2;
 
@@ -57,6 +58,7 @@ export default function CategoryScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
+      <AppBackground />
       <Stack.Screen
         options={sel.active ? selectionHeader(sel, songs.map((s) => s.id)) : {
           title,

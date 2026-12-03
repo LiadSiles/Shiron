@@ -12,6 +12,7 @@ import { launchReady } from '../ui/launch';
 import { ScreenFoot } from '../ui/MiniPlayer';
 import { SearchField } from '../ui/SearchField';
 import { radius, space, TOUCH, useTheme } from '../ui/theme';
+import { AppBackground } from '../ui/AppBackground';
 
 type Tab = 'home' | 'library';
 
@@ -60,6 +61,7 @@ export default function Shell() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
+      <AppBackground />
       <View style={styles.searchRow}>
         <SearchField
           inputRef={input}

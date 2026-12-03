@@ -153,6 +153,7 @@ export default function RootLayout() {
               above it — native modals cover every view of the root. */}
           <Stack.Screen name="player" options={{ animation: 'slide_from_bottom', title: 'מתנגן עכשיו' }} />
           <Stack.Screen name="settings" options={{ title: 'הגדרות' }} />
+          <Stack.Screen name="background" options={{ title: 'רקע' }} />
           <Stack.Screen name="connect" options={{ presentation: 'modal', title: 'חיבור שירות AI' }} />
           <Stack.Screen name="log" options={{ title: 'יומן טכני' }} />
         </Stack>

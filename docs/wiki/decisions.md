@@ -3,6 +3,16 @@
 Newest first. Each entry: what was decided, why, and what was rejected. Add an entry
 whenever a choice would surprise a future contributor.
 
+### 2026-12-04 — Looks and background playback (0.21.0)
+
+Owner: a choice of light, dark or as the phone (Settings → מראה); her own background — a photo,
+emoji stickers, drawing (Settings → רקע); a setting for YouTube songs reached in the background
+(skip them, as before, or stop there); "בכמה קטגוריות" in the library; and the lock screen's
+picture from the list or category playing. New native packages for these, all from Expo's SDK
+list: `expo-image-picker` (camera and microphone permissions off; the photo is copied into the
+app), `react-native-svg` (drawing), `react-native-view-shot` (the lock-screen badges are drawn
+as images once, in the app). The photo stays on the phone — no service involved.
+
 ### 2026-12-03 — A song's screens: player, עריכה, פרטים (0.20.0)
 
 Owner: one edit screen, reached the same way from the playing song and from a song's ⋮, holds

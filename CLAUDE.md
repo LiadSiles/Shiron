@@ -73,6 +73,7 @@ app/                         Expo app (React Native, TypeScript, expo-router)
     ai.ts                    the AI services (keys, order, errors); groqRules.ts / geminiRules.ts
                              models, error mapping, Gemini audio and answers
     time.ts, color.ts        player time format, readable text on coloured tiles
+    backdrop.ts              her background: photo, stickers, strokes as fractions; paths
     playlists.ts             her own lists: names, add/remove/move, order
     store.ts                 the shared-state container (read in React with ui/useStore)
     queue.ts                 play order: audio runs, next/previous, repeat modes
@@ -97,9 +98,10 @@ app/                         Expo app (React Native, TypeScript, expo-router)
                              lists, SearchField, playlists), theme, launch (splash), share.ts
                              (a song out to WhatsApp etc. via the phone's share sheet),
                              songParts.tsx (a song's edit and details screens, its words in the player)
-                             routes.ts (every screen opened from code: one place for paths)
+                             routes.ts (every screen opened from code: one place for paths),
+                             AppBackground + backdrop.ts (her background), ArtworkPainter (lock-screen badges)
   src/app/                   expo-router routes (layout, shell, category/, song/[id]/edit + details,
-                             playlist/, player, settings, connect, log)
+                             playlist/, player, settings, background, connect, log)
   modules/shiron-audio/      local Expo module: decode any format → trim → loudness → AAC .m4a;
                              cut into parts for transcription (AudioSplitter); Android's share
                              sheet for "שיתוף" (SongSharer, its own FileProvider on cache/share/)

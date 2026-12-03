@@ -18,7 +18,17 @@ _Last verified: 2026-10-26 (0.1.0)_
   (default), light or dark (owner, 0.21.0) — `Appearance.setColorScheme`, so alerts and the
   keyboard follow too; applied before the first screen (`viewPrefs`, launch waits for prefs).
   Settings with a few choices are `ChoiceGroup` rows (ticked); saved settings use
-  `db/savedStore`. Primary coral
+  `db/savedStore`.
+- **Her own background** (owner, 0.21.0; Settings → רקע → "רקע אישי", `app/background.tsx`):
+  a photo from the gallery (`expo-image-picker`; a copy kept in documents/backdrop), emoji
+  stickers (a kindergarten palette; tap = add in the middle, drag = move, then bigger / smaller
+  / delete) and lines drawn by finger (8 colours, 3 widths; `react-native-svg`, paths smoothed
+  through midpoints). Every change is saved at once; "ביטול" undoes the last (30 steps),
+  "ניקוי" asks first. Places and sizes are fractions of the area (`core/backdrop`), so one
+  design fits any screen. `ui/AppBackground` draws it behind the home/library shell, a
+  category's and a list's screens, under a veil of the theme's colour (עמעום: חלש / בינוני /
+  חזק) so the lists stay readable; nothing when she has none. Not behind the player, settings or
+  sheets — they keep their plain colour. Primary coral
   `#D9573B` / `#F07A5E`. Warm off-white background.
 - Font: Rubik (400/500/700, `@expo-google-fonts/rubik`), loaded in `_layout.tsx` before render.
 - Spacing `space.{xs..xxl}` (4–32), radii `radius.{s,m,l}` (10/16/24).

@@ -1,0 +1,39 @@
+# Settings → מראה and רקע (owner, 0.21.0): dark and light by choice; her own background with a
+# sticker and a line, shown on the home screen, then cleared.
+appId: app.shiron.gan
+---
+- runFlow: dismiss.yaml
+- launchApp
+- tapOn: "הגדרות"
+- scrollUntilVisible:
+    element:
+      text: "כהה"
+- tapOn: "כהה"
+- takeScreenshot: ${VARIANT}-dark
+- tapOn: "בהיר"
+- takeScreenshot: ${VARIANT}-light
+- tapOn: "כמו בטלפון.*"
+- scrollUntilVisible:
+    element:
+      text: "רקע אישי.*"
+    direction: UP
+- tapOn: "רקע אישי.*"
+- tapOn: "הוספת מדבקה ⭐"
+- assertVisible: "מדבקה ⭐"
+- tapOn: "ציור"
+- swipe:
+    start: 25%, 25%
+    end: 75%, 40%
+    duration: 800
+- takeScreenshot: ${VARIANT}-background-editor
+- runFlow: back.yaml
+- runFlow: back.yaml
+- assertVisible: "הגדרות"
+- takeScreenshot: ${VARIANT}-home-background
+- tapOn: "הגדרות"
+- tapOn: "רקע אישי.*"
+- tapOn: "ניקוי"
+- tapOn: "כן, לנקות"
+- assertNotVisible: "מדבקה ⭐"
+- runFlow: back.yaml
+- runFlow: back.yaml

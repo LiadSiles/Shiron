@@ -19,6 +19,9 @@ import { playPrefs, setPlayPref } from '../player/prefs';
 import { setViewPref, viewPrefs } from '../ui/viewPrefs';
 import { radius, space, useTheme } from '../ui/theme';
 import { useStore } from '../ui/useStore';
+import { hasBackdrop } from '../core/backdrop';
+import { backdrop } from '../ui/backdrop';
+import { openBackgroundEditor } from '../ui/routes';
 
 /** iPhone: can the share sheet hand files to the app on this install? (null on Android) */
 const shareFiles = Platform.OS === 'ios' ? !!appGroupStatus()?.granted : null;
@@ -30,6 +33,7 @@ export default function SettingsScreen() {
   const proc = useStore(processorStore);
   const prefs = useStore(viewPrefs);
   const play = useStore(playPrefs);
+  const design = useStore(backdrop);
   const lib = useLibrary();
   const failed = lib.songs.filter(isFailed).length;
   const [removed, setRemoved] = useState(0);
@@ -172,6 +176,17 @@ export default function SettingsScreen() {
           />
         </ListGroup>
       ) : null}
+
+      <ListGroup title="רקע">
+        <ListItem
+          icon="color-palette-outline"
+          title="רקע אישי"
+          subtitle="תמונה מהטלפון, מדבקות וציור"
+          value={hasBackdrop(design) ? 'מעוצב' : undefined}
+          onPress={openBackgroundEditor}
+          last
+        />
+      </ListGroup>
 
       <ChoiceGroup
         title="מראה"

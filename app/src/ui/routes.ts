@@ -25,6 +25,11 @@ export function openSongEdit(id: string) {
   router.push({ pathname: '/song/[id]/edit', params: { id } });
 }
 
+/** Her background's editor: photo, stickers, drawing. */
+export function openBackgroundEditor() {
+  router.push('/background');
+}
+
 /** A song's details: summary, length, files, state. */
 export function openSongDetails(id: string) {
   router.push({ pathname: '/song/[id]/details', params: { id } });

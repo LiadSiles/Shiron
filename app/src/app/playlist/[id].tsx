@@ -24,6 +24,7 @@ import { font, radius, space, TOUCH, useTheme } from '../../ui/theme';
 import { useStore } from '../../ui/useStore';
 import { setViewPref, viewPrefs } from '../../ui/viewPrefs';
 import { ViewControls } from '../../ui/ViewControls';
+import { AppBackground } from '../../ui/AppBackground';
 
 const COLUMNS = 2;
 
@@ -108,6 +109,7 @@ export default function PlaylistScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
+      <AppBackground />
       <Stack.Screen
         options={sel.active ? selectionHeader(sel, songs.map((s) => s.id)) : {
           title: '',
