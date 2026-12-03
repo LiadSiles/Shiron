@@ -15,9 +15,10 @@ appId: app.shiron.gan
     visible: "(נגני .*(שיר מיוטיוב|Rick Astley|Never Gonna).*|חיבור שירות AI|Open)"
     timeout: 30000
 - runFlow: dismiss.yaml
+# As long again: the wait above may have ended at the prompt, before the song landed.
 - extendedWaitUntil:
     visible: "נגני .*(שיר מיוטיוב|Rick Astley|Never Gonna).*"
-    timeout: 10000
+    timeout: 30000
 - tapOn: "נגני .*(שיר מיוטיוב|Rick Astley|Never Gonna).*"
 - assertVisible: "מתנגן עכשיו"
 - takeScreenshot: ${VARIANT}-yt-player
