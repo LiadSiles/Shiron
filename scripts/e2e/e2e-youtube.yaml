@@ -9,9 +9,10 @@ appId: app.shiron.gan
     stopApp: false
 # The shared link can take a few more seconds to land on a slow CI simulator — and as the first
 # song lands, the app offers to connect an AI service (a modal over home): wait for either,
-# close the offer, then the song.
+# close the offer, then the song. On the iPhone without an App Group, bringing the app forward
+# can ask "Open in “PlayGan”?" again (CI, 0.19.0 and 0.20.0): dismiss.yaml answers that too.
 - extendedWaitUntil:
-    visible: "(נגני .*(שיר מיוטיוב|Rick Astley|Never Gonna).*|חיבור שירות AI)"
+    visible: "(נגני .*(שיר מיוטיוב|Rick Astley|Never Gonna).*|חיבור שירות AI|Open)"
     timeout: 30000
 - runFlow: dismiss.yaml
 - extendedWaitUntil:
