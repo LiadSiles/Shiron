@@ -130,8 +130,7 @@ The owner asked for a professional pass over the UI. What changed, and why:
   One component, `SongTitle` / `SongMarks`, draws title + marks everywhere.
 - **A song's three screens (0.20.0, owner).** The **player** plays it and shows its words
   (read only), with לרשימה · שיתוף · עריכה · פרטים. **עריכה** (`app/song/[id]`, also ⋮ →
-  "עריכה") is the one place to change a song: its name (tap it — a pencil beside it), לרשימה ·
-  שיתוף · הצמדה, the categories as a drop-down (closed: the ones it is in; open: only the
+  "עריכה") is the one place to change a song: its name (tap it — a pencil beside it), the categories as a drop-down (closed: the ones it is in; open: only the
   categories the library tab shows — the empty built-in ones aren't offered — checked or not,
   "קטגוריה חדשה" and "סגירה"), the words with a small pencil at the heading's end (her left),
   and last תמלול מחדש and מחיקה, each asked first (yes / no). **פרטים** (`app/details/[id]`,
@@ -263,7 +262,7 @@ stacks, at the top:
   in one rounded card, coloured icon tile, title, explanation, value, chevron; `danger` rows in
   red). Settings and the song screen's secondary actions use it. `ActionBar` — 2–3 equal big
   tiles (icon over a word) for a screen's main actions: the player (לרשימה · שיתוף · עריכה ·
-  פרטים), the edit screen (לרשימה · שיתוף · הצמדה). New screens should reuse these, not invent buttons.
+  פרטים). The edit screen has none: list, share and pin are on the player and in ⋮ (owner). New screens should reuse these, not invent buttons.
 - **Song rows**: tap = play/pause; a visible ⋮ opens the song (long-press still works). The song
   playing shows a pause button in the coral circle where its category badge was.
 - **Settings** live next to the search bar on every tab (not in the home header).

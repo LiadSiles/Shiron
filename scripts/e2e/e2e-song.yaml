@@ -1,4 +1,4 @@
-# A song's screen: rename (kept after the app restarts), pin, its categories' drop-down, delete.
+# A song's edit screen: rename (kept after the app restarts), its categories' drop-down; delete.
 appId: app.shiron.gan
 ---
 - runFlow: dismiss.yaml
@@ -29,8 +29,6 @@ appId: app.shiron.gan
       - inputText: "בוקר טוב לגן"
       - assertVisible: "בוקר טוב לגן"
 - pressKey: Enter
-- tapOn: "הצמדה"
-- assertVisible: "מוצמד"
 # Categories (0.20.0): a drop-down of the library's categories, closed with "סגירה".
 - tapOn: "קטגוריות:.*"
 - assertVisible: "קטגוריה חדשה"

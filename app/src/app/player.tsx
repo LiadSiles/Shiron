@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, View, ViewInstance } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, View, ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getCategory, primaryCategoryId, UNSORTED_ID } from '../core/categories';
 import { nextRepeat } from '../core/queue';
@@ -12,7 +12,9 @@ import { toast } from '../ui/toast';
 import { PlayPauseIcon, SkipIcon } from '../ui/icons';
 import { Scrubber } from '../ui/Scrubber';
 import { ActionBar } from '../ui/list';
-import { listAndShare, Lyrics } from '../ui/songParts';
+import { Lyrics } from '../ui/songParts';
+import { addToPlaylist } from '../ui/menus';
+import { shareSong } from '../ui/share';
 import { cardShadow, radius, space, useTheme } from '../ui/theme';
 
 /** The repeat button's name: off → the whole list → this song → stop after this song. */
@@ -182,7 +184,8 @@ export default function PlayerScreen() {
       <View style={{ marginTop: space.xl }}>
         <ActionBar
           actions={[
-            ...listAndShare(p.song),
+            { icon: 'list', label: 'לרשימה', onPress: () => addToPlaylist([p.song!.id]) },
+            { icon: Platform.OS === 'ios' ? 'share-outline' : 'share-social-outline', label: 'שיתוף', onPress: () => void shareSong(p.song!) },
             { icon: 'create-outline', label: 'עריכה', onPress: () => router.push({ pathname: '/song/[id]', params: { id: p.song!.id } }) },
             { icon: 'information-circle-outline', label: 'פרטים', onPress: () => router.push({ pathname: '/details/[id]', params: { id: p.song!.id } }) },
           ]}

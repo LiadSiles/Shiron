@@ -1,14 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { CategoryBadge, statusLabel, T } from '../../ui/components';
-import { ActionBar } from '../../ui/list';
-import { CategoryPicker, EditableTitle, listAndShare, Lyrics, pinAction, SongTools, useSong } from '../../ui/songParts';
+import { CategoryPicker, EditableTitle, Lyrics, SongTools, useSong } from '../../ui/songParts';
 import { space, useTheme } from '../../ui/theme';
 import { useAiConnected } from '../../ui/useAiConnected';
 
 /**
- * Editing a song — one screen, from the player's "עריכה" or a song's ⋮: its name, add to a list,
- * share, pin, its categories, its words, and last transcribe again and delete (each asked first).
+ * Editing a song — one screen, from the player's "עריכה" or a song's ⋮: its name, its categories,
+ * its words, and last transcribe again and delete (each asked first). Adding to a list, sharing
+ * and pinning are on the player and the ⋮ menu.
  */
 export default function SongEditScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,7 +27,6 @@ export default function SongEditScreen() {
           {song.error ? <T size={14} style={{ color: c.warn }}>{song.error}</T> : null}
         </View>
       </View>
-      <ActionBar actions={[...listAndShare(song), pinAction(song)]} />
       <CategoryPicker song={song} />
       <Lyrics song={song} editable />
       <SongTools song={song} onDeleted={() => router.back()} />

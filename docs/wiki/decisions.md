@@ -6,7 +6,8 @@ whenever a choice would surprise a future contributor.
 ### 2026-12-03 — A song's screens: player, עריכה, פרטים (0.20.0)
 
 Owner: one edit screen, reached the same way from the playing song and from a song's ⋮, holds
-every change — name, pin, categories, words, transcribe again, delete; the player shows the
+every change — name, categories, words, transcribe again, delete (adding to a list, sharing
+and pinning stay on the player and in ⋮, not repeated there); the player shows the
 words read only; a separate "פרטים" screen (button in the player and in ⋮) shows the summary,
 length and technical details. "ניגון" left the song's actions (the player plays it), and
 "מקור" was dropped. Categories became a drop-down of only the categories the library shows,

@@ -1,10 +1,10 @@
 /**
- * The parts of a song's screens: the player (read-only words, list, share), its edit screen
- * (name, pin, categories, words, transcribe again, delete) and its details screen.
+ * The parts of a song's screens: the player (its words, read only), its edit screen (name,
+ * categories, words, transcribe again, delete) and its details screen.
  */
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { connectedProviders } from '../api/keys';
 import { getCategory, UNSORTED_ID } from '../core/categories';
 import { canTranscribe } from '../core/ingestRules';
@@ -19,8 +19,7 @@ import { resolveStored } from '../ingest/storage';
 import { CategoryBadge, T } from './components';
 import { Icon } from './Icon';
 import { ListGroup, ListItem } from './list';
-import { addToPlaylist, confirmDeleteSongs } from './menus';
-import { shareSong } from './share';
+import { confirmDeleteSongs } from './menus';
 import { font, radius, space, useTheme } from './theme';
 import { toast } from './toast';
 import { useStore } from './useStore';
@@ -35,24 +34,6 @@ export function useSong(id: string): SongWithCategories | null {
     return onLibraryChange(load);
   }, [id]);
   return song;
-}
-
-/** The two things done with a song from every screen of it: add it to a list, share it. */
-export function listAndShare(song: SongWithCategories) {
-  return [
-    { icon: 'list' as const, label: 'לרשימה', onPress: () => addToPlaylist([song.id]) },
-    { icon: Platform.OS === 'ios' ? ('share-outline' as const) : ('share-social-outline' as const), label: 'שיתוף', onPress: () => void shareSong(song) },
-  ];
-}
-
-/** Pin or unpin: pinned songs head the home screen. */
-export function pinAction(song: SongWithCategories) {
-  return {
-    icon: song.pinnedAt ? ('pin' as const) : ('pin-outline' as const),
-    label: song.pinnedAt ? 'מוצמד' : 'הצמדה',
-    active: !!song.pinnedAt,
-    onPress: () => void updateSong(song.id, { pinnedAt: song.pinnedAt ? null : Date.now() }),
-  };
 }
 
 /** Last on the edit screen: transcribe again and delete — each asked first. */
