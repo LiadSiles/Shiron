@@ -12,6 +12,7 @@ import { showPlaylistMenu } from './menus';
 import { PlayPauseIcon } from './icons';
 import { radius, space, TOUCH, useTheme } from './theme';
 import { openPlaylist } from './routes';
+import { playlistArt } from '../player/artwork';
 
 
 /** New list: name it and pick its songs in one screen. */
@@ -48,7 +49,7 @@ export function PlaylistStrip({ playlists, byId }: { playlists: Playlist[]; byId
             <T size={13} style={{ color: ink, opacity: 0.85 }}>{songCount(p.songIds.length)}</T>
             {songs.length ? (
               <Pressable
-                onPress={() => (playingThis ? togglePlay() : playAll(songs))}
+                onPress={() => (playingThis ? togglePlay() : playAll(songs, playlistArt(p.id)))}
                 accessibilityRole="button"
                 accessibilityLabel={playingThis ? `השהיית ${p.name}` : `נגני את ${p.name}`}
                 hitSlop={8}

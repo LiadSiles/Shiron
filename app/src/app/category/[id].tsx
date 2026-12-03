@@ -7,7 +7,7 @@ import { canStart } from '../../core/ingestRules';
 import { SONG_SORTS, sortSongs, steadyOrder } from '../../core/sorting';
 import { LIST_NAMES, MULTI_ID, songsFor } from '../../core/library';
 import { useLibrary } from '../../db/useLibrary';
-import { Button, CategoryBadge, EmptyState, playAll, SongRow, SongTile, T } from '../../ui/components';
+import { Button, CategoryBadge, EmptyState, playAll, SongRow, SongTile, T, usePlaySource } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
 import { ScreenFoot } from '../../ui/MiniPlayer';
 import { confirmDeleteSongs, songsBulkActions } from '../../ui/menus';
@@ -19,6 +19,7 @@ import { useStore } from '../../ui/useStore';
 import { setViewPref, viewPrefs } from '../../ui/viewPrefs';
 import { ViewControls } from '../../ui/ViewControls';
 import { openCategoryEditor } from '../../ui/routes';
+import { categoryArt } from '../../player/artwork';
 
 const COLUMNS = 2;
 
@@ -47,6 +48,8 @@ export default function CategoryScreen() {
   const sel = useSelection();
   const picked = songs.filter((s) => sel.ids.has(s.id));
   const title = LIST_NAMES[id] ?? cat.name;
+  // Music started here plays from this category: its badge on the lock screen.
+  usePlaySource(isList ? null : categoryArt(id));
   const mode = (song: (typeof songs)[number]) =>
     sel.active
       ? { select: { selected: sel.ids.has(song.id), onToggle: () => sel.toggle(song.id) } }

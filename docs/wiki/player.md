@@ -164,6 +164,17 @@ it was declined for this reason, and the music goes on with the audio songs inst
 
 ## Lock screen and "play next" (0.16.0)
 
+**Picture (owner, 0.21.0).** The lock screen and notification show the badge of what is
+playing from: the list or category she started it in, else the song's own category; the app's
+icon for a song without one, and until the badge is drawn. They take only an image file, so
+`player/artwork.ts` asks `ui/ArtworkPainter` (mounted under the screens in the root layout) to
+draw each badge once — the emoji on its colour, 512 px, `react-native-view-shot` — and keeps it
+in documents/artwork; when it is ready the metadata is updated. Where it plays from:
+`playSong(…, from)` — a menu's "נגני הכול" passes its badge; otherwise the screen's
+(`usePlaySource` in a category's and a list's screen; home, the library and search: none).
+Untested on a phone; the painter's capture works off-screen only if the view is laid out
+under the screens, which is why it isn't moved off the window.
+
 Owner report (iPhone): on the lock screen the bar stayed at the end when a song started over,
 and sometimes stuck so it could no longer be dragged. Causes found in expo-audio 58's iOS
 source, fixed in `app/patches/expo-audio+58.0.10.patch`:

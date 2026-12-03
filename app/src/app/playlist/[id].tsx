@@ -10,7 +10,8 @@ import { SONG_SORTS, sortSongs, steadyOrder } from '../../core/sorting';
 import type { SongWithCategories } from '../../core/types';
 import { renamePlaylist, setPlaylistSongs } from '../../db/repo';
 import { useLibrary } from '../../db/useLibrary';
-import { Button, CategoryBadge, EmptyState, playAll, SongRow, SongTile, SongTitle, T } from '../../ui/components';
+import { Button, CategoryBadge, EmptyState, playAll, SongRow, SongTile, SongTitle, T, usePlaySource } from '../../ui/components';
+import { playlistArt } from '../../player/artwork';
 import { ConfirmBar } from '../../ui/choice';
 import { Icon } from '../../ui/Icon';
 import { DragRow, useDragReorder } from '../../ui/useDragReorder';
@@ -51,6 +52,8 @@ export default function PlaylistScreen() {
   const orderedIds = ordered.map((s) => s.id);
   const move = (from: number, to: number) => list && void setPlaylistSongs(list.id, moveSong(orderedIds, from, to));
   const drag = useDragReorder<SongWithCategories>(ordered.length, orderedIds.join(','), move);
+  // Music started here plays from this list: its badge on the lock screen.
+  usePlaySource(playlistArt(id));
 
   // Rows stay where they are while she is here (core/sorting steadyOrder); her own order is live.
   const shown = useRef<{ sort: string; ids: string[] } | null>(null);

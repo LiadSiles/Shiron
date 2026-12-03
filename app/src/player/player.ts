@@ -18,7 +18,8 @@ import { resolveStored } from '../ingest/storage';
 import { toast } from '../ui/toast';
 import { useStore } from '../ui/useStore';
 import { dropSession, finishSession, startSession, track } from './listening';
-import { lockScreenSong, showOnLockScreen, updateLockScreen } from './lockScreen';
+import type { Art } from './artwork';
+import { lockScreenSong, showOnLockScreen, startedFrom, updateLockScreen } from './lockScreen';
 import { playPrefs } from './prefs';
 import { showPlayer, youtubeView } from './screens';
 
@@ -358,7 +359,7 @@ function isQueueable(s: SongWithCategories): boolean {
  * Start a song. `queue` is the list it was picked from: "next", the notification and the end of
  * a song continue there, through audio and YouTube songs alike.
  */
-export async function playSong(song: SongWithCategories, queue: SongWithCategories[] = [song]) {
+export async function playSong(song: SongWithCategories, queue: SongWithCategories[] = [song], from?: Art | null) {
   if (song.kind === 'audio') {
     if (!song.playableUri) throw new NotPlayableError('השיר עדיין בעיבוד');
     if (!resolveStored(song.playableUri).exists) {
@@ -370,6 +371,7 @@ export async function playSong(song: SongWithCategories, queue: SongWithCategori
   const list = queue.filter((s) => s.id === song.id || isQueueable(s));
   const queueList = list.some((s) => s.id === song.id) ? list : [song];
   set({ queue: queueList });
+  startedFrom(from);
   await startAt(queueList.findIndex((s) => s.id === song.id));
 }
 

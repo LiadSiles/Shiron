@@ -23,6 +23,7 @@ import { processQueue, retryUnconvertedAfterUpdate } from '../ingest/processor';
 import { hideSplash, SPLASH_MAX_MS } from '../ui/launch';
 import { font, useTheme } from '../ui/theme';
 import { StatusHost, toast } from '../ui/toast';
+import { ArtworkPainter } from '../ui/ArtworkPainter';
 
 /** app.json → expo.scheme */
 const SCHEME = 'shiron';
@@ -128,6 +129,8 @@ export default function RootLayout() {
         <StatusBar style="auto" />
         <ShareHandler />
         <ActionSheetHost />
+        {/* Under the screens: draws the lock screen's pictures (player/artwork). */}
+        <ArtworkPainter />
         <Stack
           screenOptions={{
             headerStyle: { backgroundColor: c.bg },

@@ -14,7 +14,7 @@ import { radius, space, TOUCH, useTheme } from './theme';
 import { useAiConnected } from './useAiConnected';
 
 export { T } from './text';
-export { playAll } from './play';
+export { playAll, usePlaySource } from './play';
 
 export function Button({ label, onPress, kind = 'primary', icon, style, disabled }: {
   label: string;

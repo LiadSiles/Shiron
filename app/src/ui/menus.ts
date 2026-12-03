@@ -14,6 +14,7 @@ import { playAll, playOrOpen } from './play';
 import { shareSong, shareSongs } from './share';
 import { toast } from './toast';
 import { openCategory, openCategoryEditor, openPlaylist, openSongDetails, openSongEdit } from './routes';
+import { playlistArt } from '../player/artwork';
 
 /**
  * What a long press (or ⋮) offers on each thing in the app (owner, 0.15.0), and the actions on
@@ -75,7 +76,7 @@ export function showCategoryMenu(
   const playable = songs.filter(canStart);
   const actions: (SheetAction | false)[] = [
     { icon: 'open-outline', label: 'פתיחה', onPress: () => openCategory(cat.id) },
-    playable.length > 0 && { icon: 'play', label: 'נגני הכול', onPress: () => void playAll(playable) },
+    playable.length > 0 && { icon: 'play', label: 'נגני הכול', onPress: () => void playAll(playable, cat.icon ? { emoji: cat.icon, color: cat.color } : null) },
     songs.length > 0 && { icon: 'share-outline', label: 'שיתוף כל השירים', onPress: () => void shareSongs(cat.name, songs) },
     cat.editable && { icon: 'create-outline', label: 'עריכה: שם, סמל וצבע', onPress: () => openCategoryEditor({ id: cat.id }) },
     cat.editable && { icon: 'trash-outline', label: 'הסרת הקטגוריה', danger: true, onPress: () => confirmDeleteCategory(cat) },
@@ -92,7 +93,7 @@ export function showPlaylistMenu(list: Playlist, songs: SongWithCategories[]) {
   const playable = songs.filter(canStart);
   const actions: (SheetAction | false)[] = [
     { icon: 'open-outline', label: 'פתיחה', onPress: () => openPlaylist(list.id) },
-    playable.length > 0 && { icon: 'play', label: 'נגני את הרשימה', onPress: () => void playAll(playable) },
+    playable.length > 0 && { icon: 'play', label: 'נגני את הרשימה', onPress: () => void playAll(playable, playlistArt(list.id)) },
     songs.length > 0 && { icon: 'share-outline', label: 'שיתוף הרשימה', onPress: () => void shareSongs(list.name, songs) },
     { icon: 'add', label: 'הוספת שירים', onPress: () => router.push({ pathname: '/playlist/pick', params: { id: list.id } }) },
     { icon: 'pencil', label: 'שינוי שם', onPress: () => openPlaylist(list.id, true) },

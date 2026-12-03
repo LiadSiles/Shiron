@@ -92,7 +92,15 @@
           }
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "PlayGan פותחת את התמונות כדי שתבחרי תמונת רקע לאפליקציה.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
