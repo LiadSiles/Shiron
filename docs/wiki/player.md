@@ -96,7 +96,7 @@ setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, inter
   the video doesn't restart. ⤢ opens the full player, ✕ (`closeYoutube`) stops it; play in the
   mini player then reopens the full player and plays. A view made again for the same song
   (after ✕, or a dropped page) starts at `youtubeResumePoint()`: where it was, playing only if
-  it was — before 0.21.0 it came back from 0:00 and played, though she had paused it (owner).
+  it was — before 0.20.1 it came back from 0:00 and played, though she had paused it (owner).
   A song just started (`youtubeStarting`, until YouTube first reports) starts at 0 and plays. The player route is a card
   (`slide_from_bottom`), not a native modal, so the overlay can sit above it.
 - The status banner and toasts (`ui/toast.tsx → StatusHost`, root layout) sit **below** the
@@ -171,7 +171,7 @@ source, fixed in `app/patches/expo-audio+58.0.10.patch`:
   at 0 like when a song changes. Untested on a phone until the owner tries it.
 - **Repeat one on Android** (owner, 0.20.0: in the background the song played again but the
   notification's bar stayed at the end). ExoPlayer's `REPEAT_MODE_ONE` wraps inside the same
-  item, and the notification didn't follow. 0.21.0: `single` uses `pauseAtEndOfMediaItems`
+  item, and the notification didn't follow. 0.20.1: `single` uses `pauseAtEndOfMediaItems`
   like `stop`; the patch's `endListener` seeks the item to 0 and plays it — an explicit seek
   the session reports. The patch keeps the mode in a field (`mode`): ExoPlayer's repeat mode
   is off for both. Untested on a phone.
