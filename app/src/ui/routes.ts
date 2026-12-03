@@ -5,7 +5,7 @@ import { router } from 'expo-router';
  * once, and a renamed screen is one change. (expo-router: files under src/app.)
  */
 
-/** A category's songs — or "כל השירים" / "נוספו לאחרונה" (core/library ALL_ID, RECENT_ID). */
+/** A category's songs — or one of the lists in core/library LIST_NAMES ("כל השירים"…). */
 export function openCategory(id: string) {
   router.push({ pathname: '/category/[id]', params: { id } });
 }

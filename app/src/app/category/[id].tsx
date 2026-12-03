@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { getCategory, UNSORTED_ID } from '../../core/categories';
 import { canStart } from '../../core/ingestRules';
 import { SONG_SORTS, sortSongs, steadyOrder } from '../../core/sorting';
-import { ALL_ID, RECENT_ID, songsFor } from '../../core/library';
+import { LIST_NAMES, MULTI_ID, songsFor } from '../../core/library';
 import { useLibrary } from '../../db/useLibrary';
 import { Button, CategoryBadge, EmptyState, playAll, SongRow, SongTile, T } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
@@ -28,9 +28,9 @@ export default function CategoryScreen() {
   const lib = useLibrary();
   const prefs = useStore(viewPrefs);
   const { width } = useWindowDimensions();
-  const isAll = id === ALL_ID;
-  const isRecent = id === RECENT_ID;
-  const isList = isAll || isRecent;
+  // "כל השירים", "נוספו לאחרונה", "בכמה קטגוריות": lists, not a category.
+  const isList = id in LIST_NAMES;
+  const isMulti = id === MULTI_ID;
   const cat = getCategory(id);
   const editable = !isList && id !== UNSORTED_ID;
   // Rows stay where they are while she is here (a play doesn't reorder them); a new sort reorders.
@@ -46,7 +46,7 @@ export default function CategoryScreen() {
   const size = Math.floor((width - space.l * 2 - space.m * (COLUMNS - 1)) / COLUMNS);
   const sel = useSelection();
   const picked = songs.filter((s) => sel.ids.has(s.id));
-  const title = isAll ? 'כל השירים' : isRecent ? 'נוספו לאחרונה' : cat.name;
+  const title = LIST_NAMES[id] ?? cat.name;
   const mode = (song: (typeof songs)[number]) =>
     sel.active
       ? { select: { selected: sel.ids.has(song.id), onToggle: () => sel.toggle(song.id) } }
@@ -65,7 +65,7 @@ export default function CategoryScreen() {
               {songs.length > 1 ? <SelectButton onPress={() => sel.start()} /> : null}
               {songs.length ? (
                 <ShareButton
-                  label={isList ? `שיתוף ${isAll ? 'כל השירים' : 'השירים שנוספו לאחרונה'}` : 'שיתוף הקטגוריה'}
+                  label={isList ? `שיתוף: ${title}` : 'שיתוף הקטגוריה'}
                   onPress={() => shareSongs(title, songs)}
                 />
               ) : null}
@@ -97,6 +97,7 @@ export default function CategoryScreen() {
               {!isList ? <CategoryBadge id={cat.id} size={56} /> : null}
               <View style={{ flex: 1 }}>
                 <T soft>{songs.length} שירים</T>
+                {isMulti ? <T soft size={14} style={{ marginTop: space.xs, lineHeight: 20 }}>כל שיר כאן נמצא ביותר מקטגוריה אחת. להורדת קטגוריה: ⋮ ← עריכה.</T> : null}
               </View>
               {playable.length > 1 && !sel.active ? (
                 <Button label="נגני הכול" icon="play" onPress={() => playAll(playable)} />
@@ -117,10 +118,16 @@ export default function CategoryScreen() {
           tiles ? (
             <SongTile song={item} queue={songs} size={size} {...mode(item)} />
           ) : (
-            <SongRow song={item} queue={songs} showCategory={isList} {...mode(item)} />
+            <SongRow song={item} queue={songs} showCategory={isMulti ? 'all' : isList} {...mode(item)} />
           )
         }
-        ListEmptyComponent={<EmptyState emoji={cat.icon} title="אין כאן שירים עדיין" body="שירים שיסווגו לקטגוריה הזו יופיעו כאן." />}
+        ListEmptyComponent={
+          isMulti ? (
+            <EmptyState emoji="✨" title="אין שירים ביותר מקטגוריה אחת" body="כל שיר נמצא בקטגוריה אחת לכל היותר." />
+          ) : (
+            <EmptyState emoji={cat.icon} title="אין כאן שירים עדיין" body="שירים שיסווגו לקטגוריה הזו יופיעו כאן." />
+          )
+        }
       />
       <ScreenFoot
         instead={

@@ -162,7 +162,10 @@ a category's ✎, the library's "קטגוריה חדשה", and a song's "קטג�
 
 ## Library (`src/screens/LibraryScreen.tsx`, 0.3.1; playlists 0.7.0)
 
-"הרשימות שלי" comes first: one tile per playlist (colour from its id, `ui/playlists.tsx →
+"בכמה קטגוריות" (owner, 0.21.0; `core/library → MULTI_ID`, `inSeveralCategories`) sits after
+"נוספו לאחרונה" when any song is in two categories or more ("לא מסווג" doesn't count): the most
+categories first, each row naming all of them, with a line saying how to drop one (⋮ ← עריכה).
+The pseudo-categories' names are `LIST_NAMES`. "הרשימות שלי" comes first: one tile per playlist (colour from its id, `ui/playlists.tsx →
 playlistColor`, a palette separate from the categories) and a dashed "רשימה חדשה" tile. Then
 "קטגוריות". Tiles take an Ionicon (`icon`) or a category emoji (`emoji`) as the corner art.
 

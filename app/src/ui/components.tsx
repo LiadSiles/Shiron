@@ -110,10 +110,14 @@ interface SongItemMode {
   longPress?: { run: () => void; hint: string };
 }
 
-/** A row's second line: the category (not "לא מסווג", which says nothing) and the state. */
-function rowDetails(song: SongWithCategories, showCategory: boolean, ai: boolean | null): string {
-  const catId = primaryCategoryId(song);
-  return [showCategory && catId !== UNSORTED_ID ? getCategory(catId).name : null, songState(song, ai)].filter(Boolean).join(' · ');
+/**
+ * A row's second line: the category — or all of them (`'all'`) — and the state. "לא מסווג" is
+ * left out: it says nothing.
+ */
+function rowDetails(song: SongWithCategories, showCategory: boolean | 'all', ai: boolean | null): string {
+  const ids = showCategory === 'all' ? song.categories.map((c) => c.categoryId) : showCategory ? [primaryCategoryId(song)] : [];
+  const names = ids.filter((id) => id !== UNSORTED_ID).map((id) => getCategory(id).name);
+  return [names.join(', ') || null, songState(song, ai)].filter(Boolean).join(' · ');
 }
 
 /** Text with the words matching a search in bold and the accent colour. */
@@ -136,7 +140,8 @@ export function Highlighted({ text, query, ...props }: React.ComponentProps<type
 export function SongRow({ song, queue, showCategory = true, query, menu, select, longPress }: {
   song: SongWithCategories;
   queue: SongWithCategories[];
-  showCategory?: boolean;
+  /** The category on the second line — or every one of them (`'all'`). */
+  showCategory?: boolean | 'all';
   /** Search text: matching words in the title are highlighted. */
   query?: string;
 } & SongItemMode) {

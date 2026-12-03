@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { activeCategoryIds, applyCategoryCustomizations, UNSORTED_ID } from '../src/core/categories';
 import {
-  ALL_ID, categoryTiles, deriveLibrary, homeSections, LibraryState, RECENT_ID, recentlyAdded, songsFor,
+  ALL_ID, categoryTiles, deriveLibrary, homeSections, LibraryState, MULTI_ID, RECENT_ID, recentlyAdded, songsFor,
 } from '../src/core/library';
 import type { PlayEvent, SongWithCategories } from '../src/core/types';
 import { DAY, NOW, song } from './fixtures';
@@ -27,6 +27,16 @@ describe('the library state', () => {
     expect(l.byId.get('b')?.title).toBe('b');
     expect(l.usage.a).toBeGreaterThan(0);
     expect(l.usage.b).toBe(0);
+  });
+});
+
+describe('בכמה קטגוריות', () => {
+  const cats = (id: string, ...categoryIds: string[]) =>
+    song({ id, title: id, categories: categoryIds.map((categoryId) => ({ songId: id, categoryId, confidence: 0.9, confirmed: false })) });
+
+  it('lists songs in two or more categories, the most first; "לא מסווג" does not count', () => {
+    const l = lib([cats('one', 'animals'), cats('two', 'animals', 'weather'), cats('three', 'animals', 'weather', 'holidays'), cats('unsorted', 'animals', UNSORTED_ID)]);
+    expect(ids(songsFor(l, MULTI_ID, NOW))).toEqual(['three', 'two']);
   });
 });
 

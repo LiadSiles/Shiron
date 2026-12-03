@@ -4,7 +4,7 @@ import { getCategory, UNSORTED_ID } from '../core/categories';
 import { textOn } from '../core/color';
 import { playlistColor, playlistSongs, songCount } from '../core/playlists';
 import { CATEGORY_SORTS, sortCategories } from '../core/sorting';
-import { ALL_ID, categoryTiles, LibraryState, RECENT_ID, recentlyAdded, songsFor } from '../core/library';
+import { ALL_ID, categoryTiles, inSeveralCategories, LIST_NAMES, LibraryState, MULTI_ID, RECENT_ID, recentlyAdded, songsFor } from '../core/library';
 import { CategoryBadge, EmptyState, SectionTitle, T } from '../ui/components';
 import { ListGroup, ListItem } from '../ui/list';
 import { useStore } from '../ui/useStore';
@@ -33,11 +33,14 @@ export function LibraryScreen({ lib }: { lib: LibraryState }) {
   const tiles = useMemo(() => sortCategories(categoryTiles(lib), prefs.categorySort), [lib, prefs.categorySort]);
   const asRows = prefs.libraryLayout === 'rows';
   const recent = useMemo(() => recentlyAdded(lib).length, [lib]);
+  const several = useMemo(() => inSeveralCategories(lib).length, [lib]);
   const total = lib.songs.length;
   // Every song and the newest first (built in: an icon, not editable), then the categories.
   const entries: Entry[] = [
-    { id: ALL_ID, name: 'כל השירים', icon: 'musical-notes', color: c.primary, count: total },
-    ...(recent ? [{ id: RECENT_ID, name: 'נוספו לאחרונה', icon: 'sparkles' as const, color: c.accent, count: recent }] : []),
+    { id: ALL_ID, name: LIST_NAMES[ALL_ID], icon: 'musical-notes', color: c.primary, count: total },
+    ...(recent ? [{ id: RECENT_ID, name: LIST_NAMES[RECENT_ID], icon: 'sparkles' as const, color: c.accent, count: recent }] : []),
+    // To find songs sorted into several categories and trim them (owner, 0.21.0).
+    ...(several ? [{ id: MULTI_ID, name: LIST_NAMES[MULTI_ID], icon: 'git-branch-outline' as const, color: c.inkSoft, count: several }] : []),
     ...tiles.map((t) => {
       const cat = getCategory(t.id);
       return { id: t.id, name: cat.name, emoji: cat.icon, color: cat.color, count: t.count };

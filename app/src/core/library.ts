@@ -53,6 +53,7 @@ function rankedCategory(
 /** The list behind a library tile: a category, every song (most used first), or the newest. */
 export function songsFor(lib: LibraryState, id: string, now = Date.now()): SongWithCategories[] {
   if (id === RECENT_ID) return recentlyAdded(lib, now);
+  if (id === MULTI_ID) return inSeveralCategories(lib);
   if (id === ALL_ID) {
     return rankSongs(lib.songs.map((s) => ({ song: s, events: lib.plays.get(s.id) ?? [], seasonal: false })), now)
       .map((r) => lib.byId.get(r.id)!)
@@ -86,6 +87,25 @@ export function categoryTiles(lib: LibraryState, now = Date.now()): LibraryTile[
 /** Pseudo-categories with their own list screens (app/category/[id]). */
 export const ALL_ID = 'all';
 export const RECENT_ID = 'recent';
+export const MULTI_ID = 'multi';
+
+/** The pseudo-categories' names (a real category's comes from core/categories). */
+export const LIST_NAMES: Readonly<Record<string, string>> = {
+  [ALL_ID]: 'כל השירים',
+  [RECENT_ID]: 'נוספו לאחרונה',
+  [MULTI_ID]: 'בכמה קטגוריות',
+};
+
+/**
+ * Songs sorted into more than one category ("לא מסווג" doesn't count), the most categories
+ * first — to find them and trim (owner, 0.21.0).
+ */
+export function inSeveralCategories(lib: LibraryState): SongWithCategories[] {
+  const count = (s: SongWithCategories) => s.categories.filter((c) => c.categoryId !== UNSORTED_ID).length;
+  return lib.songs
+    .filter((s) => count(s) > 1)
+    .sort((a, b) => count(b) - count(a) || a.title.localeCompare(b.title, 'he'));
+}
 
 /** How long a song counts as "נוספו לאחרונה" (home section and library tile). */
 const RECENT_FOR_MS = 14 * 24 * 60 * 60 * 1000;
