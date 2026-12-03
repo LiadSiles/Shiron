@@ -10,40 +10,44 @@ public class ShironAudioModule: Module {
   /// expo-background-task, or when she opens the app.
   private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
+  /// Two file:// URLs, or the app's "bad URI" error.
+  private static func fileURLs(_ first: String, _ second: String) throws -> (URL, URL) {
+    guard let a = URL(string: first), a.isFileURL, let b = URL(string: second), b.isFileURL else {
+      throw Exception(name: "ShironAudio", description: "Expected file:// URIs", code: "ERR_AUDIO_BAD_URI")
+    }
+    return (a, b)
+  }
+
+  /// Every failure with a code the app knows (ERR_AUDIO_<code>, else ERR_AUDIO_FAILED).
+  private static func audioError(_ error: Error) -> Exception {
+    let code = (error as? AudioProcessingError)?.code ?? "FAILED"
+    return Exception(
+      name: "ShironAudio", description: (error as? LocalizedError)?.errorDescription ?? error.localizedDescription,
+      code: "ERR_AUDIO_\(code)")
+  }
+
   public func definition() -> ModuleDefinition {
     Name("ShironAudio")
 
     // Runs on the module's background queue; a few seconds for a typical song.
     AsyncFunction("processAsync") { (inputUri: String, outputUri: String) -> [String: Any] in
-      guard let input = URL(string: inputUri), input.isFileURL,
-            let output = URL(string: outputUri), output.isFileURL else {
-        throw Exception(name: "ShironAudio", description: "Expected file:// URIs", code: "ERR_AUDIO_BAD_URI")
-      }
+      let (input, output) = try Self.fileURLs(inputUri, outputUri)
       do {
         return try Self.process(input: input, output: output).dictionary
       } catch {
         // No half-written .m4a left behind, and every failure carries a code the app knows.
         try? FileManager.default.removeItem(at: output)
-        let code = (error as? AudioProcessingError)?.code ?? "FAILED"
-        throw Exception(
-          name: "ShironAudio", description: (error as? LocalizedError)?.errorDescription ?? error.localizedDescription,
-          code: "ERR_AUDIO_\(code)")
+        throw Self.audioError(error)
       }
     }
 
     // Consecutive parts of a converted song, for transcription part by part (AudioSplitter).
     AsyncFunction("splitAsync") { (inputUri: String, outputDirUri: String, chunkSec: Double) -> [String] in
-      guard let input = URL(string: inputUri), input.isFileURL,
-            let dir = URL(string: outputDirUri), dir.isFileURL else {
-        throw Exception(name: "ShironAudio", description: "Expected file:// URIs", code: "ERR_AUDIO_BAD_URI")
-      }
+      let (input, dir) = try Self.fileURLs(inputUri, outputDirUri)
       do {
         return try AudioSplitter.split(input: input, outputDir: dir, chunkSec: chunkSec).map { $0.absoluteString }
       } catch {
-        let code = (error as? AudioProcessingError)?.code ?? "FAILED"
-        throw Exception(
-          name: "ShironAudio", description: (error as? LocalizedError)?.errorDescription ?? error.localizedDescription,
-          code: "ERR_AUDIO_\(code)")
+        throw Self.audioError(error)
       }
     }
 
@@ -58,17 +62,11 @@ public class ShironAudioModule: Module {
     // The copy of a song that is shared out (AacExporter): plain .aac, not an .m4a that
     // WhatsApp takes for a video.
     AsyncFunction("shareableCopyAsync") { (inputUri: String, outputUri: String) in
-      guard let input = URL(string: inputUri), input.isFileURL,
-            let output = URL(string: outputUri), output.isFileURL else {
-        throw Exception(name: "ShironAudio", description: "Expected file:// URIs", code: "ERR_AUDIO_BAD_URI")
-      }
+      let (input, output) = try Self.fileURLs(inputUri, outputUri)
       do {
         try AacExporter.export(input: input, output: output)
       } catch {
-        let code = (error as? AudioProcessingError)?.code ?? "FAILED"
-        throw Exception(
-          name: "ShironAudio", description: (error as? LocalizedError)?.errorDescription ?? error.localizedDescription,
-          code: "ERR_AUDIO_\(code)")
+        throw Self.audioError(error)
       }
     }
 

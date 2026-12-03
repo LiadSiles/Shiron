@@ -16,13 +16,9 @@ class ShironAudioModule : Module() {
       val output = fileOf(outputUri)
       try {
         AudioProcessor.process(input, output).toMap()
-      } catch (e: AudioProcessingException) {
-        output.delete()
-        throw CodedException("ERR_AUDIO_${e.code}", e.message ?: "Processing failed", e)
       } catch (e: Exception) {
-        // Anything unexpected (I/O, out of memory in a codec) still reports a code the app knows.
-        output.delete()
-        throw CodedException("ERR_AUDIO_FAILED", e.message ?: e.toString(), e)
+        output.delete() // no half-written .m4a left behind
+        throw audioError(e)
       }
     }
 
@@ -30,10 +26,8 @@ class ShironAudioModule : Module() {
     AsyncFunction("splitAsync") { inputUri: String, outputDirUri: String, chunkSec: Double ->
       try {
         AudioSplitter.split(fileOf(inputUri), fileOf(outputDirUri), chunkSec).map { Uri.fromFile(it).toString() }
-      } catch (e: AudioProcessingException) {
-        throw CodedException("ERR_AUDIO_${e.code}", e.message ?: "Split failed", e)
       } catch (e: Exception) {
-        throw CodedException("ERR_AUDIO_FAILED", e.message ?: e.toString(), e)
+        throw audioError(e)
       }
     }
 
@@ -59,6 +53,16 @@ class ShironAudioModule : Module() {
       }
       Unit
     }
+  }
+
+  /**
+   * Every failure with a code the app knows: ours as they are (a bad URI), the processor's own,
+   * else anything unexpected (I/O, out of memory in a codec) as ERR_AUDIO_FAILED.
+   */
+  private fun audioError(e: Exception): CodedException = when (e) {
+    is CodedException -> e
+    is AudioProcessingException -> CodedException("ERR_AUDIO_${e.code}", e.message ?: e.toString(), e)
+    else -> CodedException("ERR_AUDIO_FAILED", e.message ?: e.toString(), e)
   }
 
   private fun fileOf(uri: String): File {
