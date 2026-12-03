@@ -1,8 +1,8 @@
 PASS group launch.yaml
 PASS group open-link.yaml
-PASS group e2e-youtube.yaml
+PASS group e2e-settings.yaml
+PASS group e2e-look.yaml
 PASS group open-link.yaml
 PASS group e2e-import.yaml
-PASS group e2e-recent.yaml
-PASS group e2e-end.yaml
-PASS group e2e-stop.yaml
+PASS group e2e-player.yaml
+PASS group e2e-playlist.yaml
