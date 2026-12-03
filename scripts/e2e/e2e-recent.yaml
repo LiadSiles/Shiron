@@ -1,0 +1,36 @@
+# Home's "ניגנת לאחרונה": a tap plays the song tapped (owner, 0.20.0: the third of three played
+# the second). Four songs a few seconds each — a song counts as played once the next one
+# starts — then the oldest of the three, third in the section, is tapped there.
+appId: app.shiron.gan
+---
+- runFlow: dismiss.yaml
+- launchApp
+- tapOn: ספרייה
+- tapOn: "כל השירים.*"
+- tapOn: "נגני gan-party"
+- runFlow: wait-4s.yaml
+- tapOn: "נגני old-song"
+- runFlow: wait-4s.yaml
+- tapOn: "נגני boker-tov"
+- runFlow: wait-4s.yaml
+- tapOn: "נגני voice-whatsapp"
+- runFlow: wait-4s.yaml
+- runFlow: back.yaml
+- tapOn: בית
+- scrollUntilVisible:
+    element:
+      text: "ניגנת לאחרונה"
+- scrollUntilVisible:
+    element:
+      text: "נגני gan-party"
+      below: "ניגנת לאחרונה"
+- takeScreenshot: ${VARIANT}-recent
+- tapOn:
+    text: "נגני gan-party"
+    below: "ניגנת לאחרונה"
+- extendedWaitUntil:
+    visible: "מתנגן: gan-party.*"
+    timeout: 5000
+- runFlow: wait-4s.yaml
+- assertVisible: "מתנגן: gan-party.*"
+- tapOn: "השהיית gan-party"
