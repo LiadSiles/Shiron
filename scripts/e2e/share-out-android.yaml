@@ -30,7 +30,7 @@ appId: app.shiron.gan
 - back
 # A whole category: all its songs as files in one sheet; the YouTube song's link is copied for
 # pasting instead (WhatsApp drops audio files that come with text — 0.18.0).
-- tapOn: "שיתוף כל השירים"
+- tapOn: "שיתוף: כל השירים"
 - waitForAnimationToEnd
 - assertNotVisible: ".*לא הצלחנו לשתף.*"
 - assertVisible: ".*(Share|Nearby|Bluetooth|Copy|Messages|Gmail|Drive).*"

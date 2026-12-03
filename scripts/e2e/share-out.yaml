@@ -21,7 +21,7 @@ appId: app.shiron.gan
 # pasting instead (WhatsApp keeps only files or text — 0.18.0). The diag line "share list · … ·
 # N files · links copied" in diag-*.txt says how many files reached the sheet.
 - runFlow: back.yaml
-- tapOn: "שיתוף כל השירים"
+- tapOn: "שיתוף: כל השירים"
 - extendedWaitUntil:
     visible: ".*(Save to Files|Copy|AirDrop|Messages|Mail).*"
     timeout: 15000
