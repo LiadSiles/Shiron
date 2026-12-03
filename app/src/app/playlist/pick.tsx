@@ -10,7 +10,7 @@ import { ALL_ID, songsFor } from '../../core/library';
 import { useLibrary } from '../../db/useLibrary';
 import { diag } from '../../diag/log';
 import { ChoiceRow, ConfirmBar } from '../../ui/choice';
-import { CategoryBadge, T } from '../../ui/components';
+import { CategoryBadge, SongMarks, T } from '../../ui/components';
 import { SearchField } from '../../ui/SearchField';
 import { toast } from '../../ui/toast';
 import { font, radius, space, TOUCH, useTheme } from '../../ui/theme';
@@ -100,6 +100,7 @@ export default function PickSongs() {
               onPress={() => setChosen(toggleSong(selected, item.id))}
               lead={<CategoryBadge id={catId} size={40} />}
               title={item.title}
+              marks={<SongMarks song={item} />}
               subtitle={getCategory(catId).name}
               // The order she picked them in: that is the order they join the list.
               mark={

@@ -10,7 +10,7 @@ import { SONG_SORTS, sortSongs, steadyOrder } from '../../core/sorting';
 import type { SongWithCategories } from '../../core/types';
 import { renamePlaylist, setPlaylistSongs } from '../../db/repo';
 import { useLibrary } from '../../db/useLibrary';
-import { Button, CategoryBadge, EmptyState, playAll, SongRow, SongTile, T } from '../../ui/components';
+import { Button, CategoryBadge, EmptyState, playAll, SongRow, SongTile, SongTitle, T } from '../../ui/components';
 import { ConfirmBar } from '../../ui/choice';
 import { Icon } from '../../ui/Icon';
 import { DragRow, useDragReorder } from '../../ui/useDragReorder';
@@ -276,7 +276,7 @@ function ArrangeRow({ song, drag, onStep, onRemove }: {
       </View>
       <CategoryBadge id={catId} size={36} />
       <View style={{ flex: 1 }}>
-        <T weight="medium" numberOfLines={1}>{song.title}</T>
+        <SongTitle song={song} weight="medium" numberOfLines={1} />
         <T soft size={13} numberOfLines={1}>{getCategory(catId).name}</T>
       </View>
       <Pressable

@@ -3,7 +3,7 @@ import { getCategory, primaryCategoryId, UNSORTED_ID } from '../core/categories'
 import { next, previous, togglePlay, usePlayer } from '../player/player';
 import { showPlayer } from '../player/screens';
 import { NextIcon, PauseIcon, PlayIcon, PreviousIcon } from './icons';
-import { CategoryBadge, T } from './components';
+import { CategoryBadge, SongTitle, T } from './components';
 import { showSongMenu } from './menus';
 import { radius, space, TOUCH, useTheme } from './theme';
 
@@ -28,7 +28,7 @@ export function MiniPlayer() {
       <View style={[styles.progress, { backgroundColor: c.primary, width: `${progress * 100}%` }]} />
       <CategoryBadge id={catId} size={40} />
       <View style={{ flex: 1 }}>
-        <T weight="medium" numberOfLines={1}>{p.song.title}</T>
+        <SongTitle song={p.song} weight="medium" numberOfLines={1} />
         {p.error ? (
           <T size={12} numberOfLines={2} style={{ color: c.bad }}>לא הצלחנו לנגן את השיר: {p.error}</T>
         ) : catId !== UNSORTED_ID ? (

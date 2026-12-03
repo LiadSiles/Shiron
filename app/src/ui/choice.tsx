@@ -7,11 +7,13 @@ import { radius, space, useTheme } from './theme';
  * A row she checks or unchecks: something to recognise it by (`lead`), a title and a line under
  * it, and the mark at the end (`mark` — a tick circle, or the order it was picked in).
  */
-export function ChoiceRow({ checked, onPress, lead, title, subtitle, mark }: {
+export function ChoiceRow({ checked, onPress, lead, title, marks, subtitle, mark }: {
   checked: boolean;
   onPress: () => void;
   lead: React.ReactNode;
   title: string;
+  /** After the title, e.g. a song's `SongMarks`. */
+  marks?: React.ReactNode;
   subtitle?: string;
   mark: React.ReactNode;
 }) {
@@ -29,7 +31,10 @@ export function ChoiceRow({ checked, onPress, lead, title, subtitle, mark }: {
     >
       {lead}
       <View style={{ flex: 1 }}>
-        <T weight="medium" size={17} numberOfLines={1}>{title}</T>
+        <View style={styles.titleLine}>
+          <T weight="medium" size={17} numberOfLines={1} style={{ flexShrink: 1 }}>{title}</T>
+          {marks}
+        </View>
         {subtitle ? <T soft size={13} numberOfLines={1}>{subtitle}</T> : null}
       </View>
       {mark}
@@ -55,6 +60,7 @@ export function ConfirmBar({ note, label, icon = 'checkmark', onPress, disabled 
 }
 
 const styles = StyleSheet.create({
+  titleLine: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

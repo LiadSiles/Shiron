@@ -124,7 +124,10 @@ The owner asked for a professional pass over the UI. What changed, and why:
   it) and "ממתין לשם וקטגוריה" when no AI service is connected — nothing is on its way, and on
   every row it was noise (`useAiConnected`; the home card offers to connect). An empty second
   line is left out, so the title centres. The pin sits right after the title, in the accent
-  colour, instead of floating between the text and ⋮.
+  colour, instead of floating between the text and ⋮. A YouTube song carries YouTube's red mark
+  there too (owner, 0.19.0), in every list — rows, tiles, arranging, the song picker, the mini
+  player — and the word "יוטיוב" left the rows' second line (the song's page still says it).
+  One component, `SongTitle` / `SongMarks`, draws title + marks everywhere.
 - **Song screen: her categories first.** Thirty-odd chips at once buried the two that matter.
   When the song has categories, only those show, then "כל הקטגוריות" and "קטגוריה חדשה"; a song
   without any shows them all (that is when she needs to choose).

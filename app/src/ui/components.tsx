@@ -56,16 +56,46 @@ export function CategoryBadge({ id, size = 44 }: { id: string; size?: number }) 
   );
 }
 
+/** The song's kind and state in words (its page): "יוטיוב · ממתין לשם וקטגוריה". */
+export function statusLabel(song: SongWithCategories, ai: boolean | null): string | null {
+  return [song.kind === 'youtube' ? 'יוטיוב' : null, songState(song, ai)].filter(Boolean).join(' · ') || null;
+}
+
 /**
  * The song's state in a few words, or null when there is nothing to say. "Waiting for a name"
  * only while an AI service is connected (`ai`): without one, nothing is on its way.
  */
-export function statusLabel(song: SongWithCategories, ai: boolean | null): string | null {
+function songState(song: SongWithCategories, ai: boolean | null): string | null {
   const waiting = song.status === 'pending' && ai !== false;
-  if (song.kind === 'youtube') return waiting ? 'יוטיוב · ממתין לשם וקטגוריה' : 'יוטיוב';
-  if (song.audioState === 'unsupported' && !song.playableUri) return song.error ?? 'הפורמט לא נתמך במכשיר הזה';
-  if (isPreparing(song)) return 'מכינה לניגון…';
+  if (song.kind === 'audio') {
+    if (song.audioState === 'unsupported' && !song.playableUri) return song.error ?? 'הפורמט לא נתמך במכשיר הזה';
+    if (isPreparing(song)) return 'מכינה לניגון…';
+  }
   return waiting ? 'ממתין לשם וקטגוריה' : null;
+}
+
+/** YouTube's own red, so its mark reads as YouTube at a glance. */
+const YOUTUBE_RED = '#FF0033';
+
+/** What tells a song apart at a glance, after its title: YouTube's mark, the pin. */
+export function SongMarks({ song }: { song: SongWithCategories }) {
+  const c = useTheme();
+  return (
+    <>
+      {song.kind === 'youtube' ? <Icon name="logo-youtube" size={16} color={YOUTUBE_RED} /> : null}
+      {song.pinnedAt ? <Icon name="pin" size={14} color={c.primary} /> : null}
+    </>
+  );
+}
+
+/** A song's title (search words highlighted) with its marks. */
+export function SongTitle({ song, style, ...props }: Omit<React.ComponentProps<typeof Highlighted>, 'text'> & { song: SongWithCategories }) {
+  return (
+    <View style={styles.titleLine}>
+      <Highlighted {...props} text={song.title} style={[{ flexShrink: 1 }, style]} />
+      <SongMarks song={song} />
+    </View>
+  );
 }
 
 /**
@@ -83,7 +113,7 @@ export interface SongItemMode {
 /** A row's second line: the category (not "לא מסווג", which says nothing) and the state. */
 function rowDetails(song: SongWithCategories, showCategory: boolean, ai: boolean | null): string {
   const catId = primaryCategoryId(song);
-  return [showCategory && catId !== UNSORTED_ID ? getCategory(catId).name : null, statusLabel(song, ai)].filter(Boolean).join(' · ');
+  return [showCategory && catId !== UNSORTED_ID ? getCategory(catId).name : null, songState(song, ai)].filter(Boolean).join(' · ');
 }
 
 /** Text with the words matching a search in bold and the accent colour. */
@@ -144,17 +174,7 @@ export function SongRow({ song, queue, showCategory = true, query, menu, select,
         <CategoryBadge id={catId} />
       )}
       <View style={{ flex: 1, gap: 2 }}>
-        <View style={styles.titleLine}>
-          <Highlighted
-            weight={active ? 'bold' : 'medium'}
-            size={18}
-            numberOfLines={1}
-            text={song.title}
-            query={query}
-            style={[{ flexShrink: 1 }, active ? { color: c.primary } : null]}
-          />
-          {song.pinnedAt ? <Icon name="pin" size={14} color={c.primary} /> : null}
-        </View>
+        <SongTitle song={song} query={query} weight={active ? 'bold' : 'medium'} size={18} numberOfLines={1} style={active ? { color: c.primary } : null} />
         {details ? <T soft size={13} numberOfLines={1}>{details}</T> : null}
       </View>
       {select ? null : (
@@ -225,7 +245,7 @@ export function SongTile({ song, queue, size, menu, select, longPress }: {
         )}
       </View>
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-        <T weight="bold" size={16} numberOfLines={3} style={active ? { color: c.primary } : undefined}>{song.title}</T>
+        <SongTitle song={song} weight="bold" size={16} numberOfLines={3} style={active ? { color: c.primary } : undefined} />
         {details ? <T soft size={12} numberOfLines={1}>{details}</T> : null}
       </View>
     </Pressable>
