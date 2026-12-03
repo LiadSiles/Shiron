@@ -8,7 +8,6 @@ import { deleteCategory, deletePlaylist, deleteSong, setPlaylistSongs, updateSon
 import { diag } from '../diag/log';
 import { deleteStored } from '../ingest/storage';
 import { currentSongId, forgetSong, playNext } from '../player/player';
-import { showPlayer } from '../player/screens';
 import { SheetAction, showActions } from './ActionSheet';
 import type { BulkAction } from './selection';
 import { playAll, playOrOpen } from './play';
@@ -41,7 +40,8 @@ export function showSongMenu(song: SongWithCategories, ctx: SongMenuContext) {
       label: 'נגני הבא',
       onPress: () => void queueNext(song),
     },
-    { icon: 'create-outline', label: 'עמוד השיר', onPress: () => openSong(song.id) },
+    { icon: 'create-outline', label: 'עריכה', onPress: () => router.push({ pathname: '/song/[id]', params: { id: song.id } }) },
+    { icon: 'information-circle-outline', label: 'פרטים', onPress: () => router.push({ pathname: '/details/[id]', params: { id: song.id } }) },
     { icon: 'list', label: 'הוספה לרשימה', onPress: () => addToPlaylist([song.id]) },
     { icon: 'share-outline', label: 'שיתוף', onPress: () => void shareSong(song) },
     {
@@ -118,12 +118,6 @@ async function queueNext(song: SongWithCategories) {
     diag('play next failed', song.title, e);
     toast('לא הצלחנו להוסיף את השיר לתור', 'error');
   }
-}
-
-/** The song's screen: the player when it is the song playing, else its page (same panel). */
-function openSong(id: string) {
-  if (currentSongId() === id) showPlayer();
-  else router.push({ pathname: '/song/[id]', params: { id } });
 }
 
 function openPlaylistScreen(id: string, rename = false) {

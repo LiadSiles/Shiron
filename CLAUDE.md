@@ -96,7 +96,7 @@ app/                         Expo app (React Native, TypeScript, expo-router)
   src/screens/, src/ui/      tabs (home, library), search results, components (list.tsx grouped
                              lists, SearchField, playlists), theme, launch (splash), share.ts
                              (a song out to WhatsApp etc. via the phone's share sheet),
-                             SongPanel.tsx (everything under a song's title: player and song page)
+                             songParts.tsx (a song's edit and details screens, its words in the player)
   src/app/                   expo-router routes (layout, shell, category, song, playlist/,
                              player, settings, connect, log)
   modules/shiron-audio/      local Expo module: decode any format → trim → loudness → AAC .m4a;

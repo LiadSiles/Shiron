@@ -1,6 +1,10 @@
+/**
+ * The parts of a song's screens: the player (read-only words, list, share), its edit screen
+ * (name, pin, categories, words, transcribe again, delete) and its details screen.
+ */
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
-import { Alert, Linking, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { connectedProviders } from '../api/keys';
 import { getCategory, UNSORTED_ID } from '../core/categories';
 import { canTranscribe } from '../core/ingestRules';
@@ -8,13 +12,13 @@ import { categoryTiles } from '../core/library';
 import { sortCategories } from '../core/sorting';
 import { durationWords } from '../core/time';
 import type { SongWithCategories } from '../core/types';
-import { setCategories, updateSong } from '../db/repo';
+import { getSong, onLibraryChange, setCategories, updateSong } from '../db/repo';
 import { useLibrary } from '../db/useLibrary';
 import { retrySong } from '../ingest/processor';
 import { resolveStored } from '../ingest/storage';
-import { Button, CategoryBadge, T } from './components';
+import { CategoryBadge, T } from './components';
 import { Icon } from './Icon';
-import { ActionBar, ListGroup, ListItem } from './list';
+import { ListGroup, ListItem } from './list';
 import { addToPlaylist, confirmDeleteSongs } from './menus';
 import { shareSong } from './share';
 import { font, radius, space, useTheme } from './theme';
@@ -22,51 +26,51 @@ import { toast } from './toast';
 import { useStore } from './useStore';
 import { viewPrefs } from './viewPrefs';
 
-/**
- * Everything about a song below its title, on its one screen (the player, or its page when it
- * isn't the song playing): add to a list, share, pin; its categories; its words; the technical
- * details; and, last, transcribing again and deleting — each asked first.
- */
-export function SongPanel({ song, onDeleted }: { song: SongWithCategories; onDeleted: () => void }) {
+/** A song from the library, kept fresh as it changes (its edit and details screens). */
+export function useSong(id: string): SongWithCategories | null {
+  const [song, setSong] = useState<SongWithCategories | null>(null);
+  useEffect(() => {
+    const load = () => void getSong(id).then(setSong);
+    load();
+    return onLibraryChange(load);
+  }, [id]);
+  return song;
+}
+
+/** The two things done with a song from every screen of it: add it to a list, share it. */
+export function listAndShare(song: SongWithCategories) {
+  return [
+    { icon: 'list' as const, label: 'לרשימה', onPress: () => addToPlaylist([song.id]) },
+    { icon: Platform.OS === 'ios' ? ('share-outline' as const) : ('share-social-outline' as const), label: 'שיתוף', onPress: () => void shareSong(song) },
+  ];
+}
+
+/** Pin or unpin: pinned songs head the home screen. */
+export function pinAction(song: SongWithCategories) {
+  return {
+    icon: song.pinnedAt ? ('pin' as const) : ('pin-outline' as const),
+    label: song.pinnedAt ? 'מוצמד' : 'הצמדה',
+    active: !!song.pinnedAt,
+    onPress: () => void updateSong(song.id, { pinnedAt: song.pinnedAt ? null : Date.now() }),
+  };
+}
+
+/** Last on the edit screen: transcribe again and delete — each asked first. */
+export function SongTools({ song, onDeleted }: { song: SongWithCategories; onDeleted: () => void }) {
   return (
-    <View style={styles.panel}>
-      <ActionBar
-        actions={[
-          { icon: 'list', label: 'לרשימה', onPress: () => addToPlaylist([song.id]) },
-          { icon: Platform.OS === 'ios' ? 'share-outline' : 'share-social-outline', label: 'שיתוף', onPress: () => void shareSong(song) },
-          {
-            icon: song.pinnedAt ? 'pin' : 'pin-outline',
-            label: song.pinnedAt ? 'מוצמד' : 'הצמדה',
-            active: !!song.pinnedAt,
-            onPress: () => void updateSong(song.id, { pinnedAt: song.pinnedAt ? null : Date.now() }),
-          },
-        ]}
-      />
-      {song.kind === 'youtube' && song.youtubeId ? (
-        <Button
-          label="פתיחה באפליקציית יוטיוב"
-          icon="logo-youtube"
-          kind="quiet"
-          onPress={() => Linking.openURL(`https://youtu.be/${song.youtubeId}`)}
+    <ListGroup>
+      {canTranscribe(song) ? (
+        <ListItem
+          icon="refresh"
+          title={song.status === 'pending' ? 'מתמללת…' : 'תמלול מחדש'}
+          subtitle="שם ומילים חדשים מההקלטה"
+          disabled={song.status === 'pending'}
+          onPress={() => void transcribeAgain(song)}
+          chevron={false}
         />
       ) : null}
-      <CategoryPicker song={song} />
-      <Lyrics song={song} />
-      <TechDetails song={song} />
-      <ListGroup>
-        {canTranscribe(song) ? (
-          <ListItem
-            icon="refresh"
-            title={song.status === 'pending' ? 'מתמללת…' : 'תמלול מחדש'}
-            subtitle="שם ומילים חדשים מההקלטה"
-            disabled={song.status === 'pending'}
-            onPress={() => void transcribeAgain(song)}
-            chevron={false}
-          />
-        ) : null}
-        <ListItem icon="trash-outline" title="מחיקת השיר" onPress={() => confirmDeleteSongs([song], onDeleted)} danger chevron={false} last />
-      </ListGroup>
-    </View>
+      <ListItem icon="trash-outline" title="מחיקת השיר" onPress={() => confirmDeleteSongs([song], onDeleted)} danger chevron={false} last />
+    </ListGroup>
   );
 }
 
@@ -122,7 +126,7 @@ export function EditableTitle({ song, size = 26, center = false }: { song: SongW
  * library shows (in its order — the empty built-in ones are not offered), checked or not, and
  * "קטגוריה חדשה". A tap on a category adds or removes it at once.
  */
-function CategoryPicker({ song }: { song: SongWithCategories }) {
+export function CategoryPicker({ song }: { song: SongWithCategories }) {
   const c = useTheme();
   const lib = useLibrary();
   const sort = useStore(viewPrefs).categorySort;
@@ -190,8 +194,11 @@ function CategoryPicker({ song }: { song: SongWithCategories }) {
   );
 }
 
-/** The words, with a small pencil at the end of the heading (her left) to correct them by hand. */
-function Lyrics({ song }: { song: SongWithCategories }) {
+/**
+ * The words. `editable` (the edit screen): a small pencil at the end of the heading (her left)
+ * corrects them by hand; elsewhere they are only read.
+ */
+export function Lyrics({ song, editable = false }: { song: SongWithCategories; editable?: boolean }) {
   const c = useTheme();
   const [editing, setEditing] = useState(false);
   const typed = useRef(song.lyrics ?? '');
@@ -203,6 +210,7 @@ function Lyrics({ song }: { song: SongWithCategories }) {
     <View style={{ gap: space.s }}>
       <View style={styles.heading}>
         <T weight="bold" size={18} style={{ flex: 1 }}>מילות השיר</T>
+        {editable ? (
         <Pressable
           onPress={() => {
             if (editing) return void save();
@@ -217,6 +225,7 @@ function Lyrics({ song }: { song: SongWithCategories }) {
           <Icon name={editing ? 'checkmark' : 'create-outline'} size={16} color={editing ? c.primaryInk : c.ink} />
           {editing ? <T weight="medium" size={14} style={{ color: c.primaryInk }}>שמירה</T> : null}
         </Pressable>
+        ) : null}
       </View>
       {editing ? (
         <TextInput
@@ -236,10 +245,8 @@ function Lyrics({ song }: { song: SongWithCategories }) {
   );
 }
 
-/** Collapsed by default: what the app knows about the song and its files — for when something fails. */
-function TechDetails({ song }: { song: SongWithCategories }) {
-  const c = useTheme();
-  const [open, setOpen] = useState(false);
+/** What the app knows about the song and its files (its details screen) — for when something fails. */
+export function SongFacts({ song }: { song: SongWithCategories }) {
   const fileLine = (label: string, stored: string | null) => {
     if (!stored) return `${label}: —`;
     try {
@@ -261,18 +268,10 @@ function TechDetails({ song }: { song: SongWithCategories }) {
     `מזהה: ${song.id}`,
   ].filter((r): r is string => !!r);
   return (
-    <View>
-      <Pressable onPress={() => setOpen(!open)} hitSlop={8} accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.heading}>
-        <Icon name={open ? 'chevron-down' : 'chevron-back'} size={18} color={c.inkSoft} />
-        <T weight="medium" style={{ color: c.inkSoft }}>פרטים טכניים</T>
-      </Pressable>
-      {open ? (
-        <View style={{ marginTop: space.s, gap: 2 }}>
-          {rows.map((r) => (
-            <T key={r} soft size={13} selectable style={{ writingDirection: 'rtl' }}>{r}</T>
-          ))}
-        </View>
-      ) : null}
+    <View style={{ gap: space.s }}>
+      {rows.map((r) => (
+        <T key={r} soft size={15} selectable style={{ writingDirection: 'rtl' }}>{r}</T>
+      ))}
     </View>
   );
 }
@@ -305,7 +304,6 @@ async function transcribeAgain(song: SongWithCategories) {
 }
 
 const styles = StyleSheet.create({
-  panel: { gap: space.l },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   titleInput: { borderBottomWidth: 2, paddingVertical: space.xs, minHeight: 44 },
   dropdown: { borderWidth: 1, borderRadius: radius.m, overflow: 'hidden' },

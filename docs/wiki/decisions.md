@@ -3,15 +3,15 @@
 Newest first. Each entry: what was decided, why, and what was rejected. Add an entry
 whenever a choice would surprise a future contributor.
 
-### 2026-12-03 — One song screen: the player, no "פרטים" (0.20.0)
+### 2026-12-03 — A song's screens: player, עריכה, פרטים (0.20.0)
 
-Owner: everything on the details page belongs on the song's screen, the player, and the
-"פרטים" button goes. ניגון was dropped from the song's actions (the player plays it); the
-"מקור" section too. Categories became a drop-down of the categories the library shows, so she
-isn't offered thirty empty built-in ones; transcribing again and deleting both ask first.
-Kept: a page for a song that isn't playing (⋮ → "עמוד השיר", songs being added) — a song still
-processing or failed can't play, and still needs its name, categories, retry and delete. It
-shows the same `SongPanel`, so there is one place to change.
+Owner: one edit screen, reached the same way from the playing song and from a song's ⋮, holds
+every change — name, pin, categories, words, transcribe again, delete; the player shows the
+words read only; a separate "פרטים" screen (button in the player and in ⋮) shows the summary,
+length and technical details. "ניגון" left the song's actions (the player plays it), and
+"מקור" was dropped. Categories became a drop-down of only the categories the library shows,
+so she isn't offered thirty empty built-in ones; transcribing again and deleting both ask
+first. (An earlier draft that day put all of it under the player; the owner chose this.)
 
 ### 2026-11-30 — Drag to reorder a list; list shares without links beside files (0.18.0)
 

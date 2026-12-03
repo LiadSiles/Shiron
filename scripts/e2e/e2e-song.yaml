@@ -5,10 +5,10 @@ appId: app.shiron.gan
 - launchApp
 - tapOn: ספרייה
 - tapOn: "כל השירים.*"
-# A long press opens the song's actions (0.15.0); its page is "עמוד השיר" (0.20.0: the same
-# panel as under the player). The name is edited after a tap on it.
+# A long press opens the song's actions (0.15.0); "עריכה" its edit screen (0.20.0, also the
+# player's "עריכה"). The name is edited after a tap on it.
 - longPressOn: "נגני boker-tov"
-- tapOn: "עמוד השיר"
+- tapOn: "עריכה"
 - tapOn: "boker-tov. עריכת השם"
 # The simulator's keyboard sometimes types Hebrew out of order ("בוקר וב לגןט") or leaves the
 # old name in front: check the field holds exactly the new name, else type it again.

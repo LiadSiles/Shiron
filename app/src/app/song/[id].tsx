@@ -1,29 +1,20 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import type { SongWithCategories } from '../../core/types';
-import { getSong, onLibraryChange } from '../../db/repo';
 import { CategoryBadge, statusLabel, T } from '../../ui/components';
-import { EditableTitle, SongPanel } from '../../ui/SongPanel';
+import { ActionBar } from '../../ui/list';
+import { CategoryPicker, EditableTitle, listAndShare, Lyrics, pinAction, SongTools, useSong } from '../../ui/songParts';
 import { space, useTheme } from '../../ui/theme';
 import { useAiConnected } from '../../ui/useAiConnected';
 
 /**
- * A song that isn't the one playing (from its ⋮ menu, or the list of songs being added): its
- * name and state, then the same panel as under the player (ui/SongPanel).
+ * Editing a song — one screen, from the player's "עריכה" or a song's ⋮: its name, add to a list,
+ * share, pin, its categories, its words, and last transcribe again and delete (each asked first).
  */
-export default function SongScreen() {
+export default function SongEditScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const c = useTheme();
   const ai = useAiConnected();
-  const [song, setSong] = useState<SongWithCategories | null>(null);
-
-  useEffect(() => {
-    const load = () => void getSong(id).then(setSong);
-    load();
-    return onLibraryChange(load);
-  }, [id]);
-
+  const song = useSong(id);
   if (!song) return null;
   const status = statusLabel(song, ai);
   return (
@@ -36,7 +27,10 @@ export default function SongScreen() {
           {song.error ? <T size={14} style={{ color: c.warn }}>{song.error}</T> : null}
         </View>
       </View>
-      <SongPanel song={song} onDeleted={() => router.back()} />
+      <ActionBar actions={[...listAndShare(song), pinAction(song)]} />
+      <CategoryPicker song={song} />
+      <Lyrics song={song} editable />
+      <SongTools song={song} onDeleted={() => router.back()} />
     </ScrollView>
   );
 }

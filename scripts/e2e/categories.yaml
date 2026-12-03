@@ -45,7 +45,7 @@ appId: app.shiron.gan
     text: boker-tov
     optional: true
 - tapOn:
-    text: "עמוד השיר"
+    text: "עריכה"
     optional: true
 - waitForAnimationToEnd
 - tapOn:

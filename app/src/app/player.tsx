@@ -1,17 +1,18 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, ViewInstance } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View, ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getCategory, primaryCategoryId, UNSORTED_ID } from '../core/categories';
 import { nextRepeat } from '../core/queue';
 import { cycleRepeat, next, parkCount, previous, seek, togglePlay, upNext, usePlayer } from '../player/player';
 import { setPlayerScreenOpen, youtubeView } from '../player/screens';
-import { CategoryBadge, T } from '../ui/components';
+import { Button, CategoryBadge, T } from '../ui/components';
 import { Icon } from '../ui/Icon';
 import { toast } from '../ui/toast';
 import { PlayPauseIcon, SkipIcon } from '../ui/icons';
 import { Scrubber } from '../ui/Scrubber';
-import { EditableTitle, SongPanel } from '../ui/SongPanel';
+import { ActionBar } from '../ui/list';
+import { listAndShare, Lyrics } from '../ui/songParts';
 import { cardShadow, radius, space, useTheme } from '../ui/theme';
 
 /** The repeat button's name: off → the whole list → this song → stop after this song. */
@@ -32,8 +33,8 @@ const REPEAT_TOLD = {
 
 /**
  * Full player: one huge play/pause button with previous, next and repeat around it, a bar to
- * drag through the song; below them everything about the song (ui/SongPanel): add to a list,
- * share, pin, categories, words, technical details, transcribe again, delete.
+ * drag through the song; then add to a list, share, edit (app/song/[id]) and details
+ * (app/details/[id]), and the words.
  * A YouTube song shows YouTube's own player at the top (it may only play visibly): the app-wide
  * player (ui/YouTubeHost) is placed over this screen's slot, and shrinks to a small window when
  * she leaves, so the video keeps playing while she browses.
@@ -56,6 +57,13 @@ export default function PlayerScreen() {
     setPlayerScreenOpen(true);
     return () => setPlayerScreenOpen(false);
   }, []);
+  // The song was deleted (from its edit screen, on top of this one): nothing left to show.
+  const gone = !p.song;
+  useFocusEffect(
+    useCallback(() => {
+      if (gone && router.canGoBack()) router.back();
+    }, [gone]),
+  );
 
   if (!p.song) {
     return (
@@ -82,7 +90,7 @@ export default function PlayerScreen() {
           <CategoryBadge id={catId} size={120} />
         </View>
       )}
-      <EditableTitle song={p.song} center />
+      <T weight="bold" size={26} style={{ textAlign: 'center' }}>{p.song.title}</T>
       {catId !== UNSORTED_ID ? <T soft style={{ textAlign: 'center' }}>{cat.name}</T> : null}
 
       {p.error ? (
@@ -172,8 +180,30 @@ export default function PlayerScreen() {
       ) : null}
 
       <View style={{ marginTop: space.xl }}>
-        <SongPanel song={p.song} onDeleted={() => router.back()} />
+        <ActionBar
+          actions={[
+            ...listAndShare(p.song),
+            { icon: 'create-outline', label: 'עריכה', onPress: () => router.push({ pathname: '/song/[id]', params: { id: p.song!.id } }) },
+            { icon: 'information-circle-outline', label: 'פרטים', onPress: () => router.push({ pathname: '/details/[id]', params: { id: p.song!.id } }) },
+          ]}
+        />
       </View>
+
+      {p.song.kind === 'youtube' && p.song.youtubeId ? (
+        <Button
+          label="פתיחה באפליקציית יוטיוב"
+          icon="logo-youtube"
+          kind="quiet"
+          onPress={() => Linking.openURL(`https://youtu.be/${p.song!.youtubeId}`)}
+          style={{ marginTop: space.s }}
+        />
+      ) : null}
+
+      {p.song.lyrics ? (
+        <View style={{ marginTop: space.xl }}>
+          <Lyrics song={p.song} />
+        </View>
+      ) : null}
     </ScrollView>
     </View>
   );

@@ -77,7 +77,7 @@ several at once. One component and one place for what each object offers:
   haptic tap on opening. The action runs after the sheet has closed (an alert or a screen over
   a closing modal is dropped on iOS).
 - **`ui/menus.ts`** — what each object offers; only what applies, no greyed rows:
-  - a **song** (row, tile, ⋮, the mini player): נגני · פרטים ועריכה · הוספה לרשימה · שיתוף ·
+  - a **song** (row, tile, ⋮, the mini player): נגני · עריכה · פרטים · הוספה לרשימה · שיתוף ·
     הצמדה / ביטול ההצמדה · בחירת כמה שירים (on screens that can select) · הוצאה מהרשימה (in a
     list) · מחיקת השיר. ⋮ opens the same sheet (it used to open the song's page, now one row of
     it), so a long press and ⋮ never differ.
@@ -128,22 +128,22 @@ The owner asked for a professional pass over the UI. What changed, and why:
   there too (owner, 0.19.0), in every list — rows, tiles, arranging, the song picker, the mini
   player — and the word "יוטיוב" left the rows' second line (the song's page still says it).
   One component, `SongTitle` / `SongMarks`, draws title + marks everywhere.
-- **One song screen (0.20.0, owner).** The player is the song's screen; "פרטים" is gone. Under
-  the controls, `ui/SongPanel` holds everything that was on the details page: לרשימה · שיתוף ·
-  הצמדה (no "ניגון" — the player is right there); the categories as a drop-down (closed: the
-  ones it is in; open: only the categories the library tab shows — the empty built-in ones
-  aren't offered — checked or not, "קטגוריה חדשה", and "סגירה"); the words with a small pencil
-  at the heading's end (her left); "פרטים טכניים" collapsed (with the summary, and the length in
-  minutes and seconds); and last, תמלול מחדש and מחיקה, each asked first (yes / no). The name
-  is edited after a tap on it (a pencil beside it). "מקור" (file name, the message it came
-  with) was dropped. A song that isn't playing (⋮ → "עמוד השיר", the list of songs being added)
-  opens a page with its name and state over the same panel; for the song playing, ⋮ opens the
-  player. Before: chips with "כל הקטגוריות" (0.10.0).
+- **A song's three screens (0.20.0, owner).** The **player** plays it and shows its words
+  (read only), with לרשימה · שיתוף · עריכה · פרטים. **עריכה** (`app/song/[id]`, also ⋮ →
+  "עריכה") is the one place to change a song: its name (tap it — a pencil beside it), לרשימה ·
+  שיתוף · הצמדה, the categories as a drop-down (closed: the ones it is in; open: only the
+  categories the library tab shows — the empty built-in ones aren't offered — checked or not,
+  "קטגוריה חדשה" and "סגירה"), the words with a small pencil at the heading's end (her left),
+  and last תמלול מחדש and מחיקה, each asked first (yes / no). **פרטים** (`app/details/[id]`,
+  also ⋮ → "פרטים") shows what the app knows: summary, length in minutes and seconds, states,
+  files, dates. "מקור" (file name, the message it came with) was dropped; the old page's
+  "ניגון" too. Parts shared by these screens live in `ui/songParts.tsx`. Before 0.20.0: one
+  details page with chips ("כל הקטגוריות").
 - **Full player.** Repeat moved from a labelled tile into the transport row, at the end, where
   music apps put it: an icon, accent-coloured when on, with a "1" for this song, and a toast
   that says the new mode in words (its name stays the accessibility label). The tiles below
   were לרשימה · שיתוף · פרטים — sharing was two screens away (since 0.20.0: לרשימה · שיתוף ·
-  הצמדה, with the rest of the song below).
+  עריכה · פרטים).
 - The mini player and the full player leave out "לא מסווג" too, and the home screen's lone "+" reads "+ הוספה".
 
 ## Sorting, rows or tiles, her categories (0.10.0)
@@ -213,7 +213,7 @@ Device-only problems are diagnosed from the phone, not from logs we can't reach:
   share received (type, file names, MIME, paths), import (size), converted (duration, gain,
   size, ms) / convert failed (code, message), transcribed, named, groq failed, play (file, size),
   play failed (the player's `status.error`), browser fallbacks.
-- Song screen → "פרטים טכניים" (collapsed): audio/AI state, error, both files with existence
+- A song's "פרטים" screen (was "פרטים טכניים", collapsed, on its page): audio/AI state, error, both files with existence
   and size, duration, shared file name, id.
 - The mini player shows the platform player's error in red instead of silently not playing.
 
@@ -262,7 +262,8 @@ stacks, at the top:
 - **`ui/list.tsx`**: `ListGroup` + `ListItem` — the phone-settings pattern (small heading, rows
   in one rounded card, coloured icon tile, title, explanation, value, chevron; `danger` rows in
   red). Settings and the song screen's secondary actions use it. `ActionBar` — 2–3 equal big
-  tiles (icon over a word) for a screen's main actions: the song (לרשימה · שיתוף · הצמדה). New screens should reuse these, not invent buttons.
+  tiles (icon over a word) for a screen's main actions: the player (לרשימה · שיתוף · עריכה ·
+  פרטים), the edit screen (לרשימה · שיתוף · הצמדה). New screens should reuse these, not invent buttons.
 - **Song rows**: tap = play/pause; a visible ⋮ opens the song (long-press still works). The song
   playing shows a pause button in the coral circle where its category badge was.
 - **Settings** live next to the search bar on every tab (not in the home header).
