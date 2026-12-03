@@ -94,7 +94,10 @@ setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, inter
   e.g. details, blurs it and the video drops to the small window); leaving the screen shrinks it to a small window (224 × 200, YouTube's
   minimum is 200 × 200) above the mini player — still visible, still playing, same WebView so
   the video doesn't restart. ⤢ opens the full player, ✕ (`closeYoutube`) stops it; play in the
-  mini player then reopens the full player, which autoplays. The player route is a card
+  mini player then reopens the full player and plays. A view made again for the same song
+  (after ✕, or a dropped page) starts at `youtubeResumePoint()`: where it was, playing only if
+  it was — before 0.21.0 it came back from 0:00 and played, though she had paused it (owner).
+  A song just started (`youtubeStarting`, until YouTube first reports) starts at 0 and plays. The player route is a card
   (`slide_from_bottom`), not a native modal, so the overlay can sit above it.
 - The status banner and toasts (`ui/toast.tsx → StatusHost`, root layout) sit **below** the
   header and take no touches (`pointerEvents="none"`). Until 0.12.0 they sat over the header:
@@ -166,6 +169,12 @@ source, fixed in `app/patches/expo-audio+58.0.10.patch`:
   still saw the bar at the end. 0.16.1 starts the song over as a fresh item
   (`rebuildPlaylist(startingAt:)`, the way a track change does), so Now Playing gets a new item
   at 0 like when a song changes. Untested on a phone until the owner tries it.
+- **Repeat one on Android** (owner, 0.20.0: in the background the song played again but the
+  notification's bar stayed at the end). ExoPlayer's `REPEAT_MODE_ONE` wraps inside the same
+  item, and the notification didn't follow. 0.21.0: `single` uses `pauseAtEndOfMediaItems`
+  like `stop`; the patch's `endListener` seeks the item to 0 and plays it — an explicit seek
+  the session reports. The patch keeps the mode in a field (`mode`): ExoPlayer's repeat mode
+  is off for both. Untested on a phone.
 - **Seeks from the lock screen** (`MediaController.swift`: change position, skip ±): Now Playing
   was updated only by the next periodic tick, which never comes while paused — the bar sat at
   the old place. Each seek now refreshes Now Playing in its completion.

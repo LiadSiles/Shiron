@@ -54,3 +54,14 @@ appId: app.shiron.gan
 - tapOn: "סגירת הסרטון"
 - assertNotVisible: "פתיחת הנגן המלא"
 - takeScreenshot: ${VARIANT}-yt-closed
+# Closed, the video is paused: opening the player again shows it where it was, still paused —
+# it used to come back from its start, playing by itself (owner, 0.20.0).
+- tapOn: "מתנגן: .*(שיר מיוטיוב|Rick Astley|Never Gonna).*"
+- assertVisible: "מתנגן עכשיו"
+- runFlow: wait-4s.yaml
+- assertVisible: "ניגון"
+- assertNotVisible: "השהיה"
+- takeScreenshot: ${VARIANT}-yt-reopened
+- runFlow: back.yaml
+# Left closed for the flows after this one.
+- tapOn: "סגירת הסרטון"
