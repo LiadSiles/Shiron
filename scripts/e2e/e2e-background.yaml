@@ -37,7 +37,13 @@ appId: app.shiron.gan
     text: "בלי חזרה"
     optional: true
 - tapOn: "השיר הבא"
-- runFlow: back.yaml
+# Back from the player — if it is still open: when the video ended meanwhile on the slow
+# emulator, the player had already given way, and a back then left the app (CI, 0.20.0).
+- runFlow:
+    when:
+      visible: "מתנגן עכשיו"
+    commands:
+      - runFlow: back.yaml
 - extendedWaitUntil:
     visible: "מתנגן: .*"
     timeout: 10000
