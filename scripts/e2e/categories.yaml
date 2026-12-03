@@ -45,9 +45,12 @@ appId: app.shiron.gan
     text: boker-tov
     optional: true
 - tapOn:
-    text: "פרטים ועריכה"
+    text: "עמוד השיר"
     optional: true
 - waitForAnimationToEnd
+- tapOn:
+    text: "קטגוריות:.*"
+    optional: true
 - scrollUntilVisible:
     element:
       text: קטגוריה חדשה

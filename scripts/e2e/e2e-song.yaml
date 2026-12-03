@@ -1,14 +1,15 @@
-# A song's screen: rename (kept after the app restarts), pin, delete.
+# A song's screen: rename (kept after the app restarts), pin, its categories' drop-down, delete.
 appId: app.shiron.gan
 ---
 - runFlow: dismiss.yaml
 - launchApp
 - tapOn: ספרייה
 - tapOn: "כל השירים.*"
-# A long press opens the song's actions (0.15.0); its page is "פרטים ועריכה".
+# A long press opens the song's actions (0.15.0); its page is "עמוד השיר" (0.20.0: the same
+# panel as under the player). The name is edited after a tap on it.
 - longPressOn: "נגני boker-tov"
-- tapOn: "פרטים ועריכה"
-- assertVisible: "פרטי שיר"
+- tapOn: "עמוד השיר"
+- tapOn: "boker-tov. עריכת השם"
 # The simulator's keyboard sometimes types Hebrew out of order ("בוקר וב לגןט") or leaves the
 # old name in front: check the field holds exactly the new name, else type it again.
 - retry:
@@ -30,6 +31,11 @@ appId: app.shiron.gan
 - pressKey: Enter
 - tapOn: "הצמדה"
 - assertVisible: "מוצמד"
+# Categories (0.20.0): a drop-down of the library's categories, closed with "סגירה".
+- tapOn: "קטגוריות:.*"
+- assertVisible: "קטגוריה חדשה"
+- tapOn: "סגירה"
+- assertNotVisible: "קטגוריה חדשה"
 - takeScreenshot: ${VARIANT}-song-edited
 - stopApp
 - launchApp

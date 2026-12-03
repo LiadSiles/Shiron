@@ -32,10 +32,6 @@ appId: app.shiron.gan
     commands:
       - tapOn: "מתנגן: .*"
       - assertVisible: "מתנגן עכשיו"
-      - tapOn: "פרטים"
-      - assertVisible: "פרטי שיר"
-      - runFlow: back.yaml
-      - assertVisible: "מתנגן עכשיו"
       - runFlow: back.yaml
       - assertNotVisible: "מתנגן עכשיו"
 - takeScreenshot: ${VARIANT}-after-backs

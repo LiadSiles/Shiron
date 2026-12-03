@@ -1,19 +1,17 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
-import { Linking, Platform, Pressable, ScrollView, StyleSheet, View, ViewInstance } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getCategory, primaryCategoryId, UNSORTED_ID } from '../core/categories';
 import { nextRepeat } from '../core/queue';
 import { cycleRepeat, next, parkCount, previous, seek, togglePlay, upNext, usePlayer } from '../player/player';
 import { setPlayerScreenOpen, youtubeView } from '../player/screens';
-import { Button, CategoryBadge, T } from '../ui/components';
+import { CategoryBadge, T } from '../ui/components';
 import { Icon } from '../ui/Icon';
-import { addToPlaylist } from '../ui/menus';
-import { shareSong } from '../ui/share';
 import { toast } from '../ui/toast';
 import { PlayPauseIcon, SkipIcon } from '../ui/icons';
 import { Scrubber } from '../ui/Scrubber';
-import { ActionBar } from '../ui/list';
+import { EditableTitle, SongPanel } from '../ui/SongPanel';
 import { cardShadow, radius, space, useTheme } from '../ui/theme';
 
 /** The repeat button's name: off → the whole list → this song → stop after this song. */
@@ -34,7 +32,8 @@ const REPEAT_TOLD = {
 
 /**
  * Full player: one huge play/pause button with previous, next and repeat around it, a bar to
- * drag through the song, add to a list / share / details, lyrics.
+ * drag through the song; below them everything about the song (ui/SongPanel): add to a list,
+ * share, pin, categories, words, technical details, transcribe again, delete.
  * A YouTube song shows YouTube's own player at the top (it may only play visibly): the app-wide
  * player (ui/YouTubeHost) is placed over this screen's slot, and shrinks to a small window when
  * she leaves, so the video keeps playing while she browses.
@@ -77,13 +76,13 @@ export default function PlayerScreen() {
   return (
     <View style={{ flex: 1 }}>
     {isYoutube ? <YouTubeSlot /> : null}
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       {isYoutube ? null : (
         <View style={[styles.art, { backgroundColor: cat.color + '26' }]}>
           <CategoryBadge id={catId} size={120} />
         </View>
       )}
-      <T weight="bold" size={26} style={{ textAlign: 'center' }}>{p.song.title}</T>
+      <EditableTitle song={p.song} center />
       {catId !== UNSORTED_ID ? <T soft style={{ textAlign: 'center' }}>{cat.name}</T> : null}
 
       {p.error ? (
@@ -173,32 +172,8 @@ export default function PlayerScreen() {
       ) : null}
 
       <View style={{ marginTop: space.xl }}>
-        <ActionBar
-          actions={[
-            { icon: 'list', label: 'לרשימה', onPress: () => addToPlaylist([p.song!.id]) },
-            { icon: Platform.OS === 'ios' ? 'share-outline' : 'share-social-outline', label: 'שיתוף', onPress: () => shareSong(p.song!) },
-            { icon: 'ellipsis-horizontal', label: 'פרטים', onPress: () => router.push({ pathname: '/song/[id]', params: { id: p.song!.id } }) },
-          ]}
-        />
+        <SongPanel song={p.song} onDeleted={() => router.back()} />
       </View>
-
-      {p.song.kind === 'youtube' && p.song.youtubeId ? (
-        <Button
-          label="פתיחה באפליקציית יוטיוב"
-          icon="logo-youtube"
-          kind="quiet"
-          onPress={() => Linking.openURL(`https://youtu.be/${p.song!.youtubeId}`)}
-          style={{ marginTop: space.s }}
-        />
-      ) : null}
-
-      {p.song.lyrics ? (
-        <View style={{ marginTop: space.xl, gap: space.s }}>
-          <T weight="bold" size={18}>מילות השיר</T>
-          <T style={{ lineHeight: 28, fontSize: 18 }}>{p.song.lyrics}</T>
-        </View>
-      ) : null}
-
     </ScrollView>
     </View>
   );
@@ -220,7 +195,7 @@ const HEADER_MIN = 44;
  * (on the simulator the video then covered the header and its back button). A measurement is
  * used only while the screen is still in front (one arriving after "חזרה" put the video back
  * over the next screen) and only if it looks like the slot: 16:9, below the header. When
- * another screen opens on top (details), the video goes to the small window.
+ * another screen opens on top (a new category, a list), the video goes to the small window.
  */
 function YouTubeSlot() {
   const ref = useRef<ViewInstance>(null);

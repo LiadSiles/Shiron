@@ -128,13 +128,22 @@ The owner asked for a professional pass over the UI. What changed, and why:
   there too (owner, 0.19.0), in every list — rows, tiles, arranging, the song picker, the mini
   player — and the word "יוטיוב" left the rows' second line (the song's page still says it).
   One component, `SongTitle` / `SongMarks`, draws title + marks everywhere.
-- **Song screen: her categories first.** Thirty-odd chips at once buried the two that matter.
-  When the song has categories, only those show, then "כל הקטגוריות" and "קטגוריה חדשה"; a song
-  without any shows them all (that is when she needs to choose).
+- **One song screen (0.20.0, owner).** The player is the song's screen; "פרטים" is gone. Under
+  the controls, `ui/SongPanel` holds everything that was on the details page: לרשימה · שיתוף ·
+  הצמדה (no "ניגון" — the player is right there); the categories as a drop-down (closed: the
+  ones it is in; open: only the categories the library tab shows — the empty built-in ones
+  aren't offered — checked or not, "קטגוריה חדשה", and "סגירה"); the words with a small pencil
+  at the heading's end (her left); "פרטים טכניים" collapsed (with the summary, and the length in
+  minutes and seconds); and last, תמלול מחדש and מחיקה, each asked first (yes / no). The name
+  is edited after a tap on it (a pencil beside it). "מקור" (file name, the message it came
+  with) was dropped. A song that isn't playing (⋮ → "עמוד השיר", the list of songs being added)
+  opens a page with its name and state over the same panel; for the song playing, ⋮ opens the
+  player. Before: chips with "כל הקטגוריות" (0.10.0).
 - **Full player.** Repeat moved from a labelled tile into the transport row, at the end, where
   music apps put it: an icon, accent-coloured when on, with a "1" for this song, and a toast
   that says the new mode in words (its name stays the accessibility label). The tiles below
-  are now לרשימה · שיתוף · פרטים — sharing was two screens away.
+  were לרשימה · שיתוף · פרטים — sharing was two screens away (since 0.20.0: לרשימה · שיתוף ·
+  הצמדה, with the rest of the song below).
 - The mini player and the full player leave out "לא מסווג" too, and the home screen's lone "+" reads "+ הוספה".
 
 ## Sorting, rows or tiles, her categories (0.10.0)
@@ -253,8 +262,7 @@ stacks, at the top:
 - **`ui/list.tsx`**: `ListGroup` + `ListItem` — the phone-settings pattern (small heading, rows
   in one rounded card, coloured icon tile, title, explanation, value, chevron; `danger` rows in
   red). Settings and the song screen's secondary actions use it. `ActionBar` — 2–3 equal big
-  tiles (icon over a word) for a screen's main actions: song screen (ניגון · הצמדה · לרשימה),
-  full player (חזרה · לרשימה · פרטים). New screens should reuse these, not invent buttons.
+  tiles (icon over a word) for a screen's main actions: the song (לרשימה · שיתוף · הצמדה). New screens should reuse these, not invent buttons.
 - **Song rows**: tap = play/pause; a visible ⋮ opens the song (long-press still works). The song
   playing shows a pause button in the coral circle where its category badge was.
 - **Settings** live next to the search bar on every tab (not in the home header).
