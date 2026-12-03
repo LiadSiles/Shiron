@@ -21,7 +21,7 @@ export function ListGroup({ title, footer, children }: { title?: string; footer?
   );
 }
 
-export function ListItem({ icon, tint, title, subtitle, value, onPress, onLongPress, danger, chevron = !!onPress, last, disabled }: {
+export function ListItem({ icon, tint, title, subtitle, value, onPress, onLongPress, danger, checked, chevron = !!onPress && checked === undefined, last, disabled }: {
   icon: IconName;
   /** Icon tile colour; defaults to the primary colour. */
   tint?: string;
@@ -33,6 +33,8 @@ export function ListItem({ icon, tint, title, subtitle, value, onPress, onLongPr
   /** Its actions (ui/menus), as on every item that has some. */
   onLongPress?: () => void;
   danger?: boolean;
+  /** One of a group's choices (ChoiceGroup): ✓ on the chosen one, no chevron. */
+  checked?: boolean;
   chevron?: boolean;
   /** No divider under the last row of a group. */
   last?: boolean;
@@ -45,7 +47,8 @@ export function ListItem({ icon, tint, title, subtitle, value, onPress, onLongPr
       onPress={onPress}
       onLongPress={onLongPress}
       disabled={!onPress || disabled}
-      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityRole={checked !== undefined ? 'radio' : onPress ? 'button' : undefined}
+      accessibilityState={checked !== undefined ? { checked } : undefined}
       accessibilityLabel={rowLabel(title, value, subtitle)}
       style={({ pressed }) => [styles.row, { backgroundColor: pressed ? c.surfaceAlt : 'transparent', opacity: disabled ? 0.45 : 1 }]}
     >
@@ -58,9 +61,35 @@ export function ListItem({ icon, tint, title, subtitle, value, onPress, onLongPr
           {subtitle ? <T soft size={13} style={{ lineHeight: 18 }}>{subtitle}</T> : null}
         </View>
         {value ? <T soft size={14}>{value}</T> : null}
+        {checked ? <Icon name="checkmark" size={22} color={c.primary} /> : null}
         {chevron ? <Icon name="chevron-back" size={18} color={c.inkSoft} /> : null}
       </View>
     </Pressable>
+  );
+}
+
+/** A setting with a few choices: one row each, the chosen one ticked. */
+export function ChoiceGroup<V extends string>({ title, footer, value, options, onChange }: {
+  title: string;
+  footer?: string;
+  value: V;
+  options: { value: V; icon: IconName; title: string; subtitle?: string }[];
+  onChange: (value: V) => void;
+}) {
+  return (
+    <ListGroup title={title} footer={footer}>
+      {options.map((o, i) => (
+        <ListItem
+          key={o.value}
+          icon={o.icon}
+          title={o.title}
+          subtitle={o.subtitle}
+          checked={o.value === value}
+          onPress={() => onChange(o.value)}
+          last={i === options.length - 1}
+        />
+      ))}
+    </ListGroup>
   );
 }
 

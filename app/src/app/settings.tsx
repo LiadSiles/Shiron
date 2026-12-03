@@ -14,7 +14,9 @@ import { T } from '../ui/components';
 import { Icon } from '../ui/Icon';
 import { pickAndImport } from '../ui/importResult';
 import { toast } from '../ui/toast';
-import { ListGroup, ListItem } from '../ui/list';
+import { ChoiceGroup, ListGroup, ListItem } from '../ui/list';
+import { playPrefs, setPlayPref } from '../player/prefs';
+import { setViewPref, viewPrefs } from '../ui/viewPrefs';
 import { radius, space, useTheme } from '../ui/theme';
 import { useStore } from '../ui/useStore';
 
@@ -26,6 +28,8 @@ export default function SettingsScreen() {
   const [connected, setConnected] = useState<ProviderId[] | null>(null);
   const [preferred, setPreferredState] = useState<ProviderId>('groq');
   const proc = useStore(processorStore);
+  const prefs = useStore(viewPrefs);
+  const play = useStore(playPrefs);
   const lib = useLibrary();
   const failed = lib.songs.filter(isFailed).length;
   const [removed, setRemoved] = useState(0);
@@ -168,6 +172,28 @@ export default function SettingsScreen() {
           />
         </ListGroup>
       ) : null}
+
+      <ChoiceGroup
+        title="מראה"
+        value={prefs.appearance}
+        onChange={(appearance) => setViewPref({ appearance })}
+        options={[
+          { value: 'system', icon: 'phone-portrait-outline', title: 'כמו בטלפון', subtitle: 'בהיר ביום, כהה כשהטלפון במצב כהה' },
+          { value: 'light', icon: 'sunny-outline', title: 'בהיר' },
+          { value: 'dark', icon: 'moon-outline', title: 'כהה' },
+        ]}
+      />
+
+      <ChoiceGroup
+        title="שירי יוטיוב כשהאפליקציה ברקע"
+        footer="יוטיוב מתנגן רק כשהאפליקציה פתוחה. זה קובע מה קורה כשרשימה או קטגוריה מתנגנות ברקע ומגיעות לשיר יוטיוב."
+        value={play.youtubeInBackground}
+        onChange={(youtubeInBackground) => setPlayPref({ youtubeInBackground })}
+        options={[
+          { value: 'skip', icon: 'play-skip-forward-outline', title: 'לדלג עליו', subtitle: 'הניגון ממשיך לשיר הבא שאינו מיוטיוב' },
+          { value: 'stop', icon: 'stop-circle-outline', title: 'לעצור את הניגון', subtitle: 'שיר היוטיוב יחכה לך כשתפתחי את האפליקציה' },
+        ]}
+      />
 
       <ListGroup title="עזרה">
         <ListItem

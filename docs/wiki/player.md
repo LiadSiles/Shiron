@@ -140,6 +140,10 @@ it was declined for this reason, and the music goes on with the audio songs inst
 - **Reaching a YouTube song in the background** (`startAt` with the app not active): the next
   audio song plays; with none left, the YouTube song waits (`pendingYoutube`) and starts when
   she is back. She is told how many YouTube songs were passed over (a toast on return).
+- **Or stop there** (owner, 0.21.0; Settings → "שירי יוטיוב כשהאפליקציה ברקע", `player/prefs.ts
+  → youtubeInBackground`): "skip" is the above; "stop" doesn't extend the native list on the way
+  out, so the music ends with the audio songs before the YouTube one, which waits for her
+  (`pendingYoutube`) — ready but paused when she opens the app (`youtubeStarting` cleared).
 - **The page dropped.** iOS may terminate the WebView's content process in the background, and
   an Android renderer can die (unhandled, that closes the app): `onContentProcessDidTerminate` /
   `onRenderProcessGone` reload the page at the position it had, playing only if it was.

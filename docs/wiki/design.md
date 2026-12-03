@@ -14,7 +14,11 @@ _Last verified: 2026-10-26 (0.1.0)_
 
 ## Tokens (`src/ui/theme.ts`)
 
-- Palette light/dark (`useTheme()`, follows the system; dark for nap time). Primary coral
+- Palette light/dark (`useTheme()`; dark for nap time). Settings → "מראה": as the phone
+  (default), light or dark (owner, 0.21.0) — `Appearance.setColorScheme`, so alerts and the
+  keyboard follow too; applied before the first screen (`viewPrefs`, launch waits for prefs).
+  Settings with a few choices are `ChoiceGroup` rows (ticked); saved settings use
+  `db/savedStore`. Primary coral
   `#D9573B` / `#F07A5E`. Warm off-white background.
 - Font: Rubik (400/500/700, `@expo-google-fonts/rubik`), loaded in `_layout.tsx` before render.
 - Spacing `space.{xs..xxl}` (4–32), radii `radius.{s,m,l}` (10/16/24).

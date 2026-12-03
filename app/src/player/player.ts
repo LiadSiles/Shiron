@@ -19,6 +19,7 @@ import { toast } from '../ui/toast';
 import { useStore } from '../ui/useStore';
 import { dropSession, finishSession, startSession, track } from './listening';
 import { lockScreenSong, showOnLockScreen, updateLockScreen } from './lockScreen';
+import { playPrefs } from './prefs';
 import { showPlayer, youtubeView } from './screens';
 
 /** A song in the queue; `once` = she asked to hear it next (core/queue → Queued). */
@@ -386,9 +387,9 @@ async function startAt(target: number) {
   if (!song) return;
   if (skipTimer) clearTimeout(skipTimer);
   if (isYoutube(song) && !appActive) {
-    // In the background YouTube can't play: the music goes on with the next audio song, or
-    // waits for her if there is none.
-    const ahead = audioAhead(audioFlags(), index, listRepeat());
+    // In the background YouTube can't play: the music goes on with the next audio song — unless
+    // she chose to stop there (Settings) — or waits for her if there is none.
+    const ahead = stopsAtYoutube() ? [] : audioAhead(audioFlags(), index, listRepeat());
     const to = ahead[0];
     if (to !== undefined && to !== state().index) {
       passedInBackground += 1 + youtubeBetween(index, to);
@@ -769,9 +770,10 @@ async function onBackground() {
     diag('background: next on the lock screen', state().queue[ahead[0]].title);
     return;
   }
-  if (!player || !slots?.length) return;
+  if (!player || !slots?.length || stopsAtYoutube()) return;
   // Every audio song ahead goes into the native list, so the end of a song and the lock
-  // screen's "next" carry on past YouTube songs.
+  // screen's "next" carry on past YouTube songs. (She chose to stop at them: the list loaded
+  // ends before the next one, which then waits for her — startAt.)
   const more = backgroundSlots(slots, audioFlags(), state().repeat).slice(slots.length);
   for (const i of more) player.add(sourceAt(i));
   slots = [...slots, ...more];
@@ -798,7 +800,13 @@ async function onForeground() {
   } else if (pendingYoutube !== null) {
     const i = pendingYoutube;
     pendingYoutube = null;
-    void startAt(i).catch((e) => diag('continue failed', e));
+    // Where the music stopped for it (Settings → stop): ready, paused. Else it plays now.
+    const stopped = stopsAtYoutube();
+    void startAt(i)
+      .then(() => {
+        if (stopped) youtubeStarting = false;
+      })
+      .catch((e) => diag('continue failed', e));
   } else if (player && slots?.length && !isYoutube(state().song)) {
     // Past the songs next to the current one comes a YouTube song: it should play again, not be passed over.
     const keep = foregroundSlots(slots, slots.indexOf(state().index), state().queue.length);
@@ -814,6 +822,9 @@ async function onForeground() {
       : `${n} שירי יוטיוב דולגו כי האפליקציה הייתה ברקע — יוטיוב מתנגן רק כשהאפליקציה פתוחה`, 'info');
   }
 }
+
+/** She chose (Settings) that music playing in the background stops at a YouTube song. */
+const stopsAtYoutube = () => playPrefs.get().youtubeInBackground === 'stop';
 
 /** iOS passes through "inactive" on the way out (and for Control Center, which changes nothing). */
 let playingAsSheLeft = false;
