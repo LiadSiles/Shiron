@@ -1,5 +1,5 @@
 /** Pure rules for talking to Gemini (Google AI Studio key): models, audio, errors, answers. */
-import { AiError, parseRetryAfter } from './ai';
+import { AiError, httpError, parseRetryAfter } from './ai';
 import { extensionOf } from './ingestRules';
 import { buildUserMessage, SongInput, SYSTEM_PROMPT, understandingSchema } from './understand';
 
@@ -75,16 +75,10 @@ export function errorFromGemini(status: number, body: string): AiError {
   const e = parsed.error ?? {};
   const message = e.message ?? `Gemini ${status}`;
   const details = Array.isArray(e.details) ? e.details : [];
-  const err = (kind: AiError['kind'], wait: number | null = null) => new AiError(kind, message, wait, 'gemini');
-  if (status === 401 || status === 403 || details.some((d) => d.reason === 'API_KEY_INVALID')) return err('invalid-key');
-  if (status === 429) {
-    const delay = details.find((d) => typeof d.retryDelay === 'string')?.retryDelay;
-    return err('rate-limited', parseRetryAfter(delay));
-  }
-  if (status === 404) return err('unavailable');
-  if (status === 413) return err('too-large');
-  if (status >= 500) return err('server');
-  return err('bad-request');
+  return httpError('gemini', status, message, {
+    badKey: details.some((d) => d.reason === 'API_KEY_INVALID'),
+    retryAfter: parseRetryAfter(details.find((d) => typeof d.retryDelay === 'string')?.retryDelay),
+  });
 }
 
 interface GenerateResponse {

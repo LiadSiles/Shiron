@@ -24,7 +24,7 @@ import { deleteStored, resolveStored, songsDir, toStoredPath } from './storage';
  * change through the repo's library events.
  */
 
-export interface ProcessorState {
+interface ProcessorState {
   running: boolean;
   /** Songs waiting for the AI step because no AI service is connected. */
   needsKey: boolean;
@@ -248,20 +248,28 @@ async function applyUnderstanding(song: Song, u: Understanding, error: string | 
  */
 export async function retryFailed({ unconvertedOnly = false } = {}): Promise<number> {
   const failed = (await listSongs()).filter((s) => (unconvertedOnly ? s.audioState === 'unsupported' && !!s.originalUri : isFailed(s)));
-  for (const song of failed) {
-    await updateSong(song.id, {
-      status: 'pending',
-      error: null,
-      audioState: song.audioState === 'unsupported' && song.originalUri ? 'raw' : song.audioState,
-    });
-  }
+  for (const song of failed) await requeue(song);
   if (failed.length) {
     diag('retry failed songs', `${failed.length} songs`);
-    setState({ pausedUntil: 0 });
-    resumeAllProviders();
-    void processQueue();
+    void wake();
   }
   return failed.length;
+}
+
+/** Back to waiting for both steps if its audio wasn't converted, else for the name and words. */
+function requeue(song: Song) {
+  return updateSong(song.id, {
+    status: 'pending',
+    error: null,
+    audioState: song.audioState === 'unsupported' && song.originalUri ? 'raw' : song.audioState,
+  });
+}
+
+/** Every service may be tried again now, and the queue runs. */
+function wake() {
+  setState({ pausedUntil: 0 });
+  resumeAllProviders();
+  return processQueue();
 }
 
 /**
@@ -278,12 +286,6 @@ export async function retryUnconvertedAfterUpdate(version: string) {
 export async function retrySong(id: string) {
   const song = await getSong(id);
   if (!song) return;
-  await updateSong(id, {
-    status: 'pending',
-    error: null,
-    audioState: song.audioState === 'unsupported' && song.originalUri ? 'raw' : song.audioState,
-  });
-  setState({ pausedUntil: 0 });
-  resumeAllProviders();
-  await processQueue();
+  await requeue(song);
+  await wake();
 }

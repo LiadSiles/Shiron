@@ -172,7 +172,7 @@ export function searchSongs(
   return hits.sort((a, b) => Number(a.related) - Number(b.related) || b.score - a.score);
 }
 
-export interface Segment {
+interface Segment {
   text: string;
   hit: boolean;
 }

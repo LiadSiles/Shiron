@@ -1,5 +1,5 @@
 /** Pure rules for talking to Groq: models and error mapping. The network calls are in src/api/groq.ts. */
-import { AiError, parseRetryAfter } from './ai';
+import { AiError, httpError, parseRetryAfter } from './ai';
 
 export const GROQ_API = 'https://api.groq.com/openai/v1';
 
@@ -18,15 +18,9 @@ export function errorFromGroq(status: number, body: string, headers: (name: stri
   } catch {
     /* keep default */
   }
-  const err = (kind: AiError['kind'], wait: number | null = null) => new AiError(kind, message, wait, 'groq');
-  if (status === 401 || status === 403) return err('invalid-key');
-  if (status === 429) {
-    return err('rate-limited', parseRetryAfter(headers('retry-after'))
-      ?? parseRetryAfter(headers('x-ratelimit-reset-requests'))
-      ?? parseRetryAfter(headers('x-ratelimit-reset-tokens')));
-  }
-  if (status === 404) return err('unavailable');
-  if (status === 413) return err('too-large');
-  if (status >= 500) return err('server');
-  return err('bad-request');
+  const retryAfter = ['retry-after', 'x-ratelimit-reset-requests', 'x-ratelimit-reset-tokens'].reduce<number | null>(
+    (found, name) => found ?? parseRetryAfter(headers(name)),
+    null,
+  );
+  return httpError('groq', status, message, { retryAfter });
 }

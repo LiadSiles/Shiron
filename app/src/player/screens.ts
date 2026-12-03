@@ -8,7 +8,7 @@ import { createStore } from '../core/store';
  * as a small picture-in-picture window — always visible, as YouTube's terms require. `closed`:
  * she closed the small window, which stops the video.
  */
-export interface YoutubeViewState {
+interface YoutubeViewState {
   frame: { x: number; y: number; width: number; height: number } | null;
   closed: boolean;
   /** Where she dragged the small window (it snaps to a corner); kept while the app runs. */

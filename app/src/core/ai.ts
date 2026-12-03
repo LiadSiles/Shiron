@@ -5,7 +5,7 @@
 
 export type ProviderId = 'groq' | 'gemini';
 
-export interface Provider {
+interface Provider {
   id: ProviderId;
   name: string;
   /** Where she creates a key; the connect screen opens it. */
@@ -63,7 +63,7 @@ export function providerOrder(preferred: ProviderId, connected: ProviderId[]): P
   return [preferred, ...PROVIDER_IDS.filter((p) => p !== preferred)].filter((p) => connected.includes(p));
 }
 
-export type AiErrorKind =
+type AiErrorKind =
   | 'invalid-key'   // the teacher must connect again
   | 'rate-limited'  // quota: try another model or service, or wait
   | 'unavailable'   // this model doesn't exist (any more): try the next model
@@ -92,6 +92,22 @@ export class AiError extends Error {
   get transient(): boolean {
     return this.retryable || this.kind === 'invalid-key';
   }
+}
+
+/**
+ * What an HTTP error from a service means, the same for both: a bad key (401/403, or `badKey` —
+ * Google says so in the body), quota (429, with the wait the service gave), a model gone (404),
+ * a recording too big (413), the service down (5xx), else this request.
+ */
+export function httpError(provider: ProviderId, status: number, message: string, { badKey = false, retryAfter = null as number | null } = {}): AiError {
+  const kind: AiErrorKind =
+    badKey || status === 401 || status === 403 ? 'invalid-key'
+    : status === 429 ? 'rate-limited'
+    : status === 404 ? 'unavailable'
+    : status === 413 ? 'too-large'
+    : status >= 500 ? 'server'
+    : 'bad-request';
+  return new AiError(kind, message, kind === 'rate-limited' ? retryAfter : null, provider);
 }
 
 /** "12" (seconds), Groq's "7m12.5s", Google's "41s" / "0.5s". */

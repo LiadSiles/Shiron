@@ -38,13 +38,13 @@ function newSongBoost(createdAt: number, now: number): number {
   return RANKING.newSongBoost * (1 - ageDays / RANKING.newSongDays);
 }
 
-export interface RankInput {
+interface RankInput {
   song: Pick<Song, 'id' | 'title' | 'createdAt' | 'pinnedAt' | 'durationSec'>;
   events: PlayEvent[];
   seasonal: boolean;
 }
 
-export interface Ranked {
+interface Ranked {
   id: string;
   score: number;
   pinned: boolean;

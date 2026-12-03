@@ -22,7 +22,7 @@ export function stageOf(song: ProgressSong, ai: boolean | null): Stage {
   return isFailed(song) ? 'failed' : 'ready';
 }
 
-export interface BatchProgress {
+interface BatchProgress {
   total: number;
   ready: number;
   preparing: number;

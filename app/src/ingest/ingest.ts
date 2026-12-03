@@ -97,7 +97,7 @@ async function importYoutube(url: string, context: string | null, title: string 
 }
 
 /** What is being saved right now, for the activity dock (src/ui/ActivityDock). */
-export interface ImportState {
+interface ImportState {
   saving: boolean;
   /** Files of the current share or pick: saved so far, and in total. */
   done: number;

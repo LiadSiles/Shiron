@@ -164,7 +164,7 @@ export function youtubeShareText(title: string, youtubeId: string): string {
 }
 
 /** A song as a whole list or category shares it. */
-export interface ShareableSong {
+interface ShareableSong {
   id: string;
   title: string;
   kind: 'audio' | 'youtube';

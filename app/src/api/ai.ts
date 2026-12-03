@@ -34,7 +34,7 @@ function allPaused(last: AiError | null): AiError {
   return last ?? new AiError('rate-limited', 'every service is paused', waits.length ? Math.min(...waits) : null);
 }
 
-export interface Naming {
+interface Naming {
   result: Understanding;
   provider: ProviderId;
   /** The service answered but refused this song (named from what we know instead). */

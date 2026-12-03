@@ -114,15 +114,13 @@ export async function deleteSong(id: string): Promise<void> {
   emit();
 }
 
-export async function findBySha(sha256: string): Promise<Song | null> {
-  const db = await getDb();
-  const r = await db.getFirstAsync<SongRow>('SELECT * FROM songs WHERE sha256 = ?', [sha256]);
-  return r ? fromRow(r) : null;
-}
+/** The song already saved from this file (its hash) or this video — the same song shared again. */
+export const findBySha = (sha256: string) => findSong('sha256', sha256);
+export const findByYoutube = (youtubeId: string) => findSong('youtube_id', youtubeId);
 
-export async function findByYoutube(youtubeId: string): Promise<Song | null> {
+async function findSong(column: 'sha256' | 'youtube_id', value: string): Promise<Song | null> {
   const db = await getDb();
-  const r = await db.getFirstAsync<SongRow>('SELECT * FROM songs WHERE youtube_id = ?', [youtubeId]);
+  const r = await db.getFirstAsync<SongRow>(`SELECT * FROM songs WHERE ${column} = ?`, [value]);
   return r ? fromRow(r) : null;
 }
 
@@ -130,14 +128,16 @@ export async function getSong(id: string): Promise<SongWithCategories | null> {
   const db = await getDb();
   const r = await db.getFirstAsync<SongRow>('SELECT * FROM songs WHERE id = ?', [id]);
   if (!r) return null;
-  const cats = await db.getAllAsync<{ song_id: string; category_id: string; confidence: number; confirmed: number }>(
+  const cats = await db.getAllAsync<CategoryRow>(
     'SELECT * FROM song_categories WHERE song_id = ? ORDER BY confidence DESC',
     [id],
   );
   return { ...fromRow(r), categories: cats.map(catFromRow) };
 }
 
-function catFromRow(c: { song_id: string; category_id: string; confidence: number; confirmed: number }): SongCategory {
+type CategoryRow = { song_id: string; category_id: string; confidence: number; confirmed: number };
+
+function catFromRow(c: CategoryRow): SongCategory {
   return { songId: c.song_id, categoryId: c.category_id, confidence: c.confidence, confirmed: !!c.confirmed };
 }
 
@@ -146,7 +146,7 @@ export async function listSongs(statuses?: SongStatus[]): Promise<SongWithCatego
   const db = await getDb();
   const where = statuses?.length ? `WHERE status IN (${statuses.map(() => '?').join(',')})` : '';
   const rows = await db.getAllAsync<SongRow>(`SELECT * FROM songs ${where} ORDER BY created_at DESC`, statuses ?? []);
-  const cats = await db.getAllAsync<{ song_id: string; category_id: string; confidence: number; confirmed: number }>(
+  const cats = await db.getAllAsync<CategoryRow>(
     'SELECT * FROM song_categories ORDER BY confidence DESC',
   );
   const bySong = new Map<string, SongCategory[]>();

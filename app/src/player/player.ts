@@ -22,9 +22,9 @@ import { lockScreenSong, showOnLockScreen, updateLockScreen } from './lockScreen
 import { showPlayer, youtubeView } from './screens';
 
 /** A song in the queue; `once` = she asked to hear it next (core/queue → Queued). */
-export type QueueSong = SongWithCategories & Queued;
+type QueueSong = SongWithCategories & Queued;
 
-export interface PlayerState {
+interface PlayerState {
   song: SongWithCategories | null;
   /** The list the song was picked from: audio and YouTube songs, in order, with the songs she
    *  asked to hear next ("נגני הבא") right after the current one. */
@@ -100,9 +100,6 @@ let expectIndex: number | null = null;
 let ended = false;
 let notificationsAsked = false;
 
-
-
-
 /** expo-audio's loops plus our patch's "stop" (pause at the end of each song, back at its start). */
 type NativeLoopMode = AudioPlaylist['loop'] | 'stop';
 /**
@@ -132,6 +129,10 @@ async function ensurePlayer(): Promise<AudioPlaylist> {
 }
 
 const isYoutube = (s: SongWithCategories | null) => s?.kind === 'youtube';
+/** Repeat as the list sees it: repeating one song never moves the list on. */
+const listRepeat = () => (state().repeat === 'one' ? 'off' : state().repeat);
+/** Repeat for ⏭ / ⏮: with one song repeating they still go through the list, round to its start. */
+const skipRepeat = () => (state().repeat === 'one' ? 'all' : state().repeat);
 const audioFlags = () => state().queue.map((s) => s.kind === 'audio');
 /**
  * The native playlist's loop. While she is choosing what follows the end of the list (it
@@ -145,7 +146,6 @@ const loopFor = (repeat: RepeatMode) => {
 };
 
 // ---------------------------------------------------------------- the current song
-
 
 /** The native playlist moved (end of a song, or next/previous from the notification). */
 function onNativeIndex(nativeIndex: number) {
@@ -182,8 +182,13 @@ function adoptStandby(nativeIndex: number) {
   const song = state().queue[to];
   startSession(song);
   diag('play from lock screen', song.title, `${to + 1}/${state().queue.length}`);
-  set({ song, index: to, position: 0, duration: song.durationSec ?? 0, error: null, playing: player?.playing ?? true });
+  set({ ...becomesCurrent(song, to), playing: player?.playing ?? true });
   if (player) setLoop(player, loopFor(state().repeat));
+}
+
+/** The state of a song becoming the current one, from its start. */
+function becomesCurrent(song: SongWithCategories, index: number): Partial<PlayerState> {
+  return { song, index, position: 0, duration: song.durationSec ?? 0, error: null };
 }
 
 /** Show another audio song of the loaded run as current. */
@@ -191,7 +196,7 @@ function moveTo(index: number) {
   if (index === state().index || index < 0 || index >= state().queue.length) return;
   const song = state().queue[index];
   startSession(song);
-  set({ song, index, position: 0, duration: song.durationSec ?? 0, error: null });
+  set(becomesCurrent(song, index));
   updateLockScreen(player, song);
   void refreshCurrent(); // the queue was captured when playback started; names may have come since
 }
@@ -371,7 +376,7 @@ async function startAt(target: number) {
   if (isYoutube(song) && !appActive) {
     // In the background YouTube can't play: the music goes on with the next audio song, or
     // waits for her if there is none.
-    const ahead = audioAhead(audioFlags(), index, state().repeat === 'one' ? 'off' : state().repeat);
+    const ahead = audioAhead(audioFlags(), index, listRepeat());
     const to = ahead[0];
     if (to !== undefined && to !== state().index) {
       passedInBackground += 1 + youtubeBetween(index, to);
@@ -389,7 +394,7 @@ async function startAt(target: number) {
   if (state().listEnded) set({ listEnded: false });
   startSession(song);
   // YouTube reports "playing" itself once it really plays (it may still be loading, or offline).
-  set({ song, index, position: 0, duration: song.durationSec ?? 0, error: null, playing: !isYoutube(song) });
+  set({ ...becomesCurrent(song, index), playing: !isYoutube(song) });
 
   if (isYoutube(song)) {
     slots = null;
@@ -416,7 +421,6 @@ async function startAt(target: number) {
   showOnLockScreen(p, song, state().repeat);
 }
 
-
 /** The small YouTube window's ✕: stops the video and hides the window. */
 export function closeYoutube() {
   if (!isYoutube(state().song)) return;
@@ -429,7 +433,7 @@ export function closeYoutube() {
 // ---------------------------------------------------------------- YouTube
 
 /** What the YouTube view (ui/YouTubeView) lets the player do while it is on screen. */
-export interface YoutubeController {
+interface YoutubeController {
   play(): void;
   pause(): void;
   seek(seconds: number): void;
@@ -476,7 +480,7 @@ export function youtubeEvent(e: {
     // can never play here shouldn't stop the list: show why, then move on the way she was going.
     if (!e.permanent) return;
     const stuck = state().song?.id;
-    const mode = state().repeat === 'one' ? 'off' : state().repeat;
+    const mode = listRepeat();
     const n = direction === 1
       ? nextIndex(state().index, state().queue.length, mode)
       : previousIndex(state().index, state().queue.length, mode);
@@ -572,7 +576,7 @@ export async function next() {
   // After the list ended, "next" plays it again from the start.
   const n = state().listEnded
     ? 0
-    : nextIndex(state().index, state().queue.length, state().repeat === 'one' ? 'all' : state().repeat);
+    : nextIndex(state().index, state().queue.length, skipRepeat());
   if (n !== null && n !== state().index) await go(n);
 }
 
@@ -582,7 +586,7 @@ export async function previous() {
     await seek(0);
     return;
   }
-  const n = previousIndex(state().index, state().queue.length, state().repeat === 'one' ? 'all' : state().repeat);
+  const n = previousIndex(state().index, state().queue.length, skipRepeat());
   if (n === null || n === state().index) await seek(0);
   else await go(n);
 }
@@ -738,7 +742,7 @@ async function onBackground() {
     set({ playing: false });
     diag('background: youtube paused', song.title, resumeYoutube ? 'resumes on return' : 'was paused');
     // The lock screen offers the next audio song, paused: play there and it continues from it.
-    const ahead = audioAhead(audioFlags(), state().index, state().repeat === 'one' ? 'off' : state().repeat);
+    const ahead = audioAhead(audioFlags(), state().index, listRepeat());
     if (!ahead.length) return;
     const p = await ensurePlayer();
     if (appActive || !isYoutube(state().song)) return; // she came back meanwhile

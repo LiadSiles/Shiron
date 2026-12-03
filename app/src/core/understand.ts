@@ -25,17 +25,9 @@ export interface Understanding {
 }
 
 /** What the model returns (snake_case, as in the schema). */
-export interface RawUnderstanding {
-  title: string;
-  title_confidence: number;
-  categories: { id: string; confidence: number }[];
-  lyrics: string | null;
-  summary: string | null;
-  keywords: string[];
-}
+type RawUnderstanding = Omit<Understanding, 'titleConfidence'> & { title_confidence: number };
 
-/** JSON schema for strict structured output: every property required, no extras. */
-/** The answer's JSON schema; category ids are the ones in use now (hers included). */
+/** The answer's JSON schema (strict structured output: every property required, no extras); category ids are the ones in use now (hers included). */
 export function understandingSchema() {
   return {
   type: 'object',

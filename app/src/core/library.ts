@@ -61,7 +61,7 @@ export function songsFor(lib: LibraryState, id: string, now = Date.now()): SongW
   return rankedCategory(lib, id, now);
 }
 
-export type LibraryTile = CategoryTile & { name: string; plays: number };
+type LibraryTile = CategoryTile & { name: string; plays: number };
 
 /**
  * Library tiles: categories that have songs — and her own, even while empty — in season and
@@ -95,7 +95,7 @@ export function recentlyAdded(lib: LibraryState, now = Date.now()): SongWithCate
   return lib.songs.filter((s) => now - s.createdAt < RECENT_FOR_MS).sort((a, b) => b.createdAt - a.createdAt);
 }
 
-export interface HomeSection {
+interface HomeSection {
   key: string;
   title: string;
   songs: SongWithCategories[];

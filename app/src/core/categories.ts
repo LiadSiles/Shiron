@@ -8,17 +8,17 @@
  */
 
 /** Hebrew-calendar month keys, normalized. */
-export type HebrewMonth =
+type HebrewMonth =
   | 'tishri' | 'heshvan' | 'kislev' | 'tevet' | 'shevat' | 'adar1' | 'adar'
   | 'nisan' | 'iyar' | 'sivan' | 'tamuz' | 'av' | 'elul';
 
-export interface SeasonWindow {
+interface SeasonWindow {
   /** inclusive start (month, day) and inclusive end (month, day) in the Hebrew calendar */
   from: [HebrewMonth, number];
   to: [HebrewMonth, number];
 }
 
-export interface Category {
+interface Category {
   id: string;
   name: string;
   icon: string;
@@ -165,7 +165,7 @@ export function normalizeHebrewMonth(raw: string): HebrewMonth | null {
   return null;
 }
 
-export interface HebrewDate { month: HebrewMonth; day: number }
+interface HebrewDate { month: HebrewMonth; day: number }
 
 /** Returns today's Hebrew date, or null when the platform's Intl lacks the Hebrew calendar. */
 export function toHebrewDate(date: Date): HebrewDate | null {

@@ -5,7 +5,7 @@
  */
 import { normalize } from './hebrew';
 
-export interface WhisperSegment {
+interface WhisperSegment {
   text: string;
   /** Average log-probability of the tokens: low = Whisper was guessing. */
   avg_logprob?: number;
