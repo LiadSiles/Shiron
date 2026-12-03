@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { connectedProviders } from '../api/keys';
-import { getCategory, UNSORTED_ID } from '../core/categories';
+import { getCategory, primaryCategoryId, UNSORTED_ID } from '../core/categories';
 import { canTranscribe } from '../core/ingestRules';
 import { categoryTiles } from '../core/library';
 import { sortCategories } from '../core/sorting';
@@ -24,6 +24,17 @@ import { font, radius, space, useTheme } from './theme';
 import { toast } from './toast';
 import { useStore } from './useStore';
 import { viewPrefs } from './viewPrefs';
+import { openCategoryEditor } from './routes';
+
+/** The top of a song's edit and details screens: its category's badge, then `children` (its name…). */
+export function SongHeader({ song, children }: { song: SongWithCategories; children: React.ReactNode }) {
+  return (
+    <View style={styles.header}>
+      <CategoryBadge id={primaryCategoryId(song)} size={56} />
+      <View style={{ flex: 1, gap: space.xs }}>{children}</View>
+    </View>
+  );
+}
 
 /** A song from the library, kept fresh as it changes (its edit and details screens). */
 export function useSong(id: string): SongWithCategories | null {
@@ -59,7 +70,7 @@ export function SongTools({ song, onDeleted }: { song: SongWithCategories; onDel
  * The song's name, with a small pencil: a tap edits it in place. Her name is kept for good
  * (`titleSource: 'user'` — processing never renames it); an emptied name isn't saved.
  */
-export function EditableTitle({ song, size = 26, center = false }: { song: SongWithCategories; size?: number; center?: boolean }) {
+export function EditableTitle({ song }: { song: SongWithCategories }) {
   const c = useTheme();
   const [editing, setEditing] = useState(false);
   // Uncontrolled: the simulator's keyboard typed Hebrew out of order into a controlled field.
@@ -82,7 +93,7 @@ export function EditableTitle({ song, size = 26, center = false }: { song: SongW
         returnKeyType="done"
         accessibilityLabel="שם השיר"
         clearButtonMode="while-editing"
-        style={[styles.titleInput, { fontSize: size, color: c.ink, borderColor: c.primary, fontFamily: font.bold, textAlign: center ? 'center' : 'right' }]}
+        style={[styles.titleInput, { color: c.ink, borderColor: c.primary, fontFamily: font.bold }]}
       />
     );
   }
@@ -94,9 +105,9 @@ export function EditableTitle({ song, size = 26, center = false }: { song: SongW
       }}
       accessibilityRole="button"
       accessibilityLabel={`${song.title}. עריכת השם`}
-      style={[styles.titleRow, center ? { justifyContent: 'center' } : null]}
+      style={styles.titleRow}
     >
-      <T weight="bold" size={size} style={{ flexShrink: 1, textAlign: center ? 'center' : undefined }}>{song.title}</T>
+      <T weight="bold" size={22} style={{ flexShrink: 1 }}>{song.title}</T>
       <Icon name="pencil" size={16} color={c.inkSoft} />
     </Pressable>
   );
@@ -114,7 +125,7 @@ export function CategoryPicker({ song }: { song: SongWithCategories }) {
   const [open, setOpen] = useState(false);
   const chosen = song.categories.map((x) => x.categoryId).filter((id) => id !== UNSORTED_ID);
   const offered = sortCategories(categoryTiles(lib), sort).filter((t) => t.id !== UNSORTED_ID);
-  // A category she just chose is in the library by now; the list loads a moment later.
+  // Its own categories stay listed even before the library has reloaded with them.
   const choices = [...offered.map((t) => t.id), ...chosen.filter((id) => !offered.some((t) => t.id === id))];
   const toggle = (id: string) => {
     const next = chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id];
@@ -158,7 +169,7 @@ export function CategoryPicker({ song }: { song: SongWithCategories }) {
             );
           })}
           <Pressable
-            onPress={() => router.push({ pathname: '/category/edit', params: { song: song.id } })}
+            onPress={() => openCategoryEditor({ song: song.id })}
             accessibilityRole="button"
             style={({ pressed }) => [styles.option, { backgroundColor: pressed ? c.surfaceAlt : 'transparent' }]}
           >
@@ -285,8 +296,9 @@ async function transcribeAgain(song: SongWithCategories) {
 }
 
 const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.m, marginTop: space.s },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.s },
-  titleInput: { borderBottomWidth: 2, paddingVertical: space.xs, minHeight: 44 },
+  titleInput: { fontSize: 22, textAlign: 'right', borderBottomWidth: 2, paddingVertical: space.xs, minHeight: 44 },
   dropdown: { borderWidth: 1, borderRadius: radius.m, overflow: 'hidden' },
   dropdownHead: { flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.m, minHeight: 60 },
   option: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.m, minHeight: 48 },

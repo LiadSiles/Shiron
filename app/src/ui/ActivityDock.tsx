@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { batchProgress, describeProgress, Stage, stageOf } from '../core/progress';
@@ -12,6 +11,7 @@ import { shareOutStore } from './share';
 import { radius, space, useTheme } from './theme';
 import { useAiConnected } from './useAiConnected';
 import { useStore } from './useStore';
+import { openSongEdit } from './routes';
 
 /** How long "all ready" stays before the dock folds away by itself. */
 const DONE_MS = 6000;
@@ -146,7 +146,7 @@ export function ActivityDock() {
             return (
               <Pressable
                 key={s.id}
-                onPress={() => router.push({ pathname: '/song/[id]', params: { id: s.id } })}
+                onPress={() => openSongEdit(s.id)}
                 accessibilityRole="button"
                 accessibilityLabel={`${s.title}: ${st.label}`}
                 style={styles.item}

@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef } from 'react';
 import { FlatList, Pressable, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,6 +18,7 @@ import { space, useTheme } from '../../ui/theme';
 import { useStore } from '../../ui/useStore';
 import { setViewPref, viewPrefs } from '../../ui/viewPrefs';
 import { ViewControls } from '../../ui/ViewControls';
+import { openCategoryEditor } from '../../ui/routes';
 
 const COLUMNS = 2;
 
@@ -70,7 +71,7 @@ export default function CategoryScreen() {
               ) : null}
               {editable ? (
                 <Pressable
-                  onPress={() => router.push({ pathname: '/category/edit', params: { id } })}
+                  onPress={() => openCategoryEditor({ id })}
                   accessibilityRole="button"
                   accessibilityLabel="עריכת הקטגוריה"
                   hitSlop={8}

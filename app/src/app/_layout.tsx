@@ -141,8 +141,8 @@ export default function RootLayout() {
           <Stack.Screen name="index" options={{ headerShown: false, title: 'PlayGan' }} />
           <Stack.Screen name="category/[id]" options={{ title: '' }} />
           <Stack.Screen name="category/edit" options={{ presentation: 'modal', title: '' }} />
-          <Stack.Screen name="song/[id]" options={{ title: 'עריכת שיר' }} />
-          <Stack.Screen name="details/[id]" options={{ title: 'פרטי שיר' }} />
+          <Stack.Screen name="song/[id]/edit" options={{ title: 'עריכת שיר' }} />
+          <Stack.Screen name="song/[id]/details" options={{ title: 'פרטי שיר' }} />
           <Stack.Screen name="playlist/[id]" options={{ title: '' }} />
           <Stack.Screen name="playlist/pick" options={{ presentation: 'modal', title: 'בחירת שירים' }} />
           <Stack.Screen name="playlist/add" options={{ presentation: 'modal', title: 'הוספה לרשימה' }} />

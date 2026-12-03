@@ -14,7 +14,7 @@ import { radius, space, TOUCH, useTheme } from './theme';
 import { useAiConnected } from './useAiConnected';
 
 export { T } from './text';
-export { playAll, playOrOpen } from './play';
+export { playAll } from './play';
 
 export function Button({ label, onPress, kind = 'primary', icon, style, disabled }: {
   label: string;
@@ -157,21 +157,7 @@ export function SongRow({ song, queue, showCategory = true, query, menu, select,
         },
       ]}
     >
-      {/* Selecting: a check circle. The song playing shows a pause button in place of its
-          category; any other row a badge. */}
-      {select ? (
-        <CheckCircle checked={select.selected} />
-      ) : active ? (
-        <View style={[styles.lead, { backgroundColor: c.primary }]}>
-          <PlayPauseIcon playing={playing} size={18} color={c.primaryInk} />
-        </View>
-      ) : isPreparing(song) ? (
-        <View style={[styles.lead, { backgroundColor: c.surfaceAlt }]}>
-          <ActivityIndicator color={c.inkSoft} />
-        </View>
-      ) : (
-        <CategoryBadge id={catId} />
-      )}
+      <ItemLead song={song} select={select} mine={mine} circle={styles.lead} icon={18} idle={<CategoryBadge id={catId} />} />
       <View style={{ flex: 1, gap: 2 }}>
         <SongTitle song={song} query={query} weight={active ? 'bold' : 'medium'} size={18} numberOfLines={1} style={active ? { color: c.primary } : null} />
         {details ? <T soft size={13} numberOfLines={1}>{details}</T> : null}
@@ -210,17 +196,7 @@ export function SongTile({ song, queue, size, menu, select, longPress }: {
       ]}
     >
       <View style={styles.tileTop}>
-        {select ? (
-          <CheckCircle checked={select.selected} />
-        ) : active ? (
-          <View style={[styles.tileLead, { backgroundColor: c.primary }]}>
-            <PlayPauseIcon playing={mine === 'playing'} size={16} color={c.primaryInk} />
-          </View>
-        ) : isPreparing(song) ? (
-          <ActivityIndicator color={c.inkSoft} />
-        ) : (
-          <Text style={{ fontSize: size * 0.22 }}>{cat.icon}</Text>
-        )}
+        <ItemLead song={song} select={select} mine={mine} circle={styles.tileLead} icon={16} idle={<Text style={{ fontSize: size * 0.22 }}>{cat.icon}</Text>} />
         {select ? null : <MoreButton song={song} queue={queue} menu={menu} size={18} style={styles.tileMore} />}
       </View>
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
@@ -229,6 +205,37 @@ export function SongTile({ song, queue, size, menu, select, longPress }: {
       </View>
     </Pressable>
   );
+}
+
+/**
+ * What starts a row or tile: a check circle while selecting; on the song playing, a pause (or
+ * play) button in place of its category; a spinner while it is being prepared; else `idle`.
+ */
+function ItemLead({ song, select, mine, circle, icon, idle }: {
+  song: SongWithCategories;
+  select: SongItemMode['select'];
+  mine: ReturnType<typeof usePlayState>;
+  circle: ViewStyle;
+  icon: number;
+  idle: React.ReactNode;
+}) {
+  const c = useTheme();
+  if (select) return <CheckCircle checked={select.selected} />;
+  if (mine !== 'other') {
+    return (
+      <View style={[circle, { backgroundColor: c.primary }]}>
+        <PlayPauseIcon playing={mine === 'playing'} size={icon} color={c.primaryInk} />
+      </View>
+    );
+  }
+  if (isPreparing(song)) {
+    return (
+      <View style={[circle, { backgroundColor: c.surfaceAlt }]}>
+        <ActivityIndicator color={c.inkSoft} />
+      </View>
+    );
+  }
+  return idle;
 }
 
 /** This song's place in the player: only "is it the song, and is it playing" — not every position tick. */

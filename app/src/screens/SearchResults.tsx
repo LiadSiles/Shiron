@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { relatedWords } from '../api/ai';
@@ -11,6 +10,7 @@ import { LibraryState } from '../core/library';
 import { diag } from '../diag/log';
 import { CategoryBadge, EmptyState, Highlighted, SongRow, T } from '../ui/components';
 import { radius, space, useTheme } from '../ui/theme';
+import { openCategory } from '../ui/routes';
 
 const RECENT_KEY = 'recentSearches';
 /** Ask the AI for related words only when the typed words find fewer songs than this. */
@@ -144,7 +144,7 @@ export function SearchResults({ lib, query, setQuery, submitted }: {
               key={id}
               onPress={() => {
                 remember(query);
-                router.push({ pathname: '/category/[id]', params: { id } });
+                openCategory(id);
               }}
               style={[styles.chip, { backgroundColor: getCategory(id).color + '22' }]}
             >

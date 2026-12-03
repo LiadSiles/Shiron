@@ -10,6 +10,7 @@ import { pickAndImport } from '../ui/importResult';
 import { radius, space, useTheme } from '../ui/theme';
 import { useAiConnected } from '../ui/useAiConnected';
 import { useStore } from '../ui/useStore';
+import { openCategory } from '../ui/routes';
 
 function greeting(hour: number) {
   if (hour < 12) return 'בוקר טוב';
@@ -89,7 +90,7 @@ export function HomeScreen({ lib }: { lib: LibraryState }) {
             <SectionTitle>{sec.title}</SectionTitle>
             {sec.categoryId && sec.songs.length > 5 ? (
               <Pressable
-                onPress={() => router.push({ pathname: '/category/[id]', params: { id: sec.categoryId! } })}
+                onPress={() => openCategory(sec.categoryId!)}
                 hitSlop={12}
                 accessibilityRole="link"
               >

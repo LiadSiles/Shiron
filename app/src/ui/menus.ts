@@ -13,6 +13,7 @@ import type { BulkAction } from './selection';
 import { playAll, playOrOpen } from './play';
 import { shareSong, shareSongs } from './share';
 import { toast } from './toast';
+import { openCategory, openCategoryEditor, openPlaylist, openSongDetails, openSongEdit } from './routes';
 
 /**
  * What a long press (or ⋮) offers on each thing in the app (owner, 0.15.0), and the actions on
@@ -40,8 +41,8 @@ export function showSongMenu(song: SongWithCategories, ctx: SongMenuContext) {
       label: 'נגני הבא',
       onPress: () => void queueNext(song),
     },
-    { icon: 'create-outline', label: 'עריכה', onPress: () => router.push({ pathname: '/song/[id]', params: { id: song.id } }) },
-    { icon: 'information-circle-outline', label: 'פרטים', onPress: () => router.push({ pathname: '/details/[id]', params: { id: song.id } }) },
+    { icon: 'create-outline', label: 'עריכה', onPress: () => openSongEdit(song.id) },
+    { icon: 'information-circle-outline', label: 'פרטים', onPress: () => openSongDetails(song.id) },
     { icon: 'list', label: 'הוספה לרשימה', onPress: () => addToPlaylist([song.id]) },
     { icon: 'share-outline', label: 'שיתוף', onPress: () => void shareSong(song) },
     {
@@ -73,10 +74,10 @@ export function showCategoryMenu(
 ) {
   const playable = songs.filter(canStart);
   const actions: (SheetAction | false)[] = [
-    { icon: 'open-outline', label: 'פתיחה', onPress: () => router.push({ pathname: '/category/[id]', params: { id: cat.id } }) },
+    { icon: 'open-outline', label: 'פתיחה', onPress: () => openCategory(cat.id) },
     playable.length > 0 && { icon: 'play', label: 'נגני הכול', onPress: () => void playAll(playable) },
     songs.length > 0 && { icon: 'share-outline', label: 'שיתוף כל השירים', onPress: () => void shareSongs(cat.name, songs) },
-    cat.editable && { icon: 'create-outline', label: 'עריכה: שם, סמל וצבע', onPress: () => router.push({ pathname: '/category/edit', params: { id: cat.id } }) },
+    cat.editable && { icon: 'create-outline', label: 'עריכה: שם, סמל וצבע', onPress: () => openCategoryEditor({ id: cat.id }) },
     cat.editable && { icon: 'trash-outline', label: 'הסרת הקטגוריה', danger: true, onPress: () => confirmDeleteCategory(cat) },
   ];
   showActions({
@@ -90,11 +91,11 @@ export function showCategoryMenu(
 export function showPlaylistMenu(list: Playlist, songs: SongWithCategories[]) {
   const playable = songs.filter(canStart);
   const actions: (SheetAction | false)[] = [
-    { icon: 'open-outline', label: 'פתיחה', onPress: () => openPlaylistScreen(list.id) },
+    { icon: 'open-outline', label: 'פתיחה', onPress: () => openPlaylist(list.id) },
     playable.length > 0 && { icon: 'play', label: 'נגני את הרשימה', onPress: () => void playAll(playable) },
     songs.length > 0 && { icon: 'share-outline', label: 'שיתוף הרשימה', onPress: () => void shareSongs(list.name, songs) },
     { icon: 'add', label: 'הוספת שירים', onPress: () => router.push({ pathname: '/playlist/pick', params: { id: list.id } }) },
-    { icon: 'pencil', label: 'שינוי שם', onPress: () => openPlaylistScreen(list.id, true) },
+    { icon: 'pencil', label: 'שינוי שם', onPress: () => openPlaylist(list.id, true) },
     { icon: 'trash-outline', label: 'מחיקת הרשימה', danger: true, onPress: () => confirmDeletePlaylist(list) },
   ];
   showActions({
@@ -120,9 +121,6 @@ async function queueNext(song: SongWithCategories) {
   }
 }
 
-function openPlaylistScreen(id: string, rename = false) {
-  router.push({ pathname: '/playlist/[id]', params: rename ? { id, rename: '1' } : { id } });
-}
 
 /**
  * The selection bar's actions for the songs checked (category and list screens): play them, put

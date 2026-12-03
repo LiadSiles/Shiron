@@ -11,10 +11,8 @@ import { Icon } from './Icon';
 import { showPlaylistMenu } from './menus';
 import { PlayPauseIcon } from './icons';
 import { radius, space, TOUCH, useTheme } from './theme';
+import { openPlaylist } from './routes';
 
-export function openPlaylist(id: string) {
-  router.push({ pathname: '/playlist/[id]', params: { id } });
-}
 
 /** New list: name it and pick its songs in one screen. */
 export function newPlaylist() {

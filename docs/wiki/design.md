@@ -129,11 +129,11 @@ The owner asked for a professional pass over the UI. What changed, and why:
   player — and the word "יוטיוב" left the rows' second line (the song's page still says it).
   One component, `SongTitle` / `SongMarks`, draws title + marks everywhere.
 - **A song's three screens (0.20.0, owner).** The **player** plays it and shows its words
-  (read only), with לרשימה · שיתוף · עריכה · פרטים. **עריכה** (`app/song/[id]`, also ⋮ →
+  (read only), with לרשימה · שיתוף · עריכה · פרטים. **עריכה** (`app/song/[id]/edit`, also ⋮ →
   "עריכה") is the one place to change a song: its name (tap it — a pencil beside it), the categories as a drop-down (closed: the ones it is in; open: only the
   categories the library tab shows — the empty built-in ones aren't offered — checked or not,
   "קטגוריה חדשה" and "סגירה"), the words with a small pencil at the heading's end (her left),
-  and last תמלול מחדש and מחיקה, each asked first (yes / no). **פרטים** (`app/details/[id]`,
+  and last תמלול מחדש and מחיקה, each asked first (yes / no). **פרטים** (`app/song/[id]/details`,
   also ⋮ → "פרטים") shows what the app knows: summary, length in minutes and seconds, states,
   files, dates. "מקור" (file name, the message it came with) was dropped; the old page's
   "ניגון" too. Parts shared by these screens live in `ui/songParts.tsx`. Before 0.20.0: one

@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { getCategory, UNSORTED_ID } from '../core/categories';
@@ -13,8 +12,9 @@ import { setViewPref, viewPrefs } from '../ui/viewPrefs';
 import { ViewControls } from '../ui/ViewControls';
 import { Icon, IconName } from '../ui/Icon';
 import { showCategoryMenu, showPlaylistMenu } from '../ui/menus';
-import { newPlaylist, openPlaylist } from '../ui/playlists';
+import { newPlaylist } from '../ui/playlists';
 import { radius, space, useTheme } from '../ui/theme';
+import { openCategory, openCategoryEditor, openPlaylist } from '../ui/routes';
 
 const COLUMNS = 2;
 const GAP = space.m;
@@ -43,7 +43,7 @@ export function LibraryScreen({ lib }: { lib: LibraryState }) {
       return { id: t.id, name: cat.name, emoji: cat.icon, color: cat.color, count: t.count };
     }),
   ];
-  const open = (e: Entry) => () => router.push({ pathname: '/category/[id]', params: { id: e.id } });
+  const open = (e: Entry) => () => openCategory(e.id);
   // Long press = its actions (ui/menus): play, share, edit, remove.
   const menu = (e: Entry) => () =>
     showCategoryMenu(
@@ -108,14 +108,14 @@ export function LibraryScreen({ lib }: { lib: LibraryState }) {
                 </Pressable>
               ),
             )}
-            <ListItem icon="add" title="קטגוריה חדשה" onPress={newCategory} last />
+            <ListItem icon="add" title="קטגוריה חדשה" onPress={() => openCategoryEditor()} last />
           </ListGroup>
         ) : (
           <View style={styles.grid}>
             {entries.map((e) => (
               <Tile key={e.id} size={size} {...e} onPress={open(e)} onLongPress={menu(e)} />
             ))}
-            <NewTile size={size} title="קטגוריה חדשה" body="נושא משלך" onPress={newCategory} />
+            <NewTile size={size} title="קטגוריה חדשה" body="נושא משלך" onPress={() => openCategoryEditor()} />
           </View>
         )}
         </>
@@ -165,10 +165,6 @@ function Tile({ size, name, icon, emoji, color, count, onPress, onLongPress }: O
       )}
     </Pressable>
   );
-}
-
-function newCategory() {
-  router.push('/category/edit');
 }
 
 /** Start something new (a list, a category): a dashed square at the end of the grid. */
