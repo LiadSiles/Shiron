@@ -17,7 +17,7 @@ interface ViewPrefs {
   appearance: Appearance;
 }
 
-export type Appearance = 'system' | 'light' | 'dark';
+type Appearance = 'system' | 'light' | 'dark';
 
 const saved = savedStore<ViewPrefs>('viewPrefs', {
   libraryLayout: 'tiles',
