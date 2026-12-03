@@ -20,11 +20,11 @@ export function YouTubeView({ videoId, style, compact }: { videoId: string; styl
   const c = useTheme();
   // loading → ready, or offline (no network / never loaded) with a retry; `attempt` reloads it.
   const [phase, setPhase] = useState<'loading' | 'ready' | 'offline'>('loading');
-  // A reload: she tapped "נסי שוב" (plays from the start), or the system dropped the page in
-  // the background (picks up where it was, playing only if it was playing).
-  // A new video starts from the beginning and plays.
-  const [loaded, setLoad] = useState({ videoId, attempt: 0, start: 0, play: true });
-  const load = loaded.videoId === videoId ? loaded : { videoId, attempt: 0, start: 0, play: true };
+  // Where the page starts (player.youtubeResumePoint): a new video from its start, playing; one
+  // made again (after ✕, or the system dropped the page) where it was, playing only if it was.
+  // "נסי שוב" plays from the start.
+  const [load, setLoad] = useState(() => ({ videoId, attempt: 0, ...youtubeResumePoint() }));
+  if (load.videoId !== videoId) setLoad({ videoId, attempt: 0, ...youtubeResumePoint() });
   const attempt = load.attempt;
   const retry = () => setLoad({ videoId, attempt: attempt + 1, start: 0, play: true });
   const restore = () => {

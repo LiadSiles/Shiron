@@ -79,6 +79,11 @@ let slots: number[] | null = null;
 let standby = false;
 /** The YouTube song was playing when she left: it carries on when she comes back. */
 let resumeYoutube = false;
+/**
+ * A YouTube song was just started and its player hasn't said it plays yet (the app shows
+ * "playing" only once YouTube does): a player made now should start it.
+ */
+let youtubeStarting = false;
 /** The music reached a YouTube song in the background with no audio song left: it starts when she's back. */
 let pendingYoutube: number | null = null;
 /** YouTube songs passed over in the background, told when she comes back. */
@@ -395,6 +400,7 @@ async function startAt(target: number) {
   startSession(song);
   // YouTube reports "playing" itself once it really plays (it may still be loading, or offline).
   set({ ...becomesCurrent(song, index), playing: !isYoutube(song) });
+  youtubeStarting = isYoutube(song);
 
   if (isYoutube(song)) {
     slots = null;
@@ -467,7 +473,10 @@ export function youtubeEvent(e: {
   if (!isYoutube(state().song)) return;
   if (typeof e.position === 'number') track(e.position);
   const patch: Partial<PlayerState> = {};
-  if (typeof e.playing === 'boolean') patch.playing = e.playing;
+  if (typeof e.playing === 'boolean') {
+    patch.playing = e.playing;
+    youtubeStarting = false;
+  }
   if (typeof e.position === 'number' && Date.now() >= seekingUntil) patch.position = e.position;
   if (e.duration) patch.duration = e.duration;
   if (e.error) {
@@ -808,7 +817,12 @@ AppState.addEventListener('change', (s) => {
   else if (s === 'active' && !appActive) void onForeground().catch((e) => diag('foreground failed', e));
 });
 
-/** Where a reloaded YouTube player picks up (the page was dropped by the system meanwhile). */
+/**
+ * Where a YouTube player made for the current song picks up: a new song from its start,
+ * playing; else where it was, playing only if it was. The view is made again after ✕ closed it,
+ * or when the system dropped the page — a paused video used to come back from its start,
+ * playing by itself (owner, 0.20.0).
+ */
 export function youtubeResumePoint(): { start: number; play: boolean } {
-  return { start: Math.floor(state().position), play: state().playing };
+  return { start: Math.floor(state().position), play: state().playing || youtubeStarting };
 }
