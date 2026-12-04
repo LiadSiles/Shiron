@@ -3,6 +3,11 @@
 Newest first. Each entry: what was decided, why, and what was rejected. Add an entry
 whenever a choice would surprise a future contributor.
 
+### 2026-12-04 — Closing the app from recents stops the song (Android)
+Owner's report: swiping the app away while a song played left it playing, notification and
+all. He expects closing the app to stop it. Playing with the screen off or in another app is
+unchanged; only removing the app's task stops playback (patched `onTaskRemoved`, player.md).
+
 ### 2026-12-04 — Looks and background playback (0.21.0)
 
 Owner: a choice of light, dark or as the phone (Settings → מראה); her own background — a photo,

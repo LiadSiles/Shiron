@@ -113,7 +113,7 @@ index 7ac4a57..ba0e8b7 100644
      active: Boolean,
      metadata: Metadata? = null,
 diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
-index 53c36f7..1fae53d 100644
+index 53c36f7..dadff65 100644
 --- a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
 +++ b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
 @@ -65,6 +65,11 @@ class AudioControlsService : MediaSessionService() {
@@ -300,7 +300,7 @@ index 53c36f7..1fae53d 100644
        }
      }
      playbackListener = listener
-@@ -683,7 +776,42 @@ class AudioControlsService : MediaSessionService() {
+@@ -683,7 +776,39 @@ class AudioControlsService : MediaSessionService() {
      }
    }
  
@@ -326,16 +326,13 @@ index 53c36f7..1fae53d 100644
 +    }
 +  }
 +
-+  // [shiron] Closing the app from recents while nothing plays removes the controls entirely.
++  // [shiron] Closing the app from recents stops it and removes the controls entirely, playing
++  // or not (owner, 0.21.4: a playing song went on, its notification with it, with no app).
 +  override fun onTaskRemoved(rootIntent: Intent?) {
-+    val player = currentPlayable?.player
-+    val running = player != null && player.playWhenReady && player.playbackState != Player.STATE_ENDED
-+    if (!running) {
-+      player?.pause()
-+      clearSessionInternal()
-+      hideNotification()
-+      stopSelf()
-+    }
++    currentPlayable?.player?.pause()
++    clearSessionInternal()
++    hideNotification()
++    stopSelf()
 +  }
 +
    companion object {
@@ -343,7 +340,7 @@ index 53c36f7..1fae53d 100644
      private const val CHANNEL_ID = "expo_audio_channel"
      private const val ACTION_PLAY = "expo.modules.audio.action.PLAY"
      private const val ACTION_PAUSE = "expo.modules.audio.action.PAUSE"
-@@ -693,5 +821,6 @@ class AudioControlsService : MediaSessionService() {
+@@ -693,5 +818,6 @@ class AudioControlsService : MediaSessionService() {
      const val ACTION_SEEK_BACKWARD = "expo.modules.audio.action.SEEK_BACKWARD"
      const val ACTION_NEXT_TRACK = "expo.modules.audio.action.NEXT_TRACK"
      const val ACTION_PREVIOUS_TRACK = "expo.modules.audio.action.PREVIOUS_TRACK"

@@ -322,7 +322,9 @@ media notification could never be swiped away and stayed after leaving the app (
   service to the foreground again. 0.5.1 kept a swiped-away notification hidden for good on
   the owner's phone (owner report). The released session is also nulled at once, so no
   notification is built on it while the new one is being created.
-- `onTaskRemoved`: closing the app from recents while nothing plays clears the session.
+- `onTaskRemoved`: closing the app from recents stops playback and clears the session and its
+  notification, playing or not (owner, 0.21.4 — until then a playing song went on with no app,
+  Media3's default for a playing session). iOS has no such gesture for a playing app to answer.
 - Seek bar: the session already allows `COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM`, which Android
   13+ shows as a draggable bar; we pass `isLiveStream: false` explicitly. The owner saw no bar
   in 0.3.0 on his Xiaomi — unknown whether HyperOS hides it; check on 0.3.1.
