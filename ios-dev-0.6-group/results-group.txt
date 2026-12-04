@@ -1,10 +1,8 @@
 PASS group launch.yaml
 PASS group open-link.yaml
 PASS group open-link.yaml
-FAIL(must) group e2e-import.yaml
-FAIL(must) group e2e-player.yaml
-PASS group e2e-recent.yaml
-FAIL(must) group e2e-song.yaml
-PASS group e2e-playlist.yaml
-FAIL(must) group e2e-select.yaml
+PASS group e2e-import.yaml
+PASS group e2e-player.yaml
+PASS group e2e-song.yaml
+PASS group e2e-select.yaml
 PASS group-cats categories.yaml
