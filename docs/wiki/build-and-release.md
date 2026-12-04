@@ -222,6 +222,9 @@ job fails on a failed check or a crash; screenshots, results and errors go to th
 `screenshots` branch under `android-<branch>`. Maestro's own step shots carry their flow's
 folder in the name (`suite-10-e2e-player_…`): copied flat, the last flow's overwrote a
 failure's (0.21.4).
+`log-android.txt` also keeps the system's lines on the app's process ending (killed, low
+memory, ANR): late in the full run (flow 17, e2e-background) the app died in the settings
+without a crash, twice (0.21.3, 0.21.4) — cause unknown so far.
 
 The songs are the fixtures looped to ~40 s (`scripts/e2e/long-songs.sh`, both platforms;
 the fixture itself if ffmpeg can't write a format): at 2.5 s a song had ended and the next one

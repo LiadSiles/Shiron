@@ -39,8 +39,9 @@ adb logcat -v brief | grep --line-buffered "act=android.intent.action.CHOOSER" >
 CHOOSERLOG=$!
 # The app's technical log and audio focus, kept as it comes (a read at the end found only the
 # last few lines: the emulator's busy log overflows any buffer). For player checks that fail on
-# the emulator only.
-adb logcat -v time | grep --line-buffered -E "\[diag\]|MediaFocusControl|AudioFocus" > shots/log-android.txt &
+# the emulator only. Also why the app's process ended: late in the full run it died without a
+# crash while e2e-background was in the settings (0.21.3–0.21.4), with nothing saying why.
+adb logcat -v time | grep --line-buffered -E "\[diag\]|MediaFocusControl|AudioFocus|has died|Killing [0-9]+:app\.shiron|lowmemorykiller|ANR in app\.shiron|Low on memory" > shots/log-android.txt &
 DIAGLOG=$!
 
 export MAESTRO_DRIVER_STARTUP_TIMEOUT=240000
