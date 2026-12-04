@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clamp01, farEnough, hasBackdrop, NO_BACKDROP, resized, STICKER_MAX, STICKER_MIN, strokePath } from '../src/core/backdrop';
+import { clamp01, cornerResized, farEnough, hasBackdrop, NO_BACKDROP, resized, STICKER_MAX, STICKER_MIN, strokePath } from '../src/core/backdrop';
 
 describe('her background', () => {
   it('shows nothing until it has a colour, a photo, a sticker or a line', () => {
@@ -17,6 +17,16 @@ describe('her background', () => {
     expect(resized({ ...s, size: 0.07 }, 0.5).size).toBe(STICKER_MIN);
     expect(clamp01(-0.2)).toBe(0);
     expect(clamp01(1.3)).toBe(1);
+  });
+
+  it('resizes a sticker from a corner around its centre', () => {
+    const s = { id: 'a', emoji: '⭐', x: 0.5, y: 0.5, size: 0.2 }; // 20 points wide on 100
+    expect(cornerResized(s, [1, 1], 10, 10, 100).size).toBeCloseTo(0.4);
+    expect(cornerResized(s, [1, 1], -10, 0, 100).size).toBeCloseTo(0.1);
+    expect(cornerResized(s, [-1, -1], -10, -10, 100).size).toBeCloseTo(0.4);
+    expect(cornerResized(s, [-1, 1], 5, -5, 100).size).toBeCloseTo(0.1);
+    expect(cornerResized(s, [1, 1], -50, -50, 100).size).toBe(STICKER_MIN);
+    expect(cornerResized(s, [1, 1], 10, 10, 100).x).toBe(0.5);
   });
 
   it('draws a stroke scaled to the area, smoothed through midpoints', () => {

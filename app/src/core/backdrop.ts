@@ -59,6 +59,16 @@ export function resized(sticker: Sticker, factor: number): Sticker {
   return { ...sticker, size: Math.min(STICKER_MAX, Math.max(STICKER_MIN, sticker.size * factor)) };
 }
 
+/**
+ * A sticker resized by dragging one of its corners (owner, 0.21.4): `corner` is that corner's
+ * direction from the centre (±1, ±1), `dx`/`dy` the finger's move in points on an area `w` wide.
+ * The centre stays; the corner follows the finger along its diagonal.
+ */
+export function cornerResized(sticker: Sticker, corner: readonly [number, number], dx: number, dy: number, w: number): Sticker {
+  const half = (sticker.size * w) / 2;
+  return resized(sticker, (half + (corner[0] * dx + corner[1] * dy) / 2) / half);
+}
+
 /** A place kept inside the area (a sticker dragged past the edge stays reachable). */
 export const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 

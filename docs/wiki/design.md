@@ -22,8 +22,10 @@ _Last verified: 2026-10-26 (0.1.0)_
 - **Her own background** (owner, 0.21.0; Settings → רקע → "רקע אישי", `app/background.tsx`):
   a colour for the whole screen from a palette of 16, pastel to deep (0.21.2, owner; under
   everything else), a photo from the gallery (`expo-image-picker`; a copy kept in documents/backdrop), emoji
-  stickers (a kindergarten palette; tap = add in the middle, drag = move, then bigger / smaller
-  / delete) and lines drawn by finger (8 colours, 3 widths; `react-native-svg`, paths smoothed
+  stickers (a kindergarten palette; tap = add in the middle, drag = move, a handle on each corner of
+  the selected one resizes it around its centre (0.21.4; siblings of the sticker, since Android
+  ignores a touch on a child outside its parent's box), and bigger / smaller / delete buttons
+  for VoiceOver) and lines drawn by finger (8 colours, 3 widths; `react-native-svg`, paths smoothed
   through midpoints). Every change is saved at once; "ביטול" undoes the last (30 steps),
   "ניקוי" asks first. Places and sizes are fractions of the area (`core/backdrop`), so one
   design fits any screen. The editor's canvas is the whole window, no header — the same area

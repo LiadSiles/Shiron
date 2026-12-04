@@ -23,6 +23,13 @@ appId: app.shiron.gan
 - tapOn: "מדבקות"
 - tapOn: "הוספת מדבקה ⭐"
 - assertVisible: "מדבקה ⭐"
+# A new sticker is selected; its bottom corner's handle (x .5 + .09, y .4 + .09 of the width)
+# resizes it (0.21.4) — the screenshot shows it bigger.
+- swipe:
+    start: 59%, 44%
+    end: 72%, 52%
+    duration: 1000
+- takeScreenshot: ${VARIANT}-sticker-resized
 - tapOn: "ציור"
 - swipe:
     start: 25%, 25%
