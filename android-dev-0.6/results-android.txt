@@ -5,5 +5,6 @@ PASS android-add-old-song add-android.yaml
 PASS android-add-gan-party add-android.yaml
 PASS android-add-boker-tov add-android.yaml
 PASS android e2e-import.yaml
-FAIL(must) android share-out-android.yaml
-FAIL(must) android share sheet opened 0 of 4 times
+PASS android e2e-song.yaml
+PASS android share-out-android.yaml
+PASS android share sheet opened 4 times
