@@ -36,7 +36,6 @@ appId: app.shiron.gan
 - takeScreenshot: ${VARIANT}-home-background
 - tapOn: "הגדרות"
 - tapOn: "רקע אישי.*"
-- tapOn: "כלים"
 - tapOn: "ניקוי"
 - tapOn: "כן, לנקות"
 - assertNotVisible: "מדבקה ⭐"
