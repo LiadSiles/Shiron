@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Animated, PanResponder, PanResponderGestureState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import {
@@ -58,37 +58,38 @@ export default function BackgroundScreen() {
   const live = useRef({ size, pen, drawing: null as Stroke | null });
   live.current.size = size;
   live.current.pen = pen;
-  const draw = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onPanResponderGrant: (e) => {
-          const { w, h } = live.current.size;
-          const stroke: Stroke = { ...live.current.pen, points: [[e.nativeEvent.pageX / w, e.nativeEvent.pageY / h]] };
-          live.current.drawing = stroke;
-          setDrawing(stroke);
-        },
-        onPanResponderMove: (e) => {
-          const stroke = live.current.drawing;
-          const { w, h } = live.current.size;
-          const x = clamp01(e.nativeEvent.pageX / w);
-          const y = clamp01(e.nativeEvent.pageY / h);
-          if (!stroke || !farEnough(stroke.points, x, y)) return;
-          live.current.drawing = { ...stroke, points: [...stroke.points, [x, y]] };
-          setDrawing(live.current.drawing);
-        },
-        onPanResponderRelease: () => {
-          const stroke = live.current.drawing;
-          live.current.drawing = null;
-          setDrawing(null);
-          if (stroke) {
-            history.current = [...history.current.slice(-29), backdrop.get()];
-            saveBackdrop({ strokes: [...backdrop.get().strokes, stroke] });
-          }
-        },
-      }),
-    [],
-  );
+  const draw = useMemo(() => {
+    // The finger lifted, or the system took the touch (a swipe from the edge): the line is kept.
+    const finish = () => {
+      const stroke = live.current.drawing;
+      live.current.drawing = null;
+      setDrawing(null);
+      if (stroke) {
+        history.current = [...history.current.slice(-29), backdrop.get()];
+        saveBackdrop({ strokes: [...backdrop.get().strokes, stroke] });
+      }
+    };
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderGrant: (e) => {
+        const { w, h } = live.current.size;
+        const stroke: Stroke = { ...live.current.pen, points: [[e.nativeEvent.pageX / w, e.nativeEvent.pageY / h]] };
+        live.current.drawing = stroke;
+        setDrawing(stroke);
+      },
+      onPanResponderMove: (e) => {
+        const stroke = live.current.drawing;
+        const { w, h } = live.current.size;
+        const x = clamp01(e.nativeEvent.pageX / w);
+        const y = clamp01(e.nativeEvent.pageY / h);
+        if (!stroke || !farEnough(stroke.points, x, y)) return;
+        live.current.drawing = { ...stroke, points: [...stroke.points, [x, y]] };
+        setDrawing(live.current.drawing);
+      },
+      onPanResponderTerminate: finish,
+      onPanResponderRelease: finish,
+    });
+  }, []);
 
   const addSticker = (emoji: string) => {
     // Ids are numbers counting up: unique among her stickers.
@@ -280,20 +281,21 @@ function MovableSticker({ sticker, area, active, selected, onSelect, onMove }: {
   const offset = useRef(new Animated.ValueXY()).current;
   const latest = useRef({ sticker, area, onSelect, onMove });
   latest.current = { sticker, area, onSelect, onMove };
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onPanResponderGrant: () => latest.current.onSelect(),
-        onPanResponderMove: Animated.event([null, { dx: offset.x, dy: offset.y }], { useNativeDriver: false }),
-        onPanResponderRelease: (_, g) => {
-          const { sticker: s, area: a, onMove: move } = latest.current;
-          offset.setValue({ x: 0, y: 0 });
-          if (Math.abs(g.dx) + Math.abs(g.dy) > 2) move({ ...s, x: clamp01(s.x + g.dx / a.w), y: clamp01(s.y + g.dy / a.h) });
-        },
-      }),
-    [offset],
-  );
+  const pan = useMemo(() => {
+    // Dropped where the finger lifted, or where it was when the system took the touch.
+    const drop = (_: unknown, g: PanResponderGestureState) => {
+      const { sticker: s, area: a, onMove: move } = latest.current;
+      offset.setValue({ x: 0, y: 0 });
+      if (Math.abs(g.dx) + Math.abs(g.dy) > 2) move({ ...s, x: clamp01(s.x + g.dx / a.w), y: clamp01(s.y + g.dy / a.h) });
+    };
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => latest.current.onSelect(),
+      onPanResponderMove: Animated.event([null, { dx: offset.x, dy: offset.y }], { useNativeDriver: false }),
+      onPanResponderRelease: drop,
+      onPanResponderTerminate: drop,
+    });
+  }, [offset]);
   const corner = (k: readonly [number, number]) => (dx: number, dy: number) => cornerResized(sticker, k, dx, dy, area.w);
   return (
     <>
