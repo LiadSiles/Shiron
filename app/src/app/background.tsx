@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Animated, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
@@ -7,7 +7,7 @@ import {
   Backdrop, BACKDROP_COLORS, clamp01, cornerResized, farEnough, hasBackdrop, NO_BACKDROP, PEN_COLORS, PEN_WIDTHS, resized, Sticker, STICKERS, Stroke, strokePath,
 } from '../core/backdrop';
 import { BackdropLayers, stickerBox, stickerFont } from '../ui/AppBackground';
-import { backdrop, pickPhoto, removePhoto, saveBackdrop } from '../ui/backdrop';
+import { backdrop, keepOnlyPhoto, pickPhoto, saveBackdrop } from '../ui/backdrop';
 import { T } from '../ui/components';
 import { Icon, IconName } from '../ui/Icon';
 import { radius, space, useTheme } from '../ui/theme';
@@ -39,6 +39,7 @@ export default function BackgroundScreen() {
   const [toolsShown, setToolsShown] = useState(true);
   const history = useRef<Backdrop[]>([]);
   const insets = useSafeAreaInsets();
+  useEffect(() => keepOnlyPhoto, []);
 
   /** A change she can undo. */
   const change = (patch: Partial<Backdrop>) => {
@@ -104,7 +105,6 @@ export default function BackgroundScreen() {
         style: 'destructive',
         onPress: () => {
           change({ ...NO_BACKDROP, veil: design.veil });
-          removePhoto();
           setSelected(null);
         },
       },
@@ -242,8 +242,8 @@ export default function BackgroundScreen() {
           )}
 
           <View style={styles.row}>
-            <Pill icon="image-outline" label={design.photo ? 'תמונה אחרת' : 'תמונה'} onPress={() => void pickPhoto().catch((e) => Alert.alert('לא הצלחנו לפתוח את התמונות', String(e)))} />
-            {design.photo ? <Pill icon="close-circle-outline" label="בלי תמונה" onPress={() => removePhoto()} /> : null}
+            <Pill icon="image-outline" label={design.photo ? 'תמונה אחרת' : 'תמונה'} onPress={() => void pickPhoto().then((photo) => photo && change({ photo }), (e) => Alert.alert('לא הצלחנו לפתוח את התמונות', String(e)))} />
+            {design.photo ? <Pill icon="close-circle-outline" label="בלי תמונה" onPress={() => change({ photo: null })} /> : null}
             <View style={{ flex: 1 }} />
             {hasBackdrop(design) ? <Pill icon="trash-outline" label="ניקוי" danger onPress={clearAll} /> : null}
           </View>

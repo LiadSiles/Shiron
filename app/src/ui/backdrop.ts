@@ -16,33 +16,36 @@ export const photoUrl = (photo: string) => new File(Paths.document, photo).uri;
 
 /**
  * She picks a photo from the phone's gallery: a copy is kept in the app's documents (the
- * gallery's may go away), the previous one removed. False when she cancelled.
+ * gallery's may go away). Its path, or null when she cancelled. The editor saves it, so
+ * "ביטול" can bring the previous photo back — hence old copies stay until `keepOnlyPhoto`.
  */
-export async function pickPhoto(): Promise<boolean> {
+export async function pickPhoto(): Promise<string | null> {
   const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 });
   const picked = res.canceled ? null : res.assets?.[0];
-  if (!picked) return false;
+  if (!picked) return null;
   const dir = new Directory(Paths.document, DIR);
   if (!dir.exists) dir.create({ intermediates: true });
   const ext = /\.(png|jpe?g|heic|webp)$/i.exec(picked.uri)?.[1] ?? 'jpg';
   const name = `${DIR}/${Date.now()}.${ext.toLowerCase()}`;
   new File(picked.uri).copy(new File(Paths.document, name));
-  removePhotoFile(backdrop.get().photo);
-  saveBackdrop({ photo: name });
-  return true;
+  return name;
 }
 
-export function removePhoto() {
-  removePhotoFile(backdrop.get().photo);
-  saveBackdrop({ photo: null });
-}
-
-function removePhotoFile(photo: string | null) {
-  if (!photo) return;
-  try {
-    const f = new File(Paths.document, photo);
-    if (f.exists) f.delete();
-  } catch (e) {
-    diag('backdrop photo not removed', e);
+/**
+ * Leaving the editor: photo copies the background no longer shows are removed. Not sooner —
+ * an undo there could bring one back (0.21.4: "ניקוי" then "ביטול" left a deleted photo's path).
+ */
+export function keepOnlyPhoto() {
+  const dir = new Directory(Paths.document, DIR);
+  if (!dir.exists) return;
+  const keep = backdrop.get().photo;
+  for (const f of dir.list()) {
+    if (f instanceof File && `${DIR}/${f.name}` !== keep) {
+      try {
+        f.delete();
+      } catch (e) {
+        diag('backdrop photo not removed', e);
+      }
+    }
   }
 }

@@ -21,7 +21,9 @@ _Last verified: 2026-10-26 (0.1.0)_
   `db/savedStore`.
 - **Her own background** (owner, 0.21.0; Settings → רקע → "רקע אישי", `app/background.tsx`):
   a colour for the whole screen from a palette of 16, pastel to deep (0.21.2, owner; under
-  everything else), a photo from the gallery (`expo-image-picker`; a copy kept in documents/backdrop), emoji
+  everything else), a photo from the gallery (`expo-image-picker`; a copy kept in documents/backdrop;
+  copies it no longer shows are removed when the editor closes, not sooner, since "ביטול" can
+  bring one back — 0.21.4: "ניקוי" then "ביטול" pointed at a deleted photo), emoji
   stickers (a kindergarten palette; tap = add in the middle, drag = move, a handle on each corner of
   the selected one resizes it around its centre (0.21.4; siblings of the sticker, since Android
   ignores a touch on a child outside its parent's box), and bigger / smaller / delete buttons
