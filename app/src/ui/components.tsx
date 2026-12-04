@@ -152,29 +152,32 @@ export function SongRow({ song, queue, showCategory = true, query, menu, select,
   const catId = primaryCategoryId(song);
   const details = rowDetails(song, showCategory, useAiConnected());
   return (
-    <Pressable
-      {...itemPress(song, queue, { menu, select, longPress }, playing)}
-      style={({ pressed }) => [
-        styles.row,
-        {
-          backgroundColor: select?.selected || (active && !select) ? c.primarySoft : pressed ? c.surfaceAlt : c.surface,
-          borderColor: select?.selected ? c.primary : c.line,
-        },
-      ]}
-    >
-      <ItemLead song={song} select={select} mine={mine} circle={styles.lead} icon={18} idle={<CategoryBadge id={catId} />} />
-      <View style={{ flex: 1, gap: 2 }}>
-        <SongTitle song={song} query={query} weight={active ? 'bold' : 'medium'} size={18} numberOfLines={1} style={active ? { color: c.primary } : null} />
-        {details ? <T soft size={13} numberOfLines={1}>{details}</T> : null}
-      </View>
-      {select ? null : <MoreButton song={song} queue={queue} menu={menu} size={20} style={styles.more} />}
-    </Pressable>
+    <View>
+      <Pressable
+        {...itemPress(song, queue, { menu, select, longPress }, playing)}
+        style={({ pressed }) => [
+          styles.row,
+          {
+            backgroundColor: select?.selected || (active && !select) ? c.primarySoft : pressed ? c.surfaceAlt : c.surface,
+            borderColor: select?.selected ? c.primary : c.line,
+          },
+        ]}
+      >
+        <ItemLead song={song} select={select} mine={mine} circle={styles.lead} icon={18} idle={<CategoryBadge id={catId} />} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <SongTitle song={song} query={query} weight={active ? 'bold' : 'medium'} size={18} numberOfLines={1} style={active ? { color: c.primary } : null} />
+          {details ? <T soft size={13} numberOfLines={1}>{details}</T> : null}
+        </View>
+        {select ? null : <View style={styles.moreSpace} />}
+      </Pressable>
+      {select ? null : <MoreButton song={song} queue={queue} menu={menu} size={20} place={styles.morePlace} circle={styles.more} />}
+    </View>
   );
 }
 
 /**
  * A song as a square tile (the "tiles" layout): its category's colour and emoji, the title.
- * Tap = play / pause, long press or ⋮ = its actions, like SongRow.
+ * Tap = play / pause, long press and ⋮ like SongRow.
  */
 export function SongTile({ song, queue, size, menu, select, longPress }: {
   song: SongWithCategories;
@@ -187,28 +190,30 @@ export function SongTile({ song, queue, size, menu, select, longPress }: {
   const cat = getCategory(primaryCategoryId(song));
   const details = rowDetails(song, true, useAiConnected());
   return (
-    <Pressable
-      {...itemPress(song, queue, { menu, select, longPress }, mine === 'playing')}
-      style={({ pressed }) => [
-        styles.tile,
-        {
-          width: size,
-          height: size,
-          backgroundColor: active && !select ? c.primarySoft : cat.color + '26',
-          borderColor: select?.selected || (active && !select) ? c.primary : 'transparent',
-          transform: [{ scale: pressed ? 0.97 : 1 }],
-        },
-      ]}
-    >
-      <View style={styles.tileTop}>
-        <ItemLead song={song} select={select} mine={mine} circle={styles.tileLead} icon={16} idle={<Text style={{ fontSize: size * 0.22 }}>{cat.icon}</Text>} />
-        {select ? null : <MoreButton song={song} queue={queue} menu={menu} size={18} style={styles.tileMore} />}
-      </View>
-      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-        <SongTitle song={song} weight="bold" size={16} numberOfLines={3} style={active ? { color: c.primary } : undefined} />
-        {details ? <T soft size={12} numberOfLines={1}>{details}</T> : null}
-      </View>
-    </Pressable>
+    <View>
+      <Pressable
+        {...itemPress(song, queue, { menu, select, longPress }, mine === 'playing')}
+        style={({ pressed }) => [
+          styles.tile,
+          {
+            width: size,
+            height: size,
+            backgroundColor: active && !select ? c.primarySoft : cat.color + '26',
+            borderColor: select?.selected || (active && !select) ? c.primary : 'transparent',
+            transform: [{ scale: pressed ? 0.97 : 1 }],
+          },
+        ]}
+      >
+        <View style={styles.tileTop}>
+          <ItemLead song={song} select={select} mine={mine} circle={styles.tileLead} icon={16} idle={<Text style={{ fontSize: size * 0.22 }}>{cat.icon}</Text>} />
+        </View>
+        <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+          <SongTitle song={song} weight="bold" size={16} numberOfLines={3} style={active ? { color: c.primary } : undefined} />
+          {details ? <T soft size={12} numberOfLines={1}>{details}</T> : null}
+        </View>
+      </Pressable>
+      {select ? null : <MoreButton song={song} queue={queue} menu={menu} size={18} place={styles.tileMorePlace} circle={styles.tileMore} />}
+    </View>
   );
 }
 
@@ -248,25 +253,32 @@ function usePlayState(song: SongWithCategories): 'other' | 'playing' | 'paused' 
   return usePlayerSelect((p) => (p.song?.id !== song.id ? 'other' : p.playing ? 'playing' : 'paused'));
 }
 
-/** ⋮ on a row or tile: the song's actions. */
-function MoreButton({ song, queue, menu, size, style }: {
+/**
+ * ⋮ on a row or tile: the song's actions. Laid over the item rather than inside it: iOS merges
+ * the children of an accessible button into it, so VoiceOver (and the e2e flows) couldn't reach
+ * ⋮ once it was the only way to the actions (0.21.3).
+ */
+function MoreButton({ song, queue, menu, size, place, circle }: {
   song: SongWithCategories;
   queue: SongWithCategories[];
   menu: SongItemMode['menu'];
   size: number;
-  style: ViewStyle;
+  place: ViewStyle;
+  circle: ViewStyle;
 }) {
   const c = useTheme();
   return (
-    <Pressable
-      onPress={() => showSongMenu(song, { queue, ...menu })}
-      hitSlop={4}
-      accessibilityRole="button"
-      accessibilityLabel={`אפשרויות: ${song.title}`}
-      style={({ pressed }) => [style, { backgroundColor: pressed ? c.surfaceAlt : 'transparent' }]}
-    >
-      <Icon name="ellipsis-vertical" size={size} color={c.inkSoft} />
-    </Pressable>
+    <View style={place} pointerEvents="box-none">
+      <Pressable
+        onPress={() => showSongMenu(song, { queue, ...menu })}
+        hitSlop={4}
+        accessibilityRole="button"
+        accessibilityLabel={`אפשרויות: ${song.title}`}
+        style={({ pressed }) => [circle, { backgroundColor: pressed ? c.surfaceAlt : 'transparent' }]}
+      >
+        <Icon name="ellipsis-vertical" size={size} color={c.inkSoft} />
+      </Pressable>
+    </View>
   );
 }
 
@@ -358,7 +370,8 @@ const styles = StyleSheet.create({
   tile: { borderRadius: radius.m, padding: space.m, borderWidth: 2, overflow: 'hidden' },
   tileTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   tileLead: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  tileMore: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginTop: -8, marginEnd: -8 },
+  tileMore: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  tileMorePlace: { position: 'absolute', top: space.m - 8, end: space.m - 8 },
   button: {
     minHeight: TOUCH,
     borderRadius: radius.m,
@@ -382,7 +395,10 @@ const styles = StyleSheet.create({
     marginBottom: space.s,
   },
   lead: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  more: { width: TOUCH, height: TOUCH, borderRadius: TOUCH / 2, alignItems: 'center', justifyContent: 'center', marginEnd: -space.s },
+  more: { width: TOUCH, height: TOUCH, borderRadius: TOUCH / 2, alignItems: 'center', justifyContent: 'center' },
+  // Over the row's end (its padding less space.s), centred above the row's bottom margin.
+  morePlace: { position: 'absolute', top: 0, bottom: space.s, end: space.m - space.s, justifyContent: 'center' },
+  moreSpace: { width: TOUCH - space.s },
   emptyIcon: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
   empty: { alignItems: 'center', gap: space.m, paddingVertical: space.xxl, paddingHorizontal: space.xl },
 });

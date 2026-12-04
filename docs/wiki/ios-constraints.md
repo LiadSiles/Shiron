@@ -15,3 +15,4 @@ iPhone is the top-priority platform. Check every idea against this page.
 | The app container path changes between updates. | Store file paths relative to Documents (`ingest/storage.ts`). |
 | No installing arbitrary files. There is no ".apk for iPhone". | Distribution: unsigned IPA sideloaded with the user's Apple ID (7-day expiry on free accounts), or TestFlight / App Store with a paid Apple Developer account ($99/yr). See [build-and-release.md](build-and-release.md). |
 | Expo Go can't run native modules we use (share extension). | Dev/release builds only. |
+| An accessible `Pressable` merges its children into one element: a button inside a button is invisible to VoiceOver and to Maestro (found 0.21.3). | Lay a second button over the item as a sibling (the song row's ⋮, `MoreButton`). |
