@@ -14,6 +14,11 @@ appId: app.shiron.gan
     commands:
       - tapOn: "מתנגן: .*"
 - assertVisible: "מתנגן עכשיו"
+# Pin from the player (0.21.2), and unpin.
+- tapOn: "הצמדה"
+- assertVisible: "מוצמד"
+- tapOn: "מוצמד"
+- assertVisible: "הצמדה"
 - tapOn: "השיר הבא"
 - tapOn: "שיר קודם / לתחילת השיר"
 - tapOn: "בלי חזרה"

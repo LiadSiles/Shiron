@@ -4,7 +4,7 @@ import { Alert, Animated, PanResponder, Pressable, ScrollView, StyleSheet, Text,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import {
-  Backdrop, clamp01, farEnough, hasBackdrop, NO_BACKDROP, PEN_COLORS, PEN_WIDTHS, resized, Sticker, STICKERS, Stroke, strokePath,
+  Backdrop, BACKDROP_COLORS, clamp01, farEnough, hasBackdrop, NO_BACKDROP, PEN_COLORS, PEN_WIDTHS, resized, Sticker, STICKERS, Stroke, strokePath,
 } from '../core/backdrop';
 import { BackdropLayers, stickerBox, stickerFont } from '../ui/AppBackground';
 import { backdrop, pickPhoto, removePhoto, saveBackdrop } from '../ui/backdrop';
@@ -13,7 +13,7 @@ import { Icon, IconName } from '../ui/Icon';
 import { radius, space, useTheme } from '../ui/theme';
 import { useStore } from '../ui/useStore';
 
-type Tool = 'stickers' | 'draw';
+type Tool = 'stickers' | 'draw' | 'color';
 
 /** How strongly the theme's colour veils the background (core/backdrop → veil). */
 const VEILS = [
@@ -23,7 +23,7 @@ const VEILS = [
 ];
 
 /**
- * Her own background (owner, 0.21.0; Settings → רקע): a photo from the gallery, emoji stickers
+ * Her own background (owner, 0.21.0; Settings → רקע): a colour from a palette, a photo from the gallery, emoji stickers
  * she places and sizes, lines drawn by finger. Every change is kept at once; "ביטול" undoes the
  * last. The canvas is the whole window, as the main screens show it (veil included); the tools
  * float over it and can be hidden to see it all (owner: a smaller canvas hid the proportions).
@@ -158,6 +158,7 @@ export default function BackgroundScreen() {
           <View style={styles.row}>
             <Pill icon="happy-outline" label="מדבקות" on={tool === 'stickers'} onPress={() => setTool('stickers')} />
             <Pill icon="brush-outline" label="ציור" on={tool === 'draw'} onPress={() => setTool('draw')} />
+            <Pill icon="color-fill-outline" label="צבע" on={tool === 'color'} onPress={() => setTool('color')} />
             <View style={{ flex: 1 }} />
             <Pill icon="arrow-undo-outline" label="ביטול" onPress={undo} />
           </View>
@@ -179,7 +180,29 @@ export default function BackgroundScreen() {
             </View>
           ) : null}
 
-          {tool === 'stickers' ? (
+          {tool === 'color' ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.palette}>
+              <Pressable
+                onPress={() => change({ color: null })}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: !design.color }}
+                accessibilityLabel="בלי צבע"
+                style={[styles.swatch, { backgroundColor: c.bg, borderColor: design.color ? c.line : c.ink, borderWidth: design.color ? 1 : 3 }]}
+              >
+                <Icon name="close" size={22} color={c.inkSoft} />
+              </Pressable>
+              {BACKDROP_COLORS.map((color) => (
+                <Pressable
+                  key={color}
+                  onPress={() => change({ color })}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: design.color === color }}
+                  accessibilityLabel={`צבע רקע ${color}`}
+                  style={[styles.swatch, { backgroundColor: color, borderColor: design.color === color ? c.ink : 'transparent', borderWidth: 3 }]}
+                />
+              ))}
+            </ScrollView>
+          ) : tool === 'stickers' ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.palette}>
               {STICKERS.map((e) => (
                 <Pressable key={e} onPress={() => addSticker(e)} accessibilityRole="button" accessibilityLabel={`הוספת מדבקה ${e}`} style={[styles.swatch, { backgroundColor: c.surface, borderColor: c.line }]}>

@@ -31,6 +31,11 @@ export interface SongMenuContext {
   onSelect?: () => void;
 }
 
+/** Pinned songs head the home screen; pinning again unpins. */
+export function togglePin(song: SongWithCategories) {
+  return updateSong(song.id, { pinnedAt: song.pinnedAt ? null : Date.now() });
+}
+
 export function showSongMenu(song: SongWithCategories, ctx: SongMenuContext) {
   const cat = getCategory(primaryCategoryId(song));
   const actions: (SheetAction | false)[] = [
@@ -49,7 +54,7 @@ export function showSongMenu(song: SongWithCategories, ctx: SongMenuContext) {
     {
       icon: song.pinnedAt ? 'pin-outline' : 'pin',
       label: song.pinnedAt ? 'ביטול ההצמדה' : 'הצמדה לראש מסך הבית',
-      onPress: () => void updateSong(song.id, { pinnedAt: song.pinnedAt ? null : Date.now() }),
+      onPress: () => void togglePin(song),
     },
     !!ctx.onSelect && { icon: 'checkmark-circle-outline', label: 'בחירת כמה שירים', onPress: ctx.onSelect },
     !!ctx.playlist && {

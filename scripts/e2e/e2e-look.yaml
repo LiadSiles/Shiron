@@ -18,6 +18,9 @@ appId: app.shiron.gan
       text: "רקע אישי.*"
     direction: UP
 - tapOn: "רקע אישי.*"
+- tapOn: "צבע"
+- tapOn: "צבע רקע #FFD6E0"
+- tapOn: "מדבקות"
 - tapOn: "הוספת מדבקה ⭐"
 - assertVisible: "מדבקה ⭐"
 - tapOn: "ציור"

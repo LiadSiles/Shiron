@@ -20,7 +20,8 @@ _Last verified: 2026-10-26 (0.1.0)_
   Settings with a few choices are `ChoiceGroup` rows (ticked); saved settings use
   `db/savedStore`.
 - **Her own background** (owner, 0.21.0; Settings → רקע → "רקע אישי", `app/background.tsx`):
-  a photo from the gallery (`expo-image-picker`; a copy kept in documents/backdrop), emoji
+  a colour for the whole screen from a palette of 16, pastel to deep (0.21.2, owner; under
+  everything else), a photo from the gallery (`expo-image-picker`; a copy kept in documents/backdrop), emoji
   stickers (a kindergarten palette; tap = add in the middle, drag = move, then bigger / smaller
   / delete) and lines drawn by finger (8 colours, 3 widths; `react-native-svg`, paths smoothed
   through midpoints). Every change is saved at once; "ביטול" undoes the last (30 steps),
@@ -282,8 +283,8 @@ stacks, at the top:
 - **`ui/list.tsx`**: `ListGroup` + `ListItem` — the phone-settings pattern (small heading, rows
   in one rounded card, coloured icon tile, title, explanation, value, chevron; `danger` rows in
   red). Settings and the song screen's secondary actions use it. `ActionBar` — 2–3 equal big
-  tiles (icon over a word) for a screen's main actions: the player (לרשימה · שיתוף · עריכה ·
-  פרטים). The edit screen has none: list, share and pin are on the player and in ⋮ (owner). New screens should reuse these, not invent buttons.
+  tiles (icon over a word) for a screen's main actions: the player (לרשימה · שיתוף · הצמדה ·
+  עריכה · פרטים; הצמדה since 0.21.2, owner). The edit screen has none: list, share and pin are on the player and in ⋮ (owner). New screens should reuse these, not invent buttons.
 - **Song rows**: tap = play/pause; a visible ⋮ opens the song (long-press still works). The song
   playing shows a pause button in the coral circle where its category badge was.
 - **Settings** live next to the search bar on every tab (not in the home header).

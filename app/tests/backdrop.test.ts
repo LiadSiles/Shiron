@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { clamp01, farEnough, hasBackdrop, NO_BACKDROP, resized, STICKER_MAX, STICKER_MIN, strokePath } from '../src/core/backdrop';
 
 describe('her background', () => {
-  it('shows nothing until it has a photo, a sticker or a line', () => {
+  it('shows nothing until it has a colour, a photo, a sticker or a line', () => {
     expect(hasBackdrop(NO_BACKDROP)).toBe(false);
+    expect(hasBackdrop({ ...NO_BACKDROP, color: '#FFD6E0' })).toBe(true);
     expect(hasBackdrop({ ...NO_BACKDROP, photo: 'backdrop/1.jpg' })).toBe(true);
     expect(hasBackdrop({ ...NO_BACKDROP, stickers: [{ id: 'a', emoji: '⭐', x: 0.5, y: 0.5, size: 0.2 }] })).toBe(true);
     expect(hasBackdrop({ ...NO_BACKDROP, strokes: [{ color: '#000', width: 0.01, points: [[0, 0]] }] })).toBe(true);

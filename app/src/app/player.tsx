@@ -13,7 +13,7 @@ import { PlayPauseIcon, SkipIcon } from '../ui/icons';
 import { Scrubber } from '../ui/Scrubber';
 import { ActionBar } from '../ui/list';
 import { Lyrics } from '../ui/songParts';
-import { addToPlaylist } from '../ui/menus';
+import { addToPlaylist, togglePin } from '../ui/menus';
 import { shareSong } from '../ui/share';
 import { cardShadow, radius, space, useTheme } from '../ui/theme';
 import { openSongDetails, openSongEdit } from '../ui/routes';
@@ -36,7 +36,7 @@ const REPEAT_TOLD = {
 
 /**
  * Full player: one huge play/pause button with previous, next and repeat around it, a bar to
- * drag through the song; then add to a list, share, edit and details (app/song/[id]/), and the
+ * drag through the song; then add to a list, share, pin, edit and details (app/song/[id]/), and the
  * words.
  * A YouTube song shows YouTube's own player at the top (it may only play visibly): the app-wide
  * player (ui/YouTubeHost) is placed over this screen's slot, and shrinks to a small window when
@@ -187,6 +187,12 @@ export default function PlayerScreen() {
           actions={[
             { icon: 'list', label: 'לרשימה', onPress: () => addToPlaylist([p.song!.id]) },
             { icon: Platform.OS === 'ios' ? 'share-outline' : 'share-social-outline', label: 'שיתוף', onPress: () => void shareSong(p.song!) },
+            {
+              icon: p.song.pinnedAt ? 'pin' : 'pin-outline',
+              label: p.song.pinnedAt ? 'מוצמד' : 'הצמדה',
+              active: !!p.song.pinnedAt,
+              onPress: () => void togglePin(p.song!),
+            },
             { icon: 'create-outline', label: 'עריכה', onPress: () => openSongEdit(p.song!.id) },
             { icon: 'information-circle-outline', label: 'פרטים', onPress: () => openSongDetails(p.song!.id) },
           ]}
