@@ -1,2 +1,3 @@
 PASS nogroup launch.yaml
 PASS nogroup open-link.yaml
+PASS nogroup e2e-look.yaml
