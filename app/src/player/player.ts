@@ -129,7 +129,6 @@ async function ensurePlayer(): Promise<AudioPlaylist> {
   });
   player = createAudioPlaylist({ updateInterval: 500, loop: 'none' });
   loopSet = 'none';
-  onLibraryChange(() => void refreshCurrent());
   player.addListener('playlistStatusUpdate', onStatus);
   player.addListener('trackChanged', ({ currentIndex }) => onNativeIndex(currentIndex));
   return player;
@@ -227,6 +226,10 @@ async function refreshCurrent() {
     updateLockScreen(player, fresh);
   }
 }
+
+// From the start, not with the native player: a YouTube song played first never makes one, and
+// pinning or editing it didn't show in the player (CI, 0.21.4).
+onLibraryChange(() => void refreshCurrent());
 
 function sameCategories(a: SongWithCategories, b: SongWithCategories): boolean {
   return a.categories.map((c) => c.categoryId).join() === b.categories.map((c) => c.categoryId).join();

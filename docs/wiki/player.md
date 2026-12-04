@@ -36,7 +36,9 @@ setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, inter
 - Live song data: `PlayerState.song` is a snapshot, so the player subscribes to
   `onLibraryChange` and on track changes re-reads the current song (`refreshCurrent`, compares
   `updatedAt` + category ids). An edit to the lyrics or the AI naming the song shows at once in
-  the full player, the mini player and the lock screen (0.3.3 needed a song switch).
+  the full player, the mini player and the lock screen (0.3.3 needed a song switch). It
+  subscribes when the module loads, not with the native player: a YouTube song played first
+  never makes one, and pinning it in the player didn't show (0.21.4, found by e2e-player).
 - Playback errors: `status.error` (untyped; `{message, code}` on Android) → `PlayerState.error`.
 - Mini player (0.9.0): previous · play/pause · next, left-to-right as on every player
   (`direction: 'ltr'`); previous behaves as in the full player (restart after 3 s, else the
