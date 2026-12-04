@@ -104,7 +104,12 @@ PY
     [ "${KINDS[$i]}" = must ] && FAILED=1
   fi
 done
-find shots -path '*maestro-*' -name '*.png' -exec cp {} shots/ \; 2>/dev/null
+# Each flow's own shots, named by the folder Maestro kept them in (one per flow): copied flat,
+# a later flow's step-012 overwrote an earlier failure's, so a failure had no picture (0.21.4).
+find shots -path '*maestro-*' -name '*.png' | while read -r f; do
+  rel=${f#shots/maestro-*/}
+  cp "$f" "shots/$(tr '/' '_' <<<"$rel")"
+done
 rm -f shots/*.yaml
 DONE=1
 exit $FAILED

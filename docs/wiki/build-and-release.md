@@ -219,7 +219,9 @@ picker): mp3, WhatsApp opus, WMA, MPG, a broken "mp3", the mp3 again. Then impor
 song → list → search, and sharing out (`share-out-android.yaml`: the system share sheet opens
 for a file and for a YouTube link; the script also checks logcat for the CHOOSER intent). The
 job fails on a failed check or a crash; screenshots, results and errors go to the
-`screenshots` branch under `android-<branch>`.
+`screenshots` branch under `android-<branch>`. Maestro's own step shots carry their flow's
+folder in the name (`suite-10-e2e-player_…`): copied flat, the last flow's overwrote a
+failure's (0.21.4).
 
 The songs are the fixtures looped to ~40 s (`scripts/e2e/long-songs.sh`, both platforms;
 the fixture itself if ffmpeg can't write a format): at 2.5 s a song had ended and the next one
