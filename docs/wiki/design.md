@@ -100,7 +100,7 @@ several at once. One component and one place for what each object offers:
     הצמדה / ביטול ההצמדה · בחירת כמה שירים (on screens that can select) · הוצאה מהרשימה (in a
     list) · מחיקת השיר. ⋮ opens it. A long press on a song opens it only where the screen
     can't select (home, search); where it can, a long press starts choosing several with that
-    song checked (owner, 0.21.3), and in one of her lists it arranges (0.18.0).
+    song checked (owner, 0.21.3) while the finger is still down (0.21.4), and in one of her lists it arranges (0.18.0).
   - a **category** tile or row: פתיחה · נגני הכול · שיתוף כל השירים · עריכה: שם, סמל וצבע ·
     הסרת הקטגוריה ("כל השירים" / "נוספו לאחרונה": no editing).
   - a **list** (library tile, home card): פתיחה · נגני את הרשימה · שיתוף הרשימה · הוספת שירים ·
