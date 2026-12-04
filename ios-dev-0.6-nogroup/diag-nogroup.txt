@@ -1,12 +1,1 @@
-03/12 23:05:10 app group · none granted · declared group.app.shiron.gan · provisioned - · alt -
-03/12 23:10:20 background task unavailable · 1
-03/12 23:10:20 share received · type text · 0 files · 
-03/12 23:10:21 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
-→ Caused by: A required entitlement isn't present.
-03/12 23:10:21 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
-→ Caused by: A required entitlement isn't present.
-03/12 23:10:58 background task unavailable · 1
-03/12 23:10:58 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
-→ Caused by: A required entitlement isn't present.
-03/12 23:10:58 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
-→ Caused by: A required entitlement isn't present.
+04/12 00:30:31 background task unavailable · 1
