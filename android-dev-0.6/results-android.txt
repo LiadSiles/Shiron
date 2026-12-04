@@ -1,5 +1,5 @@
 PASS android launch.yaml
-FAIL(must) android e2e-look.yaml
+PASS android e2e-look.yaml
 PASS android-add-boker-tov add-android.yaml
 PASS android-add-voice-whatsapp add-android.yaml
 PASS android-add-old-song add-android.yaml
