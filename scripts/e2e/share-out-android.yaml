@@ -1,5 +1,6 @@
 # Android: a song's "שיתוף", twice in a row, opens the system share sheet with the song's file;
 # then a YouTube song's link, and a whole category.
+# Runs after e2e-song, which renames boker-tov to "בוקר טוב לגן" (pick both with E2E:).
 appId: app.shiron.gan
 ---
 - runFlow: dismiss.yaml
