@@ -58,13 +58,13 @@ appId: app.shiron.gan
     commands:
       - tapOn: "השהיה"
 - runFlow: back.yaml
-- longPressOn: "(נגני|השהיית) voice-whatsapp.*"
+- tapOn: "אפשרויות: voice-whatsapp"
 - runFlow:
     when:
       notVisible: "נגני הבא"
     commands:
       - tapOn: "ביטול"
-      - longPressOn: "(נגני|השהיית) boker-tov.*"
+      - tapOn: "אפשרויות: boker-tov"
 - tapOn: "נגני הבא"
 - assertVisible: "יתנגן אחרי השיר הזה"
 - tapOn: "מתנגן: .*"

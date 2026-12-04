@@ -1,5 +1,5 @@
 # Long-press menus and choosing several songs at once (0.15.0). A category tile's long press
-# offers its actions; in "כל השירים", "בחירה" checks songs, the bar adds the two to a new list
+# offers its actions; in "כל השירים", a song's long press starts choosing, the bar adds the two to a new list
 # in one go, and "ביטול" leaves selecting. A song's "הוספה לרשימה" adds a third and "אישור"
 # closes it. Then a list's long press offers deleting it, and it is deleted.
 appId: app.shiron.gan
@@ -13,9 +13,8 @@ appId: app.shiron.gan
 - takeScreenshot: ${VARIANT}-sheet-category
 - tapOn: "ביטול"
 - tapOn: "כל השירים.*"
-# The header button reads "בחירה"; on the iPhone Maestro sees its accessibility label.
-- tapOn: "(בחירה|בחירת כמה שירים)"
-- tapOn: "בוקר טוב לגן"
+# A long press on a song starts choosing, with that song chosen (0.21.3; before, its menu).
+- longPressOn: "נגני בוקר טוב לגן"
 - tapOn: "old-song"
 - assertVisible: "2 נבחרו"
 - takeScreenshot: ${VARIANT}-selecting
@@ -31,7 +30,7 @@ appId: app.shiron.gan
 - assertNotVisible: "2 נבחרו"
 # One more song into that list from its menu: tick the list, then "אישור" closes the window
 # (0.18.0 — before, only swiping it away did).
-- longPressOn: "נגני gan-party"
+- tapOn: "אפשרויות: gan-party"
 - tapOn: "הוספה לרשימה"
 - tapOn: "רשימה חדשה"
 # "ברשימה אחת", or more if an earlier flow left a list with gan-party in it.

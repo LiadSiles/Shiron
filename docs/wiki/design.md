@@ -43,7 +43,7 @@ _Last verified: 2026-10-26 (0.1.0)_
 ## Components (`src/ui/components.tsx`)
 
 `T` (text with weight/size/soft), `Button` (primary/quiet), `CategoryBadge`, `SongRow`
-(tap plays, long press opens; shows status line), `EmptyState`, `SectionTitle`,
+(tap plays, long press chooses or opens — see below; shows status line), `EmptyState`, `SectionTitle`,
 `playOrOpen`, `statusLabel`, `Highlighted` (search hits in bold). Plus `MiniPlayer`,
 `Scrubber`, the drawn media icons (`icons.tsx`) and `StatusHost` / `toast()`.
 
@@ -98,8 +98,9 @@ several at once. One component and one place for what each object offers:
 - **`ui/menus.ts`** — what each object offers; only what applies, no greyed rows:
   - a **song** (row, tile, ⋮, the mini player): נגני · עריכה · פרטים · הוספה לרשימה · שיתוף ·
     הצמדה / ביטול ההצמדה · בחירת כמה שירים (on screens that can select) · הוצאה מהרשימה (in a
-    list) · מחיקת השיר. ⋮ opens the same sheet (it used to open the song's page, now one row of
-    it), so a long press and ⋮ never differ.
+    list) · מחיקת השיר. ⋮ opens it. A long press on a song opens it only where the screen
+    can't select (home, search); where it can, a long press starts choosing several with that
+    song checked (owner, 0.21.3), and in one of her lists it arranges (0.18.0).
   - a **category** tile or row: פתיחה · נגני הכול · שיתוף כל השירים · עריכה: שם, סמל וצבע ·
     הסרת הקטגוריה ("כל השירים" / "נוספו לאחרונה": no editing).
   - a **list** (library tile, home card): פתיחה · נגני את הרשימה · שיתוף הרשימה · הוספת שירים ·

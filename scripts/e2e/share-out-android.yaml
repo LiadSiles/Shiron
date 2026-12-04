@@ -7,7 +7,7 @@ appId: app.shiron.gan
 - launchApp
 - tapOn: ספרייה
 - tapOn: "כל השירים.*"
-- longPressOn: "נגני בוקר טוב לגן"
+- tapOn: "אפשרויות: בוקר טוב לגן"
 - tapOn: "שיתוף"
 - waitForAnimationToEnd
 - takeScreenshot: ${VARIANT}-share-sheet
@@ -16,14 +16,14 @@ appId: app.shiron.gan
 - back
 # Again right away: with expo-sharing every share after the first failed while it still
 # waited for the first one's result (the WhatsApp report, 0.12.1). From the long-press sheet.
-- longPressOn: "נגני בוקר טוב לגן"
+- tapOn: "אפשרויות: בוקר טוב לגן"
 - tapOn: "שיתוף"
 - waitForAnimationToEnd
 - assertNotVisible: ".*לא הצלחנו לשתף.*"
 - assertVisible: ".*(Share|Nearby|Bluetooth|Copy|Messages|Gmail|Drive).*"
 - takeScreenshot: ${VARIANT}-share-again
 - back
-- longPressOn: "נגני .*(שיר מיוטיוב|Rick Astley|Never Gonna).*"
+- tapOn: "אפשרויות: .*(שיר מיוטיוב|Rick Astley|Never Gonna).*"
 - tapOn: "שיתוף"
 - waitForAnimationToEnd
 - takeScreenshot: ${VARIANT}-share-link

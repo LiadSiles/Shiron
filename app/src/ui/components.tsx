@@ -271,8 +271,8 @@ function MoreButton({ song, queue, menu, size, style }: {
 }
 
 /**
- * A long press that replaces the row (arranging) waits for the finger to lift: a row taken away
- * under a held touch left React Native's touch handling stuck, and no tap or drag on the screen
+ * A long press that changes the row (arranging, selecting) waits for the finger to lift: a row
+ * taken away under a held touch left React Native's touch handling stuck, and no tap or drag on the screen
  * registered after it (CI, both platforms, 0.18.0).
  */
 let afterLongPress: (() => void) | null = null;
@@ -288,14 +288,17 @@ function itemPress(song: SongWithCategories, queue: SongWithCategories[], { menu
       onLongPress: select.onToggle,
     };
   }
+  // A long press: the screen's own (a list: arranging), else choosing several songs where the
+  // screen can (owner, 0.21.3 — the song's actions stay on ⋮), else the song's actions.
+  const run = longPress?.run ?? menu?.onSelect;
   return {
     accessibilityRole: 'button' as const,
     accessibilityLabel: playing ? `השהיית ${song.title}` : `נגני ${song.title}`,
-    accessibilityHint: longPress?.hint ?? 'לחיצה ארוכה פותחת את האפשרויות',
+    accessibilityHint: longPress?.hint ?? (menu?.onSelect ? 'לחיצה ארוכה בוחרת כמה שירים' : 'לחיצה ארוכה פותחת את האפשרויות'),
     onPress: () => playOrOpen(song, queue),
-    onLongPress: longPress
+    onLongPress: run
       ? () => {
-          afterLongPress = longPress.run;
+          afterLongPress = run;
           void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); // felt while still held
         }
       : () => showSongMenu(song, { queue, ...menu }),

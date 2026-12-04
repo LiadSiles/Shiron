@@ -41,8 +41,8 @@ appId: app.shiron.gan
 - tapOn:
     text: בית
     optional: true
-- longPressOn:
-    text: boker-tov
+- tapOn:
+    text: "אפשרויות: boker-tov"
     optional: true
 - tapOn:
     text: "עריכה"

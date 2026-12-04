@@ -5,9 +5,9 @@ appId: app.shiron.gan
 - launchApp
 - tapOn: ספרייה
 - tapOn: "כל השירים.*"
-# A long press opens the song's actions (0.15.0); "עריכה" its edit screen (0.20.0, also the
-# player's "עריכה"). The name is edited after a tap on it.
-- longPressOn: "נגני boker-tov"
+# ⋮ opens the song's actions (a long press chooses songs since 0.21.3); "עריכה" its edit
+# screen (0.20.0, also the player's "עריכה"). The name is edited after a tap on it.
+- tapOn: "אפשרויות: boker-tov"
 - tapOn: "עריכה"
 - tapOn: "boker-tov. עריכת השם"
 # The simulator's keyboard sometimes types Hebrew out of order ("בוקר וב לגןט") or leaves the
@@ -42,7 +42,7 @@ appId: app.shiron.gan
 - assertVisible: ".*בוקר טוב לגן.*"
 - assertNotVisible: ".*boker-tov.*"
 # Deleting straight from the long-press sheet.
-- longPressOn: "נגני voice-whatsapp"
+- tapOn: "אפשרויות: voice-whatsapp"
 - tapOn: "מחיקת השיר"
 - tapOn: "מחיקה"
 - waitForAnimationToEnd
