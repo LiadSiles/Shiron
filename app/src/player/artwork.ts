@@ -68,7 +68,9 @@ export function artDrawn(art: Art, uri: string) {
     if (file.exists) file.delete();
     new File(uri).move(file);
   } catch (e) {
+    // Not asked for again this run: each ask would draw it anew, and fail again.
     diag('artwork not kept', e);
+    failed.add(fileFor(art).name);
   }
   artQueue.set({ waiting: artQueue.get().waiting.filter((a) => a !== art) });
   ready.forEach((l) => l());
