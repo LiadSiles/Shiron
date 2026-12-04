@@ -1,19 +1,18 @@
-04/12 21:47:30 background task unavailable · 1
-04/12 21:50:43 share received · type text · 0 files · 
-04/12 21:50:43 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
+04/12 22:30:39 app group · none granted · declared group.app.shiron.gan · provisioned - · alt -
+04/12 22:33:12 share received · type text · 0 files · 
+04/12 22:33:13 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
 → Caused by: A required entitlement isn't present.
-04/12 21:50:43 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
+04/12 22:33:13 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
 → Caused by: A required entitlement isn't present.
-04/12 21:51:14 play youtube · שיר מיוטיוב · 1/1
-04/12 21:55:02 ended · שיר מיוטיוב · repeat off · youtube
-04/12 21:56:36 app group · none granted · declared group.app.shiron.gan · provisioned - · alt -
-04/12 21:56:36 background task unavailable · 1
-04/12 21:56:36 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
+04/12 22:33:38 play youtube · שיר מיוטיוב · 1/1
+04/12 22:37:19 ended · שיר מיוטיוב · repeat off · youtube
+04/12 22:38:38 background task unavailable · 1
+04/12 22:38:38 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
 → Caused by: A required entitlement isn't present.
-04/12 21:56:36 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
+04/12 22:38:38 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
 → Caused by: A required entitlement isn't present.
-04/12 21:57:14 background task unavailable · 1
-04/12 21:57:14 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
+04/12 22:39:10 app group · none granted · declared group.app.shiron.gan · provisioned - · alt -
+04/12 22:39:10 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
 → Caused by: A required entitlement isn't present.
-04/12 21:57:14 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
+04/12 22:39:10 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
 → Caused by: A required entitlement isn't present.
