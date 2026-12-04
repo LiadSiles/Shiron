@@ -30,7 +30,9 @@ export function AppBackground() {
 
 /**
  * The design on an area `w` × `h`: photo, lines, stickers — shared with the editor, which
- * draws its own stickers (`sticker`) to move them.
+ * draws its own stickers (`sticker`) to move them. Laid out left-to-right: in the app's forced
+ * RTL a sticker's `left` would count from the right, mirroring it against the drawing (and a
+ * sticker dragged right landed on the left — owner, 0.21.0).
  */
 export function BackdropLayers({ design, w, h, sticker = (s) => <Text key={s.id} style={[stickerBox(s, w, h), stickerFont(s, w)]}>{s.emoji}</Text> }: {
   design: Backdrop;
@@ -39,7 +41,7 @@ export function BackdropLayers({ design, w, h, sticker = (s) => <Text key={s.id}
   sticker?: (s: Sticker) => React.ReactNode;
 }) {
   return (
-    <>
+    <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { direction: 'ltr' }]}>
       {design.photo ? <Image source={{ uri: photoUrl(design.photo) }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
       {design.strokes.length ? (
         <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
@@ -49,7 +51,7 @@ export function BackdropLayers({ design, w, h, sticker = (s) => <Text key={s.id}
         </Svg>
       ) : null}
       {design.stickers.map((s) => sticker(s))}
-    </>
+    </View>
   );
 }
 

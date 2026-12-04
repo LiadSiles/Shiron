@@ -25,7 +25,11 @@ _Last verified: 2026-10-26 (0.1.0)_
   / delete) and lines drawn by finger (8 colours, 3 widths; `react-native-svg`, paths smoothed
   through midpoints). Every change is saved at once; "ביטול" undoes the last (30 steps),
   "ניקוי" asks first. Places and sizes are fractions of the area (`core/backdrop`), so one
-  design fits any screen. `ui/AppBackground` draws it behind the home/library shell, a
+  design fits any screen. The editor's canvas is the whole window, no header — the same area
+  as the home shell's background — with "סיום" and the tools floating over it, the tools
+  hideable (0.21.1, owner: a smaller canvas hid the proportions). The layers are laid out
+  left-to-right: under forced RTL a sticker's `left` counted from the right, so a sticker
+  dragged right landed on the left (0.21.0 bug). `ui/AppBackground` draws it behind the home/library shell, a
   category's and a list's screens, under a veil of the theme's colour (עמעום: חלש / בינוני /
   חזק) so the lists stay readable; nothing when she has none. Not behind the player, settings or
   sheets — they keep their plain colour. Primary coral

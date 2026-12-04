@@ -1,6 +1,7 @@
+import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { Alert, Animated, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import {
   Backdrop, clamp01, farEnough, hasBackdrop, NO_BACKDROP, PEN_COLORS, PEN_WIDTHS, resized, Sticker, STICKERS, Stroke, strokePath,
@@ -24,7 +25,8 @@ const VEILS = [
 /**
  * Her own background (owner, 0.21.0; Settings → רקע): a photo from the gallery, emoji stickers
  * she places and sizes, lines drawn by finger. Every change is kept at once; "ביטול" undoes the
- * last. The canvas shows it as the main screens will, veil included.
+ * last. The canvas is the whole window, as the main screens show it (veil included); the tools
+ * float over it and can be hidden to see it all (owner: a smaller canvas hid the proportions).
  */
 export default function BackgroundScreen() {
   const c = useTheme();
@@ -34,7 +36,9 @@ export default function BackgroundScreen() {
   const [selected, setSelected] = useState<string | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [drawing, setDrawing] = useState<Stroke | null>(null);
+  const [toolsShown, setToolsShown] = useState(true);
   const history = useRef<Backdrop[]>([]);
+  const insets = useSafeAreaInsets();
 
   /** A change she can undo. */
   const change = (patch: Partial<Backdrop>) => {
@@ -48,8 +52,8 @@ export default function BackgroundScreen() {
   const sticker = selected ? design.stickers.find((s) => s.id === selected) : undefined;
   const updateSticker = (s: Sticker) => change({ stickers: design.stickers.map((x) => (x.id === s.id ? s : x)) });
 
-  // Drawing: the finger's path on the canvas, in fractions of it. Latest values through a ref:
-  // the responder is made once.
+  // Drawing: the finger's path on the canvas — the whole window, so its place on the page —
+  // in fractions of it. Latest values through a ref: the responder is made once.
   const live = useRef({ size, pen, drawing: null as Stroke | null });
   live.current.size = size;
   live.current.pen = pen;
@@ -59,15 +63,15 @@ export default function BackgroundScreen() {
         onStartShouldSetPanResponder: () => true,
         onPanResponderGrant: (e) => {
           const { w, h } = live.current.size;
-          const stroke: Stroke = { ...live.current.pen, points: [[e.nativeEvent.locationX / w, e.nativeEvent.locationY / h]] };
+          const stroke: Stroke = { ...live.current.pen, points: [[e.nativeEvent.pageX / w, e.nativeEvent.pageY / h]] };
           live.current.drawing = stroke;
           setDrawing(stroke);
         },
         onPanResponderMove: (e) => {
           const stroke = live.current.drawing;
           const { w, h } = live.current.size;
-          const x = clamp01(e.nativeEvent.locationX / w);
-          const y = clamp01(e.nativeEvent.locationY / h);
+          const x = clamp01(e.nativeEvent.pageX / w);
+          const y = clamp01(e.nativeEvent.pageY / h);
           if (!stroke || !farEnough(stroke.points, x, y)) return;
           live.current.drawing = { ...stroke, points: [...stroke.points, [x, y]] };
           setDrawing(live.current.drawing);
@@ -107,9 +111,9 @@ export default function BackgroundScreen() {
     ]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['bottom']}>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
       <View
-        style={[styles.canvas, { borderColor: c.line }]}
+        style={StyleSheet.absoluteFill}
         onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
         {...(tool === 'draw' ? draw.panHandlers : {})}
       >
@@ -144,85 +148,92 @@ export default function BackgroundScreen() {
         ) : null}
       </View>
 
-      <View style={styles.panel}>
-        <View style={styles.row}>
-          <Pill icon="happy-outline" label="מדבקות" on={tool === 'stickers'} onPress={() => setTool('stickers')} />
-          <Pill icon="brush-outline" label="ציור" on={tool === 'draw'} onPress={() => setTool('draw')} />
-          <View style={{ flex: 1 }} />
-          <Pill icon="arrow-undo-outline" label="ביטול" onPress={undo} />
-        </View>
+      <View pointerEvents="box-none" style={[styles.top, { top: insets.top + space.s }]}>
+        <Pill icon="checkmark" label="סיום" on onPress={() => router.back()} />
+        <Pill icon={toolsShown ? 'chevron-down' : 'chevron-up'} label={toolsShown ? 'הסתרת הכלים' : 'כלים'} onPress={() => setToolsShown(!toolsShown)} />
+      </View>
 
-        {tool === 'stickers' && sticker ? (
+      {toolsShown ? (
+        <View style={[styles.panel, { bottom: insets.bottom + space.s, backgroundColor: c.surface, borderColor: c.line }]}>
           <View style={styles.row}>
-            <T size={30}>{sticker.emoji}</T>
-            <Pill icon="add-circle-outline" label="גדול יותר" onPress={() => updateSticker(resized(sticker, 1.25))} />
-            <Pill icon="remove-circle-outline" label="קטן יותר" onPress={() => updateSticker(resized(sticker, 0.8))} />
-            <Pill
-              icon="trash-outline"
-              label="מחיקה"
-              danger
-              onPress={() => {
-                change({ stickers: design.stickers.filter((s) => s.id !== sticker.id) });
-                setSelected(null);
-              }}
-            />
+            <Pill icon="happy-outline" label="מדבקות" on={tool === 'stickers'} onPress={() => setTool('stickers')} />
+            <Pill icon="brush-outline" label="ציור" on={tool === 'draw'} onPress={() => setTool('draw')} />
+            <View style={{ flex: 1 }} />
+            <Pill icon="arrow-undo-outline" label="ביטול" onPress={undo} />
           </View>
-        ) : null}
 
-        {tool === 'stickers' ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.palette}>
-            {STICKERS.map((e) => (
-              <Pressable key={e} onPress={() => addSticker(e)} accessibilityRole="button" accessibilityLabel={`הוספת מדבקה ${e}`} style={[styles.swatch, { backgroundColor: c.surface, borderColor: c.line }]}>
-                <T size={28}>{e}</T>
-              </Pressable>
-            ))}
-          </ScrollView>
-        ) : (
-          <>
+          {tool === 'stickers' && sticker ? (
             <View style={styles.row}>
-              {PEN_COLORS.map((color) => (
-                <Pressable
-                  key={color}
-                  onPress={() => setPen({ ...pen, color })}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: pen.color === color }}
-                  accessibilityLabel="צבע"
-                  style={[styles.dot, { backgroundColor: color, borderColor: pen.color === color ? c.ink : 'transparent' }]}
-                />
-              ))}
+              <T size={30}>{sticker.emoji}</T>
+              <Pill icon="add-circle-outline" label="גדול יותר" onPress={() => updateSticker(resized(sticker, 1.25))} />
+              <Pill icon="remove-circle-outline" label="קטן יותר" onPress={() => updateSticker(resized(sticker, 0.8))} />
+              <Pill
+                icon="trash-outline"
+                label="מחיקה"
+                danger
+                onPress={() => {
+                  change({ stickers: design.stickers.filter((s) => s.id !== sticker.id) });
+                  setSelected(null);
+                }}
+              />
             </View>
-            <View style={styles.row}>
-              {PEN_WIDTHS.map((width, i) => (
-                <Pressable
-                  key={width}
-                  onPress={() => setPen({ ...pen, width })}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: pen.width === width }}
-                  accessibilityLabel={['קו דק', 'קו בינוני', 'קו עבה'][i]}
-                  style={[styles.widthBtn, { borderColor: pen.width === width ? c.primary : c.line }]}
-                >
-                  <View style={{ width: 6 + i * 6, height: 6 + i * 6, borderRadius: 12, backgroundColor: c.ink }} />
+          ) : null}
+
+          {tool === 'stickers' ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.palette}>
+              {STICKERS.map((e) => (
+                <Pressable key={e} onPress={() => addSticker(e)} accessibilityRole="button" accessibilityLabel={`הוספת מדבקה ${e}`} style={[styles.swatch, { backgroundColor: c.surface, borderColor: c.line }]}>
+                  <T size={28}>{e}</T>
                 </Pressable>
               ))}
-            </View>
-          </>
-        )}
+            </ScrollView>
+          ) : (
+            <>
+              <View style={styles.row}>
+                {PEN_COLORS.map((color) => (
+                  <Pressable
+                    key={color}
+                    onPress={() => setPen({ ...pen, color })}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: pen.color === color }}
+                    accessibilityLabel="צבע"
+                    style={[styles.dot, { backgroundColor: color, borderColor: pen.color === color ? c.ink : 'transparent' }]}
+                  />
+                ))}
+              </View>
+              <View style={styles.row}>
+                {PEN_WIDTHS.map((width, i) => (
+                  <Pressable
+                    key={width}
+                    onPress={() => setPen({ ...pen, width })}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: pen.width === width }}
+                    accessibilityLabel={['קו דק', 'קו בינוני', 'קו עבה'][i]}
+                    style={[styles.widthBtn, { borderColor: pen.width === width ? c.primary : c.line }]}
+                  >
+                    <View style={{ width: 6 + i * 6, height: 6 + i * 6, borderRadius: 12, backgroundColor: c.ink }} />
+                  </Pressable>
+                ))}
+              </View>
+            </>
+          )}
 
-        <View style={styles.row}>
-          <Pill icon="image-outline" label={design.photo ? 'תמונה אחרת' : 'תמונה'} onPress={() => void pickPhoto().catch((e) => Alert.alert('לא הצלחנו לפתוח את התמונות', String(e)))} />
-          {design.photo ? <Pill icon="close-circle-outline" label="בלי תמונה" onPress={() => removePhoto()} /> : null}
-          <View style={{ flex: 1 }} />
-          {hasBackdrop(design) ? <Pill icon="trash-outline" label="ניקוי" danger onPress={clearAll} /> : null}
-        </View>
+          <View style={styles.row}>
+            <Pill icon="image-outline" label={design.photo ? 'תמונה אחרת' : 'תמונה'} onPress={() => void pickPhoto().catch((e) => Alert.alert('לא הצלחנו לפתוח את התמונות', String(e)))} />
+            {design.photo ? <Pill icon="close-circle-outline" label="בלי תמונה" onPress={() => removePhoto()} /> : null}
+            <View style={{ flex: 1 }} />
+            {hasBackdrop(design) ? <Pill icon="trash-outline" label="ניקוי" danger onPress={clearAll} /> : null}
+          </View>
 
-        <View style={styles.row}>
-          <T soft size={14}>עמעום:</T>
-          {VEILS.map((v) => (
-            <Pill key={v.label} label={v.label} on={Math.abs(design.veil - v.value) < 0.01} onPress={() => change({ veil: v.value })} />
-          ))}
+          <View style={styles.row}>
+            <T soft size={14}>עמעום:</T>
+            {VEILS.map((v) => (
+              <Pill key={v.label} label={v.label} on={Math.abs(design.veil - v.value) < 0.01} onPress={() => change({ veil: v.value })} />
+            ))}
+          </View>
         </View>
-      </View>
-    </SafeAreaView>
+      ) : null}
+    </View>
   );
 }
 
@@ -287,9 +298,9 @@ function Pill({ icon, label, on = false, danger = false, onPress }: { icon?: Ico
 }
 
 const styles = StyleSheet.create({
-  canvas: { flex: 1, margin: space.m, borderWidth: 1, borderRadius: radius.m, overflow: 'hidden' },
   hint: { alignItems: 'center', justifyContent: 'center', padding: space.xl },
-  panel: { paddingHorizontal: space.m, gap: space.s, paddingBottom: space.s },
+  top: { position: 'absolute', start: space.m, end: space.m, flexDirection: 'row', justifyContent: 'space-between' },
+  panel: { position: 'absolute', start: space.s, end: space.s, padding: space.m, gap: space.s, borderRadius: radius.l, borderWidth: 1, opacity: 0.96 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.s, flexWrap: 'wrap' },
   palette: { gap: space.s, paddingVertical: 2 },
   swatch: { width: 48, height: 48, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

@@ -26,14 +26,19 @@ appId: app.shiron.gan
     end: 75%, 40%
     duration: 800
 - takeScreenshot: ${VARIANT}-background-editor
-- runFlow: back.yaml
+# The whole window is the canvas (0.21.1); the tools hide to show all of it.
+- tapOn: "הסתרת הכלים"
+- assertNotVisible: "ציור"
+- takeScreenshot: ${VARIANT}-background-full
+- tapOn: "סיום"
 - runFlow: back.yaml
 - assertVisible: "הגדרות"
 - takeScreenshot: ${VARIANT}-home-background
 - tapOn: "הגדרות"
 - tapOn: "רקע אישי.*"
+- tapOn: "כלים"
 - tapOn: "ניקוי"
 - tapOn: "כן, לנקות"
 - assertNotVisible: "מדבקה ⭐"
-- runFlow: back.yaml
+- tapOn: "סיום"
 - runFlow: back.yaml
