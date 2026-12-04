@@ -14,11 +14,14 @@ appId: app.shiron.gan
     commands:
       - tapOn: "מתנגן: .*"
 - assertVisible: "מתנגן עכשיו"
-# Pin from the player (0.21.2), and unpin.
+# Pin from the player (0.21.2), and unpin — paused meanwhile: on the slow emulator the song
+# ended between the tap and the check, and the next one isn't pinned (CI, 0.21.2).
+- tapOn: "השהיה"
 - tapOn: "הצמדה"
 - assertVisible: "מוצמד"
 - tapOn: "מוצמד"
 - assertVisible: "הצמדה"
+- tapOn: "ניגון"
 - tapOn: "השיר הבא"
 - tapOn: "שיר קודם / לתחילת השיר"
 - tapOn: "בלי חזרה"
