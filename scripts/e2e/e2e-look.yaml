@@ -4,6 +4,10 @@ appId: app.shiron.gan
 ---
 - runFlow: dismiss.yaml
 - launchApp
+# On the iPhone simulator the link open-link sent may only arrive with this launch; its song then
+# opens "חיבור שירות AI" over the home screen (seen when e2e-youtube, which closes it, didn't run).
+- waitForAnimationToEnd
+- runFlow: dismiss.yaml
 - tapOn: "הגדרות"
 - scrollUntilVisible:
     element:
