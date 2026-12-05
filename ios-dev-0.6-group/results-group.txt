@@ -1,5 +1,5 @@
 PASS group launch.yaml
 PASS group open-link.yaml
-FAIL(must) group e2e-look.yaml
+PASS group e2e-look.yaml
 PASS group open-link.yaml
 PASS group e2e-import.yaml
