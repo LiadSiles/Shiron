@@ -30,6 +30,13 @@ appId: app.shiron.gan
     end: 72%, 52%
     duration: 1000
 - takeScreenshot: ${VARIANT}-sticker-resized
+# Its turn handle, above it (0.21.8): the corner now ~0.24 of the width from the centre, the
+# handle 28 pt above the top edge — about 26% down on both phones. Dragged to the side, it turns.
+- swipe:
+    start: 50%, 26%
+    end: 75%, 30%
+    duration: 1000
+- takeScreenshot: ${VARIANT}-sticker-turned
 - tapOn: "ציור"
 - swipe:
     start: 25%, 25%

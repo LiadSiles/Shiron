@@ -12,6 +12,8 @@ export interface Sticker {
   y: number;
   /** Its width, as a fraction of the area's width. */
   size: number;
+  /** Turned clockwise, in degrees (0.21.8; none before). */
+  angle?: number;
 }
 
 export interface Stroke {
@@ -52,21 +54,76 @@ export const PEN_COLORS = ['#F2545B', '#FF9F1C', '#FFD23F', '#3BB273', '#3A86FF'
 export const PEN_WIDTHS = [0.008, 0.016, 0.03];
 
 export const STICKER_MIN = 0.06;
-export const STICKER_MAX = 0.5;
+/**
+ * Three widths of the screen: past its edges on every side wherever it sits — as big as she
+ * likes (owner, 0.21.8; half the width before). A bound stays so a slip of the finger can't ask
+ * the phone to draw a glyph tens of thousands of points high.
+ */
+export const STICKER_MAX = 3;
 
 /** A sticker grown or shrunk by `factor`, kept within sensible sizes. */
-export function resized(sticker: Sticker, factor: number): Sticker {
-  return { ...sticker, size: Math.min(STICKER_MAX, Math.max(STICKER_MIN, sticker.size * factor)) };
+export const resized = (sticker: Sticker, factor: number): Sticker => sized(sticker, sticker.size * factor);
+
+const sized = (sticker: Sticker, size: number): Sticker => ({ ...sticker, size: Math.min(STICKER_MAX, Math.max(STICKER_MIN, size)) });
+
+/** A point on the area, in points. */
+export interface Point {
+  x: number;
+  y: number;
+}
+
+const centre = (s: Sticker, w: number, h: number): Point => ({ x: s.x * w, y: s.y * h });
+
+/** `p` turned `deg` degrees clockwise around `o` (screen y points down). */
+function turned(p: Point, o: Point, deg: number): Point {
+  const a = (deg * Math.PI) / 180;
+  const dx = p.x - o.x;
+  const dy = p.y - o.y;
+  return { x: o.x + dx * Math.cos(a) - dy * Math.sin(a), y: o.y + dx * Math.sin(a) + dy * Math.cos(a) };
+}
+
+/** Its four corners on an area `w` × `h`, turned with it: where the resize handles sit. */
+export function stickerCorners(s: Sticker, w: number, h: number): Point[] {
+  const o = centre(s, w, h);
+  const half = (s.size * w) / 2;
+  return [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([kx, ky]) => turned({ x: o.x + kx * half, y: o.y + ky * half }, o, s.angle ?? 0));
+}
+
+/** Where the turn handle sits: above its top edge, turned with it. */
+export function turnHandle(s: Sticker, w: number, h: number, gap: number): Point {
+  const o = centre(s, w, h);
+  return turned({ x: o.x, y: o.y - (s.size * w) / 2 - gap }, o, s.angle ?? 0);
 }
 
 /**
- * A sticker resized by dragging one of its corners (owner, 0.21.4): `corner` is that corner's
- * direction from the centre (±1, ±1), `dx`/`dy` the finger's move in points on an area `w` wide.
- * The centre stays; the corner follows the finger along its diagonal.
+ * A corner dragged to `p` (owner, 0.21.4): the centre stays and the corner follows the finger,
+ * however the sticker is turned.
  */
-export function cornerResized(sticker: Sticker, corner: readonly [number, number], dx: number, dy: number, w: number): Sticker {
-  const half = (sticker.size * w) / 2;
-  return resized(sticker, (half + (corner[0] * dx + corner[1] * dy) / 2) / half);
+export function resizedTo(s: Sticker, p: Point, w: number, h: number): Sticker {
+  const o = centre(s, w, h);
+  const half = Math.hypot(p.x - o.x, p.y - o.y) / Math.SQRT2;
+  return sized(s, (2 * half) / w);
+}
+
+/** Within this many degrees of upright or a quarter turn, it settles there. */
+const SNAP = 5;
+
+/** The turn handle dragged to `p` (owner, 0.21.8): the sticker faces the finger. */
+export function turnedTo(s: Sticker, p: Point, w: number, h: number): Sticker {
+  const o = centre(s, w, h);
+  let deg = (Math.atan2(p.y - o.y, p.x - o.x) * 180) / Math.PI + 90;
+  const square = Math.round(deg / 90) * 90;
+  if (Math.abs(deg - square) <= SNAP) deg = square;
+  return { ...s, angle: normalDegrees(deg) };
+}
+
+/** A turn by `deg` (VoiceOver's buttons). */
+export const turnedBy = (s: Sticker, deg: number): Sticker => ({ ...s, angle: normalDegrees((s.angle ?? 0) + deg) });
+
+/** In (-180, 180], 0 for upright. */
+function normalDegrees(deg: number): number {
+  const d = ((((deg + 180) % 360) + 360) % 360) - 180;
+  return d === -180 ? 180 : Math.abs(d) < 1e-9 ? 0 : d;
 }
 
 /** A place kept inside the area (a sticker dragged past the edge stays reachable). */

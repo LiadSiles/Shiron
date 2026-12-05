@@ -58,7 +58,10 @@ export function BackdropLayers({ design, w, h, sticker = (s) => <Text key={s.id}
 /** A sticker's box: square, centred on its place. */
 export function stickerBox(s: Sticker, w: number, h: number) {
   const side = s.size * w;
-  return { position: 'absolute' as const, left: s.x * w - side / 2, top: s.y * h - side / 2, width: side, height: side };
+  return {
+    position: 'absolute' as const, left: s.x * w - side / 2, top: s.y * h - side / 2, width: side, height: side,
+    transform: [{ rotate: `${s.angle ?? 0}deg` }],
+  };
 }
 
 /** Its emoji, filling the box. */

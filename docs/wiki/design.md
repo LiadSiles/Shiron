@@ -26,8 +26,9 @@ _Last verified: 2026-10-26 (0.1.0)_
   bring one back — 0.21.4: "ניקוי" then "ביטול" pointed at a deleted photo), emoji
   stickers (a kindergarten palette; tap = add in the middle, drag = move, a handle on each corner of
   the selected one resizes it around its centre (0.21.4; siblings of the sticker, since Android
-  ignores a touch on a child outside its parent's box), and bigger / smaller / delete buttons
-  for VoiceOver) and lines drawn by finger (8 colours, 3 widths; `react-native-svg`, paths smoothed
+  ignores a touch on a child outside its parent's box) up to three screen widths (0.21.8; half
+  the width before), a ↻ handle above it turns it to face the finger, settling within 5° of a
+  quarter turn (0.21.8, `angle`), and bigger / smaller / turn / delete buttons for VoiceOver) and lines drawn by finger (8 colours, 3 widths; `react-native-svg`, paths smoothed
   through midpoints). Every change is saved at once; "ביטול" undoes the last (30 steps),
   "ניקוי" asks first. Places and sizes are fractions of the area (`core/backdrop`), so one
   design fits any screen. The editor's canvas is the whole window, no header — the same area

@@ -4,7 +4,8 @@ import { Alert, Animated, PanResponder, PanResponderGestureState, Pressable, Scr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import {
-  Backdrop, BACKDROP_COLORS, clamp01, cornerResized, farEnough, hasBackdrop, NO_BACKDROP, PEN_COLORS, PEN_WIDTHS, resized, Sticker, STICKERS, Stroke, strokePath,
+  Backdrop, BACKDROP_COLORS, clamp01, farEnough, hasBackdrop, NO_BACKDROP, PEN_COLORS, PEN_WIDTHS, Point, resized, resizedTo, Sticker, stickerCorners, STICKERS, Stroke, strokePath,
+  turnedBy, turnedTo, turnHandle,
 } from '../core/backdrop';
 import { BackdropLayers, stickerBox, stickerFont } from '../ui/AppBackground';
 import { backdrop, keepOnlyPhoto, pickPhoto, saveBackdrop } from '../ui/backdrop';
@@ -169,6 +170,7 @@ export default function BackgroundScreen() {
               <T size={30}>{sticker.emoji}</T>
               <Pill icon="add-circle-outline" label="גדול יותר" onPress={() => updateSticker(resized(sticker, 1.25))} />
               <Pill icon="remove-circle-outline" label="קטן יותר" onPress={() => updateSticker(resized(sticker, 0.8))} />
+              <Pill icon="refresh" label="סיבוב" onPress={() => updateSticker(turnedBy(sticker, 45))} />
               <Pill
                 icon="trash-outline"
                 label="מחיקה"
@@ -262,8 +264,8 @@ export default function BackgroundScreen() {
 }
 
 /**
- * A sticker on the canvas: a tap selects it, a drag moves it, and the selected one has a handle on
- * each corner that resizes it (only with the stickers tool).
+ * A sticker on the canvas: a tap selects it, a drag moves it; the selected one has a handle on
+ * each corner that resizes it and one above it that turns it (only with the stickers tool).
  */
 function MovableSticker({ sticker, area, active, selected, onSelect, onMove }: {
   sticker: Sticker;
@@ -274,9 +276,9 @@ function MovableSticker({ sticker, area, active, selected, onSelect, onMove }: {
   onMove: (s: Sticker) => void;
 }) {
   const c = useTheme();
-  // While a corner is dragged: the sticker at its new size, saved when the finger lifts.
-  const [resizing, setResizing] = useState<Sticker | null>(null);
-  const shown = resizing ?? sticker;
+  // While a handle is dragged: the sticker resized or turned, saved when the finger lifts.
+  const [changing, setChanging] = useState<Sticker | null>(null);
+  const shown = changing ?? sticker;
   const box = stickerBox(shown, area.w, area.h);
   const offset = useRef(new Animated.ValueXY()).current;
   const latest = useRef({ sticker, area, onSelect, onMove });
@@ -296,7 +298,18 @@ function MovableSticker({ sticker, area, active, selected, onSelect, onMove }: {
       onPanResponderTerminate: drop,
     });
   }, [offset]);
-  const corner = (k: readonly [number, number]) => (dx: number, dy: number) => cornerResized(sticker, k, dx, dy, area.w);
+  const handle = (key: string, at: Point, to: (p: Point) => Sticker, turn = false) => (
+    <Handle
+      key={key}
+      at={at}
+      turn={turn}
+      onDrag={(p) => setChanging(to(p))}
+      onDrop={(p) => {
+        setChanging(null);
+        if (p) onMove(to(p));
+      }}
+    />
+  );
   return (
     <>
       <Animated.View
@@ -306,58 +319,65 @@ function MovableSticker({ sticker, area, active, selected, onSelect, onMove }: {
         accessibilityLabel={`מדבקה ${sticker.emoji}`}
         style={[
           box,
-          { transform: offset.getTranslateTransform() },
+          { transform: [...offset.getTranslateTransform(), ...box.transform] },
           selected && active ? { borderWidth: 2, borderColor: c.primary, borderRadius: 12, borderStyle: 'dashed' } : null,
         ]}
       >
         <Text style={stickerFont(shown, area.w)}>{sticker.emoji}</Text>
       </Animated.View>
       {/* Siblings, not children: Android doesn't pass a touch to a child outside its parent's box. */}
-      {selected && active
-        ? CORNERS.map((k) => (
-            <ResizeHandle
-              key={k.join()}
-              at={{ x: box.left + (k[0] > 0 ? box.width : 0), y: box.top + (k[1] > 0 ? box.height : 0) }}
-              onDrag={(dx, dy) => setResizing(corner(k)(dx, dy))}
-              onDrop={(dx, dy) => {
-                setResizing(null);
-                onMove(corner(k)(dx, dy));
-              }}
-            />
-          ))
-        : null}
+      {selected && active ? (
+        <>
+          {stickerCorners(shown, area.w, area.h).map((at, i) => handle(`corner${i}`, at, (p) => resizedTo(sticker, p, area.w, area.h)))}
+          {handle('turn', turnHandle(shown, area.w, area.h, TURN_GAP), (p) => turnedTo(sticker, p, area.w, area.h), true)}
+        </>
+      ) : null}
     </>
   );
 }
 
-const CORNERS = [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const;
 const HANDLE = 22;
+const TURN = 32;
+/** The turn handle's distance above the sticker's top edge. */
+const TURN_GAP = 28;
 
-/** A round handle on a selected sticker's corner; dragging it resizes the sticker. */
-function ResizeHandle({ at, onDrag, onDrop }: { at: { x: number; y: number }; onDrag: (dx: number, dy: number) => void; onDrop: (dx: number, dy: number) => void }) {
+/**
+ * A round handle on the selected sticker: on a corner it resizes it, above it (with ↻) it turns
+ * it. It reports where the finger is on the canvas — the whole window, so page coordinates —
+ * and, when it lifts, where it last was (null when it never moved).
+ */
+function Handle({ at, turn, onDrag, onDrop }: { at: Point; turn: boolean; onDrag: (p: Point) => void; onDrop: (p: Point | null) => void }) {
   const c = useTheme();
   const latest = useRef({ onDrag, onDrop });
   latest.current = { onDrag, onDrop };
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onPanResponderTerminationRequest: () => false,
-        onPanResponderMove: (_, g) => latest.current.onDrag(g.dx, g.dy),
-        onPanResponderRelease: (_, g) => latest.current.onDrop(g.dx, g.dy),
-        onPanResponderTerminate: (_, g) => latest.current.onDrop(g.dx, g.dy),
-      }),
-    [],
-  );
+  const pan = useMemo(() => {
+    let last: Point | null = null;
+    const drop = () => {
+      latest.current.onDrop(last);
+      last = null;
+    };
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderMove: (e) => {
+        last = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
+        latest.current.onDrag(last);
+      },
+      onPanResponderRelease: drop,
+      onPanResponderTerminate: drop,
+    });
+  }, []);
+  const size = turn ? TURN : HANDLE;
   return (
     <View
       {...pan.panHandlers}
       hitSlop={12}
-      style={{
-        position: 'absolute', left: at.x - HANDLE / 2, top: at.y - HANDLE / 2, width: HANDLE, height: HANDLE,
-        borderRadius: HANDLE / 2, backgroundColor: c.primary, borderWidth: 2, borderColor: '#fff',
-      }}
-    />
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[styles.handle, { left: at.x - size / 2, top: at.y - size / 2, width: size, height: size, borderRadius: size / 2, backgroundColor: c.primary }]}
+    >
+      {turn ? <Icon name="refresh" size={18} color="#fff" /> : null}
+    </View>
   );
 }
 
@@ -379,6 +399,7 @@ function Pill({ icon, label, on = false, danger = false, onPress }: { icon?: Ico
 
 const styles = StyleSheet.create({
   hint: { alignItems: 'center', justifyContent: 'center', padding: space.xl },
+  handle: { position: 'absolute', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
   top: { position: 'absolute', start: space.m, end: space.m, flexDirection: 'row', justifyContent: 'space-between' },
   panel: { position: 'absolute', start: space.s, end: space.s, padding: space.m, gap: space.s, borderRadius: radius.l, borderWidth: 1, opacity: 0.96 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.s, flexWrap: 'wrap' },
