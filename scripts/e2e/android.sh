@@ -42,7 +42,7 @@ CHOOSERLOG=$!
 # the emulator only. Also why the app's process ended: late in the full run it died without a
 # crash while e2e-background was in the settings (0.21.3–0.21.4), with nothing saying why;
 # then (0.21.5) it "died" in the foreground with no kill: the native crash's lines say where.
-adb logcat -v time | grep --line-buffered -E "\[diag\]|MediaFocusControl|AudioFocus|has died|Killing [0-9]+:app\.shiron|lowmemorykiller|ANR in app\.shiron|Low on memory|Fatal signal|>>> app\.shiron|Abort message|backtrace:|#0[0-9] pc " > shots/log-android.txt &
+adb logcat -v time | grep --line-buffered -E "\[diag\]|MediaFocusControl|AudioFocus|has died|Killing [0-9]+:app\.shiron|lowmemorykiller|ANR in app\.shiron|Low on memory|Fatal signal|>>> app\.shiron|Abort message|backtrace:|#0[0-9] pc |FATAL EXCEPTION|AndroidRuntime" > shots/log-android.txt &
 DIAGLOG=$!
 
 export MAESTRO_DRIVER_STARTUP_TIMEOUT=240000
@@ -79,6 +79,14 @@ fi
 
 kill $DIAGLOG 2>/dev/null
 
+# Crashes and errors of the flows, read before the launch film below clears the log: read after
+# it, they were always empty — a crash never failed the run, and the app's death in
+# e2e-background (0.21.3–0.21.5) left nothing to read.
+if crashed; then echo "FAIL(must) $VARIANT crash" >> "$RESULTS"; fi
+# Kept even without a Java crash: a native one (SIGSEGV, abort) is only here.
+adb logcat -d -b crash | tail -120 > shots/crash.txt
+adb logcat -d '*:E' | grep -E "AndroidRuntime|ReactNativeJS|Expo|FATAL" | tail -60 > shots/errors-android.txt
+
 # Opening the app, filmed (shots/launch.mp4): the owner sees the home screen flicker on Android.
 # A cold start with her library in place; the video shows each frame between splash and home.
 adb shell am force-stop "$PKG"
@@ -98,10 +106,6 @@ adb pull /sdcard/launch.mp4 shots/launch.mp4 >/dev/null 2>&1 || echo "== no laun
   -vf "select='gt(scene,0.003)',drawtext=text='%{pts\\:hms}':x=10:y=60:fontsize=48:fontcolor=red:box=1:boxcolor=white,scale=200:-1,tile=8x6:padding=4:color=white" -fps_mode vfr \
   -frames:v 1 shots/launch-frames.png
 
-if crashed; then echo "FAIL(must) $VARIANT crash" >> "$RESULTS"; fi
-# Kept even without a Java crash: a native one (SIGSEGV, abort) is only here.
-adb logcat -d -b crash | tail -120 > shots/crash.txt
-adb logcat -d '*:E' | grep -E "AndroidRuntime|ReactNativeJS|Expo|FATAL" | tail -60 > shots/errors-android.txt
 cat "$RESULTS"
 grep "^FAIL(must)" "$RESULTS" | sed "s/^/::error::/;s/\$/ (see shots\/ on the screenshots branch)/"
 ! grep -q "^FAIL(must)" "$RESULTS"
