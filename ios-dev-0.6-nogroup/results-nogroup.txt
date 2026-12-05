@@ -1,3 +1,5 @@
-FAIL(must) nogroup launch.yaml
+PASS nogroup launch.yaml
 PASS nogroup open-link.yaml
+PASS nogroup e2e-youtube.yaml
+PASS nogroup e2e-settings.yaml
 PASS nogroup e2e-look.yaml

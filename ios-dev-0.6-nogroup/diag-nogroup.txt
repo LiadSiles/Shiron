@@ -1,10 +1,17 @@
-05/12 14:40:14 share received · type text · 0 files · 
-05/12 14:40:14 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
+05/12 15:11:35 background task unavailable · 1
+05/12 15:13:16 share received · type text · 0 files · 
+05/12 15:13:16 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
 → Caused by: A required entitlement isn't present.
-05/12 14:40:14 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
+05/12 15:13:16 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
 → Caused by: A required entitlement isn't present.
-05/12 14:40:58 background task unavailable · 1
-05/12 14:40:58 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
+05/12 15:13:39 play youtube · שיר מיוטיוב · 1/1
+05/12 15:18:09 background task unavailable · 1
+05/12 15:18:09 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
 → Caused by: A required entitlement isn't present.
-05/12 14:40:58 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
+05/12 15:18:09 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
+→ Caused by: A required entitlement isn't present.
+05/12 15:18:35 app group · none granted · declared group.app.shiron.gan · provisioned - · alt -
+05/12 15:18:35 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
+→ Caused by: A required entitlement isn't present.
+05/12 15:18:35 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
 → Caused by: A required entitlement isn't present.
