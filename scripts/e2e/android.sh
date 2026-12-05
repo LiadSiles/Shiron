@@ -40,8 +40,9 @@ CHOOSERLOG=$!
 # The app's technical log and audio focus, kept as it comes (a read at the end found only the
 # last few lines: the emulator's busy log overflows any buffer). For player checks that fail on
 # the emulator only. Also why the app's process ended: late in the full run it died without a
-# crash while e2e-background was in the settings (0.21.3–0.21.4), with nothing saying why.
-adb logcat -v time | grep --line-buffered -E "\[diag\]|MediaFocusControl|AudioFocus|has died|Killing [0-9]+:app\.shiron|lowmemorykiller|ANR in app\.shiron|Low on memory" > shots/log-android.txt &
+# crash while e2e-background was in the settings (0.21.3–0.21.4), with nothing saying why;
+# then (0.21.5) it "died" in the foreground with no kill: the native crash's lines say where.
+adb logcat -v time | grep --line-buffered -E "\[diag\]|MediaFocusControl|AudioFocus|has died|Killing [0-9]+:app\.shiron|lowmemorykiller|ANR in app\.shiron|Low on memory|Fatal signal|>>> app\.shiron|Abort message|backtrace:|#0[0-9] pc " > shots/log-android.txt &
 DIAGLOG=$!
 
 export MAESTRO_DRIVER_STARTUP_TIMEOUT=240000
@@ -97,10 +98,9 @@ adb pull /sdcard/launch.mp4 shots/launch.mp4 >/dev/null 2>&1 || echo "== no laun
   -vf "select='gt(scene,0.003)',drawtext=text='%{pts\\:hms}':x=10:y=60:fontsize=48:fontcolor=red:box=1:boxcolor=white,scale=200:-1,tile=8x6:padding=4:color=white" -fps_mode vfr \
   -frames:v 1 shots/launch-frames.png
 
-if crashed; then
-  echo "FAIL(must) $VARIANT crash" >> "$RESULTS"
-  adb logcat -d -b crash | tail -60 > shots/crash.txt
-fi
+if crashed; then echo "FAIL(must) $VARIANT crash" >> "$RESULTS"; fi
+# Kept even without a Java crash: a native one (SIGSEGV, abort) is only here.
+adb logcat -d -b crash | tail -120 > shots/crash.txt
 adb logcat -d '*:E' | grep -E "AndroidRuntime|ReactNativeJS|Expo|FATAL" | tail -60 > shots/errors-android.txt
 cat "$RESULTS"
 grep "^FAIL(must)" "$RESULTS" | sed "s/^/::error::/;s/\$/ (see shots\/ on the screenshots branch)/"
