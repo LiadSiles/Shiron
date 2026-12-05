@@ -4,7 +4,7 @@ import { getCategory, primaryCategoryId, UNSORTED_ID } from '../core/categories'
 import { canStart } from '../core/ingestRules';
 import { playlistColor, songCount } from '../core/playlists';
 import type { Playlist, SongWithCategories } from '../core/types';
-import { deleteCategory, deletePlaylist, deleteSong, setPlaylistSongs, updateSong } from '../db/repo';
+import { deleteCategory, deletePlaylist, deleteSong, getSong, setPlaylistSongs, updateSong } from '../db/repo';
 import { diag } from '../diag/log';
 import { deleteStored } from '../ingest/storage';
 import { currentSongId, forgetSong, playNext } from '../player/player';
@@ -176,7 +176,9 @@ export function confirmDeleteSongs(songs: SongWithCategories[], onDone?: () => v
           for (const s of songs) {
             try {
               await forgetSong(s.id);
-              deleteStored(s.originalUri, s.playableUri);
+              // Its files as they are now: a conversion may have finished since this list was read.
+              const now = (await getSong(s.id)) ?? s;
+              deleteStored(now.originalUri, now.playableUri);
               await deleteSong(s.id);
             } catch (e) {
               failed += 1;
