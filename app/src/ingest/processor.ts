@@ -175,6 +175,11 @@ async function convert(song: Song) {
     // The m4a replaces the original (videos can be large; dedupe keeps using the stored hash).
     // If she is already listening to the original (Android plays it before conversion), it is
     // still in the player's queue: delete it on a later pass, not under the player.
+    if (!(await getSong(song.id))) {
+      // Deleted while converting: its files went with it, but this one was made after.
+      output.delete();
+      return;
+    }
     const playing = isQueued(song.id);
     await updateSong(song.id, {
       audioState: 'done',
