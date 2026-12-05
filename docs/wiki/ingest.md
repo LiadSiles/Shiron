@@ -80,7 +80,10 @@ again, into the library. `fallbackTitle` also refuses such ids (found by the And
 end-to-end check, 0.12.2).
 Share sheet and picker go through the same `importFiles()`: one unreadable file is logged and
 counted as unsupported, the rest still import, and a copy whose insert failed is deleted (no
-orphan files in `songs/`). `importFromPicker()` returns the toast text itself.
+orphan files in `songs/`). A shared file that is a copy made for us (the iOS extension's
+in the App Group container, Android's in our cache — `isShareCopy`) is moved into `songs/`, or
+deleted when it isn't media: until 0.21.6 they all stayed behind, so every shared video took
+the phone's space twice, for good. `importFromPicker()` returns the toast text itself.
 
 ## Many files, many shares (0.5.2)
 

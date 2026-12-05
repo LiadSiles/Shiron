@@ -2,7 +2,7 @@ import * as Crypto from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
 import type { ShareIntent } from 'expo-share-intent';
-import { extensionOf, fallbackTitle, isMediaFile, isNativelyPlayable, youtubeIdFrom, youtubeLinksIn } from '../core/ingestRules';
+import { extensionOf, fallbackTitle, isMediaFile, isNativelyPlayable, isShareCopy, youtubeIdFrom, youtubeLinksIn } from '../core/ingestRules';
 import { createStore } from '../core/store';
 import type { Song } from '../core/types';
 import { findBySha, findByYoutube, insertSong } from '../db/repo';
@@ -121,6 +121,14 @@ async function importFiles(
     setImportState({ done: i });
     if (!isMediaFile(f.name, f.mime)) {
       summary.unsupported.push(f.name);
+      // A copy made for us is not kept (and never stops the others).
+      if (f.move) {
+        try {
+          f.file.delete();
+        } catch (e) {
+          diag('share copy not removed', f.name, e);
+        }
+      }
       continue;
     }
     try {
@@ -164,7 +172,10 @@ async function importShareIntent(intent: ShareIntent): Promise<ImportSummary> {
   diag('share received', `type ${intent.type}`, `${intent.files?.length ?? 0} files`,
     (intent.files ?? []).map((f) => `${f.fileName} (${f.mimeType}) ${f.path.slice(0, 50)}`).join(', ') || intent.webUrl || '');
   await importFiles(
-    (intent.files ?? []).map((f) => ({ file: new File(toFileUri(f.path)), name: f.fileName, mime: f.mimeType })),
+    (intent.files ?? []).map((f) => {
+      const uri = toFileUri(f.path);
+      return { file: new File(uri), name: f.fileName, mime: f.mimeType, move: isShareCopy(uri, Paths.cache.uri) };
+    }),
     text,
     summary,
   );

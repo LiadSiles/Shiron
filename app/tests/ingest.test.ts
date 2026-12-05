@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canStart, extensionOf, failedConversion, shareBundle, shareFileName, shareMimeType, youtubeShareText, fallbackTitle, isMediaFile, isNativelyPlayable, isPreparing, canTranscribe, keepCategories, mimeOf, windowsMediaFormat, isFailed, youtubeIdFrom, youtubeLinksIn } from '../src/core/ingestRules';
+import { isShareCopy, canStart, extensionOf, failedConversion, shareBundle, shareFileName, shareMimeType, youtubeShareText, fallbackTitle, isMediaFile, isNativelyPlayable, isPreparing, canTranscribe, keepCategories, mimeOf, windowsMediaFormat, isFailed, youtubeIdFrom, youtubeLinksIn } from '../src/core/ingestRules';
 import { NOW } from './fixtures';
 
 describe('ingest rules', () => {
@@ -223,5 +223,18 @@ describe('several YouTube links in one share (owner, 0.14.1: only one was saved)
     expect(youtubeLinksIn(null, 'https://youtu.be/aaaaaaaaaaa')).toEqual([{ url: 'https://youtu.be/aaaaaaaaaaa', context: null }]);
     expect(youtubeLinksIn('https://youtu.be/aaaaaaaaaaa', 'https://youtu.be/aaaaaaaaaaa')).toEqual([{ url: 'https://youtu.be/aaaaaaaaaaa', context: null }]);
     expect(youtubeLinksIn('בלי קישור')).toEqual([]);
+  });
+});
+
+describe('isShareCopy', () => {
+  const cache = 'file:///data/user/0/app.shiron.gan/cache/';
+  it('knows the copies made for a share', () => {
+    expect(isShareCopy('file:///private/var/mobile/Containers/Shared/AppGroup/AB-12/x.m4a', cache)).toBe(true);
+    expect(isShareCopy('file:///data/user/0/app.shiron.gan/cache/IMG_1.mp4', cache)).toBe(true);
+    expect(isShareCopy('file:///data/user/0/app.shiron.gan/cache', 'file:///data/user/0/app.shiron.gan/cache')).toBe(false);
+  });
+  it('leaves her own files alone', () => {
+    expect(isShareCopy('file:///storage/emulated/0/Download/song.mp3', cache)).toBe(false);
+    expect(isShareCopy('file:///data/user/0/app.shiron.gan/cache2/x.mp3', cache.slice(0, -1))).toBe(false);
   });
 });

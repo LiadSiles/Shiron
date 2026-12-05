@@ -37,6 +37,16 @@ export function windowsMediaFormat(fileName: string, mimeType?: string | null): 
   return null;
 }
 
+/**
+ * A shared file that is a copy made for us — the iOS share extension's, in the App Group
+ * container, or Android's, in our cache (`cacheUri`) — not her own file elsewhere. Such a copy
+ * is moved into the library rather than copied again: until 0.21.6 every shared recording and
+ * video stayed behind in the group container for good, taking the phone's space twice.
+ */
+export function isShareCopy(fileUri: string, cacheUri: string): boolean {
+  return fileUri.includes('/Shared/AppGroup/') || fileUri.startsWith(cacheUri.endsWith('/') ? cacheUri : `${cacheUri}/`);
+}
+
 /** Anything worth trying to decode. The native decoder has the final word. */
 export function isMediaFile(fileName: string, mimeType?: string | null): boolean {
   if (mimeType && (MEDIA_MIME.test(mimeType) || MEDIA_MIME_EXTRA.has(mimeType))) return true;
