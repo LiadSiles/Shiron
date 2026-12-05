@@ -327,6 +327,13 @@ media notification could never be swiped away and stayed after leaving the app (
 - `onTaskRemoved`: closing the app from recents stops playback and clears the session and its
   notification, playing or not (owner, 0.21.4 — until then a playing song went on with no app,
   Media3's default for a playing session). iOS has no such gesture for a playing app to answer.
+- The session's player (`MetadataInjectingPlayer`) passes every `Player.Listener` callback on by
+  hand. expo-audio's `Player.Listener by listener` passed on only the two it overrides — Kotlin
+  delegation skips Java default methods, and all of Player.Listener's are defaults — so the
+  session never heard that the list grew. Moving to a song added since (the list starting over
+  after a one-song park, "native 2") crashed the app: "Invalid PlayerInfo update, old index: 0
+  (count=1), new index = 1" (expo/expo#52192, open upstream). Found 0.21.6, once the Android run
+  kept its crash log: the "unexplained" death in e2e-background since 0.21.3.
 - Seek bar: the session already allows `COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM`, which Android
   13+ shows as a draggable bar; we pass `isLiveStream: false` explicitly. The owner saw no bar
   in 0.3.0 on his Xiaomi — unknown whether HyperOS hides it; check on 0.3.1.
