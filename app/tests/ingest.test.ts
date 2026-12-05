@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isShareCopy, canStart, extensionOf, failedConversion, shareBundle, shareFileName, shareMimeType, youtubeShareText, fallbackTitle, isMediaFile, isNativelyPlayable, isPreparing, canTranscribe, keepCategories, mimeOf, windowsMediaFormat, isFailed, youtubeIdFrom, youtubeLinksIn } from '../src/core/ingestRules';
+import { isShareCopy, isShareLeftover, canStart, extensionOf, failedConversion, shareBundle, shareFileName, shareMimeType, youtubeShareText, fallbackTitle, isMediaFile, isNativelyPlayable, isPreparing, canTranscribe, keepCategories, mimeOf, windowsMediaFormat, isFailed, youtubeIdFrom, youtubeLinksIn } from '../src/core/ingestRules';
 import { NOW } from './fixtures';
 
 describe('ingest rules', () => {
@@ -236,5 +236,20 @@ describe('isShareCopy', () => {
   it('leaves her own files alone', () => {
     expect(isShareCopy('file:///storage/emulated/0/Download/song.mp3', cache)).toBe(false);
     expect(isShareCopy('file:///data/user/0/app.shiron.gan/cache2/x.mp3', cache.slice(0, -1))).toBe(false);
+  });
+});
+
+describe('isShareLeftover', () => {
+  const now = Date.UTC(2026, 11, 5);
+  const day = 24 * 3600 * 1000;
+  it('knows an old copy by its name', () => {
+    expect(isShareLeftover('3F2504E0-4F89-11D3-9A0C-0305E82C3301.mp4', now - 2 * day, now)).toBe(true);
+    expect(isShareLeftover('3F2504E0-4F89-11D3-9A0C-0305E82C3301', now - 2 * day, now)).toBe(true);
+  });
+  it('keeps recent copies and the container\'s own files', () => {
+    expect(isShareLeftover('3F2504E0-4F89-11D3-9A0C-0305E82C3301.mp4', now - 3600 * 1000, now)).toBe(false);
+    expect(isShareLeftover('.com.apple.mobile_container_manager.metadata.plist', now - 9 * day, now)).toBe(false);
+    expect(isShareLeftover('song.mp3', now - 9 * day, now)).toBe(false);
+    expect(isShareLeftover('3F2504E0-4F89-11D3-9A0C-0305E82C3301.mp4', null, now)).toBe(false);
   });
 });

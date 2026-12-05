@@ -2,7 +2,7 @@ import * as Crypto from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
 import type { ShareIntent } from 'expo-share-intent';
-import { extensionOf, fallbackTitle, isMediaFile, isNativelyPlayable, isShareCopy, youtubeIdFrom, youtubeLinksIn } from '../core/ingestRules';
+import { extensionOf, fallbackTitle, isMediaFile, isNativelyPlayable, isShareCopy, isShareLeftover, youtubeIdFrom, youtubeLinksIn } from '../core/ingestRules';
 import { createStore } from '../core/store';
 import type { Song } from '../core/types';
 import { findBySha, findByYoutube, insertSong } from '../db/repo';
@@ -243,4 +243,26 @@ export async function importFromPicker(): Promise<ImportSummary | null> {
   } finally {
     if (!waiting) setImportState({ saving: false, done: 0, total: 0 });
   }
+}
+
+/**
+ * Once after start, when the shares in hand are saved: copies the iOS share extension left in
+ * the App Group container before 0.21.6 are removed (each shared video took the phone's space
+ * twice). `group`: the granted App Group, if any.
+ */
+export async function removeShareLeftovers(group: string | undefined) {
+  const container = group ? Paths.appleSharedContainers[group] : undefined;
+  if (!container?.exists) return;
+  await shareQueue;
+  let removed = 0;
+  for (const f of container.list()) {
+    if (!(f instanceof File) || !isShareLeftover(f.name, f.modificationTime, Date.now())) continue;
+    try {
+      f.delete();
+      removed += 1;
+    } catch (e) {
+      diag('share leftover not removed', f.name, e);
+    }
+  }
+  if (removed) diag('share leftovers removed', `${removed} files`);
 }

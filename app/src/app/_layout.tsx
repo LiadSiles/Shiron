@@ -15,7 +15,7 @@ import { getSetting, setSetting } from '../db/repo';
 import { sharedTextFromUrl } from '../core/incoming';
 import type { ImportSummary } from '../core/importSummary';
 import { ActionSheetHost } from '../ui/ActionSheet';
-import { enqueueShare } from '../ingest/ingest';
+import { enqueueShare, removeShareLeftovers } from '../ingest/ingest';
 import { showImportResult } from '../ui/importResult';
 import { YouTubeHost } from '../ui/YouTubeHost';
 import { keepWorkingInBackground, registerBackgroundProcessing } from '../ingest/background';
@@ -110,12 +110,17 @@ export default function RootLayout() {
     }
     keepWorkingInBackground();
     processQueue();
+    // A minute in: the share that opened the app is saved by then.
+    const tidy = setTimeout(() => void removeShareLeftovers(appGroupStatus()?.granted).catch((e) => diag('share leftovers', e)), 60_000);
     retryUnconvertedAfterUpdate(Constants.expoConfig?.version ?? '').catch((e) => diag('retry after update failed', e));
     void registerBackgroundProcessing();
     const sub = AppState.addEventListener('change', (s) => {
       if (s === 'active') processQueue();
     });
-    return () => sub.remove();
+    return () => {
+      sub.remove();
+      clearTimeout(tidy);
+    };
   }, []);
 
   // The splash is still showing meanwhile (ui/launch.ts).

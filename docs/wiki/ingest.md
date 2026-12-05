@@ -83,7 +83,9 @@ counted as unsupported, the rest still import, and a copy whose insert failed is
 orphan files in `songs/`). A shared file that is a copy made for us (the iOS extension's
 in the App Group container, Android's in our cache — `isShareCopy`) is moved into `songs/`, or
 deleted when it isn't media: until 0.21.6 they all stayed behind, so every shared video took
-the phone's space twice, for good. `importFromPicker()` returns the toast text itself.
+the phone's space twice, for good. Copies left from before are removed a minute after each start
+(`removeShareLeftovers`: UUID-named files over a day old in the group container's top folder —
+not the container's own files, nor a share still waiting). `importFromPicker()` returns the toast text itself.
 
 ## Many files, many shares (0.5.2)
 

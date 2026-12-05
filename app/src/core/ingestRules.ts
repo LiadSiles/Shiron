@@ -47,6 +47,15 @@ export function isShareCopy(fileUri: string, cacheUri: string): boolean {
   return fileUri.includes('/Shared/AppGroup/') || fileUri.startsWith(cacheUri.endsWith('/') ? cacheUri : `${cacheUri}/`);
 }
 
+/**
+ * A file the iOS share extension left in the App Group container before 0.21.6 moved them out:
+ * named by a UUID (the container's own files are not), and over a day old — a share still
+ * waiting for the app to open is taken within seconds of opening it.
+ */
+export function isShareLeftover(name: string, modifiedMs: number | null, now: number): boolean {
+  return /^[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}(\.[\w]+)?$/i.test(name) && modifiedMs != null && now - modifiedMs > 24 * 3600 * 1000;
+}
+
 /** Anything worth trying to decode. The native decoder has the final word. */
 export function isMediaFile(fileName: string, mimeType?: string | null): boolean {
   if (mimeType && (MEDIA_MIME.test(mimeType) || MEDIA_MIME_EXTRA.has(mimeType))) return true;
