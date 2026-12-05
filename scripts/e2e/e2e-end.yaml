@@ -10,13 +10,14 @@ appId: app.shiron.gan
 - tapOn: "חיפוש.*"
 - inputText: "old"
 - tapOn: "נגני old-song"
+# Paused at once, until the drag to its end: on the slow emulator the ~40 s song ended on its
+# own while the flow reached the player and set the repeat mode, and the drag then landed on the
+# song already parked at its start — "play" rightly replayed only its last seconds (CI, 0.21.6).
+- tapOn: "השהיית old-song"
 - tapOn: "ביטול"
 - tapOn: "מתנגן: old-song.*"
 - assertVisible: "מתנגן עכשיו"
-# Paused while the repeat mode is set: on the slow emulator the ~40 s song ended on its own
-# meanwhile, and the drag to the end then landed on the parked song — "play" replayed its last
-# seconds only, as it should for a drag made after the end (CI, 0.21.6).
-- tapOn: "השהיה"
+- assertVisible: "ניגון"
 - repeat:
     while:
       notVisible: "בלי חזרה"
