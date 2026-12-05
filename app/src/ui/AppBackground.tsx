@@ -34,7 +34,7 @@ export function AppBackground() {
  * RTL a sticker's `left` would count from the right, mirroring it against the drawing (and a
  * sticker dragged right landed on the left — owner, 0.21.0).
  */
-export function BackdropLayers({ design, w, h, sticker = (s) => <Text key={s.id} style={[stickerBox(s, w, h), stickerFont(s, w)]}>{s.emoji}</Text> }: {
+export function BackdropLayers({ design, w, h, sticker = (s) => <Text key={s.id} style={[stickerBox(s, w, h), stickerTurn(s), stickerFont(s, w)]}>{s.emoji}</Text> }: {
   design: Backdrop;
   w: number;
   h: number;
@@ -58,11 +58,11 @@ export function BackdropLayers({ design, w, h, sticker = (s) => <Text key={s.id}
 /** A sticker's box: square, centred on its place. */
 export function stickerBox(s: Sticker, w: number, h: number) {
   const side = s.size * w;
-  return {
-    position: 'absolute' as const, left: s.x * w - side / 2, top: s.y * h - side / 2, width: side, height: side,
-    transform: [{ rotate: `${s.angle ?? 0}deg` }],
-  };
+  return { position: 'absolute' as const, left: s.x * w - side / 2, top: s.y * h - side / 2, width: side, height: side };
 }
+
+/** Its turn — kept apart from its box: the editor moves the box with an animated offset. */
+export const stickerTurn = (s: Sticker) => ({ transform: [{ rotate: `${s.angle ?? 0}deg` }] });
 
 /** Its emoji, filling the box. */
 export function stickerFont(s: Sticker, w: number) {

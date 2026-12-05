@@ -37,6 +37,16 @@ appId: app.shiron.gan
     end: 75%, 30%
     duration: 1000
 - takeScreenshot: ${VARIANT}-sticker-turned
+# Moved right after: it keeps its turn (0.21.9 — it sometimes went back upright).
+- swipe:
+    start: 50%, 40%
+    end: 40%, 32%
+    duration: 800
+- swipe:
+    start: 40%, 32%
+    end: 45%, 36%
+    duration: 800
+- takeScreenshot: ${VARIANT}-sticker-moved
 - tapOn: "ציור"
 - swipe:
     start: 25%, 25%

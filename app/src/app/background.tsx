@@ -7,7 +7,7 @@ import {
   Backdrop, BACKDROP_COLORS, clamp01, farEnough, hasBackdrop, NO_BACKDROP, PEN_COLORS, PEN_WIDTHS, Point, resized, resizedTo, Sticker, stickerCorners, STICKERS, Stroke, strokePath,
   turnedBy, turnedTo, turnHandle,
 } from '../core/backdrop';
-import { BackdropLayers, stickerBox, stickerFont } from '../ui/AppBackground';
+import { BackdropLayers, stickerBox, stickerFont, stickerTurn } from '../ui/AppBackground';
 import { backdrop, keepOnlyPhoto, pickPhoto, saveBackdrop } from '../ui/backdrop';
 import { T } from '../ui/components';
 import { Icon, IconName } from '../ui/Icon';
@@ -317,13 +317,19 @@ function MovableSticker({ sticker, area, active, selected, onSelect, onMove }: {
         pointerEvents={active ? 'auto' : 'none'}
         accessible
         accessibilityLabel={`מדבקה ${sticker.emoji}`}
-        style={[
-          box,
-          { transform: [...offset.getTranslateTransform(), ...box.transform] },
-          selected && active ? { borderWidth: 2, borderColor: c.primary, borderRadius: 12, borderStyle: 'dashed' } : null,
-        ]}
+        style={[box, { transform: offset.getTranslateTransform() }]}
       >
-        <Text style={stickerFont(shown, area.w)}>{sticker.emoji}</Text>
+        {/* Turned inside the moving box, not in its animated transform: mixed in there, a drag
+            right after turning sometimes showed it upright again (owner, 0.21.9). */}
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            stickerTurn(shown),
+            selected && active ? { borderWidth: 2, borderColor: c.primary, borderRadius: 12, borderStyle: 'dashed' } : null,
+          ]}
+        >
+          <Text style={stickerFont(shown, area.w)}>{sticker.emoji}</Text>
+        </View>
       </Animated.View>
       {/* Siblings, not children: Android doesn't pass a touch to a child outside its parent's box. */}
       {selected && active ? (
