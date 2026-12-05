@@ -3,7 +3,9 @@ import { AiError, ProviderId } from '../core/ai';
 /**
  * fetch with a deadline: a request that hangs (bad mobile network) must not stall the processing
  * queue forever. A timeout or a failed connection becomes a retryable `network` error; the
- * caller's own abort (the teacher typed on) is passed through untouched.
+ * caller's own abort (the teacher typed on) is passed through untouched. The deadline covers the
+ * answer's body too: it is read here, since a body that stops arriving mid-way hung the queue as
+ * surely as a request with no answer (0.21.7).
  */
 export async function fetchWithTimeout(
   url: string,
@@ -17,7 +19,9 @@ export async function fetchWithTimeout(
   signal?.addEventListener('abort', onAbort);
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    return await fetch(url, { ...init, signal: ctrl.signal });
+    const res = await fetch(url, { ...init, signal: ctrl.signal });
+    const body = await res.text();
+    return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers });
   } catch (e) {
     if (signal?.aborted) throw e;
     throw new AiError('network', ctrl.signal.aborted ? `timeout after ${timeoutMs / 1000} s` : String(e), null, provider);
