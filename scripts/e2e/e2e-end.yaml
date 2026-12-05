@@ -13,6 +13,10 @@ appId: app.shiron.gan
 - tapOn: "ביטול"
 - tapOn: "מתנגן: old-song.*"
 - assertVisible: "מתנגן עכשיו"
+# Paused while the repeat mode is set: on the slow emulator the ~40 s song ended on its own
+# meanwhile, and the drag to the end then landed on the parked song — "play" replayed its last
+# seconds only, as it should for a drag made after the end (CI, 0.21.6).
+- tapOn: "השהיה"
 - repeat:
     while:
       notVisible: "בלי חזרה"
@@ -24,8 +28,9 @@ appId: app.shiron.gan
 - swipe:
     from: "מיקום בשיר.*"
     direction: RIGHT
+- tapOn: "ניגון"
 - extendedWaitUntil:
-    visible: "ניגון"
+    visible: "הרשימה הסתיימה"
     timeout: 10000
 - runFlow: wait-4s.yaml
 - assertVisible: "ניגון"
