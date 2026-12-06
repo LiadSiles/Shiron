@@ -159,7 +159,10 @@ The owner asked for a professional pass over the UI. What changed, and why:
   categories the library tab shows — the empty built-in ones aren't offered — checked or not,
   "קטגוריה חדשה" and "סגירה"), the words with a small pencil at the heading's end (her left),
   **חיתוך השיר** for audio songs (0.22.0, `ui/CutEditor.tsx`: two handles over the whole
-  recording, "האזנה להתחלה" / "האזנה לסוף" play 4 s there through a player of their own while
+  recording — the whole bar takes the touch and moves the handle nearest the finger; two handles
+  on one spot, a short cut of a long song, go by the drag's direction, left the start and right
+  the end (until 0.22.1 the end handle covered the start and a 2 s cut couldn't be widened),
+  "האזנה להתחלה" / "האזנה לסוף" play 4 s there through a player of their own while
   the app's pauses, "שמירת החיתוך", "החזרת השיר המלא" — see ingest.md),
   and last תמלול מחדש and מחיקה, each asked first (yes / no). **פרטים** (`app/song/[id]/details`,
   also ⋮ → "פרטים") shows what the app knows: summary, length in minutes and seconds, states,

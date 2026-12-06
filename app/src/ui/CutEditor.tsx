@@ -1,7 +1,7 @@
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutChangeEvent, PanResponder, StyleSheet, View } from 'react-native';
-import { cutPlan, MIN_KEPT, movedHandle } from '../core/cut';
+import { cutPlan, grabbedHandle, MIN_KEPT, movedHandle } from '../core/cut';
 import { formatTime } from '../core/time';
 import type { SongWithCategories } from '../core/types';
 import { diag } from '../diag/log';
@@ -90,35 +90,50 @@ function CutBar({ range, full, onChange }: { range: { from: number; to: number }
   const line = Math.max(1, width - HANDLE);
   const latest = useRef({ range, full, onChange, line });
   latest.current = { range, full, onChange, line };
-  const handles = useMemo(() => {
-    const make = (which: 'from' | 'to') => {
-      let start = 0;
-      return PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onPanResponderTerminationRequest: () => false,
-        onPanResponderGrant: () => {
-          start = latest.current.range[which];
-        },
-        onPanResponderMove: (_e, g) => {
-          const { range: r, full: f, onChange: change, line: l } = latest.current;
-          change(movedHandle(which, start + (g.dx / l) * f, r, f));
-        },
-      });
+  // One touch area for the whole bar (bigger than a handle, and two handles on one spot can
+  // still be told apart): it takes the handle nearest the finger (core/cut grabbedHandle).
+  const pan = useMemo(() => {
+    let which: 'from' | 'to' | null = null;
+    let at = 0;
+    let start = 0;
+    const seconds = (px: number) => ((px - HANDLE / 2) / latest.current.line) * latest.current.full;
+    const reach = () => (HANDLE / latest.current.line) * latest.current.full;
+    const near = (px: number) => {
+      const { range: r } = latest.current;
+      return Math.min(Math.abs(seconds(px) - r.from), Math.abs(seconds(px) - r.to)) < reach();
     };
-    return { from: make('from'), to: make('to') };
+    return PanResponder.create({
+      // On a handle the bar takes the touch at once; elsewhere only a sideways drag (a vertical one scrolls the screen).
+      onStartShouldSetPanResponder: (e) => near(e.nativeEvent.locationX),
+      onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) > 8 && Math.abs(g.dx) > Math.abs(g.dy),
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: (e, g) => {
+        at = seconds(e.nativeEvent.locationX - g.dx);
+        which = null;
+      },
+      onPanResponderMove: (_e, g) => {
+        const { range: r, full: f, onChange: change, line: l } = latest.current;
+        if (!which) {
+          which = grabbedHandle(at, r, reach(), g.dx);
+          if (!which) return;
+          start = r[which];
+        }
+        change(movedHandle(which, start + (g.dx / l) * f, r, f));
+      },
+    });
   }, []);
   const x = (t: number) => (t / full) * line;
   const step = (which: 'from' | 'to', by: number) => onChange(movedHandle(which, range[which] + by, range, full));
   return (
     <View style={{ direction: 'ltr' }}>
-      <View onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)} style={styles.bar}>
-        <View style={[styles.track, { backgroundColor: c.surfaceAlt }]} />
-        <View style={[styles.kept, { left: HANDLE / 2 + x(range.from), width: x(range.to) - x(range.from), backgroundColor: c.primary }]} />
+      <View onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)} style={styles.bar} {...pan.panHandlers}>
+        <View pointerEvents="none" style={[styles.track, { backgroundColor: c.surfaceAlt }]} />
+        <View pointerEvents="none" style={[styles.kept, { left: HANDLE / 2 + x(range.from), width: x(range.to) - x(range.from), backgroundColor: c.primary }]} />
         {width
           ? (['from', 'to'] as const).map((which) => (
               <View
                 key={which}
-                {...handles[which].panHandlers}
+                pointerEvents="none"
                 accessible
                 accessibilityRole="adjustable"
                 accessibilityLabel={which === 'from' ? 'תחילת השיר' : 'סוף השיר'}

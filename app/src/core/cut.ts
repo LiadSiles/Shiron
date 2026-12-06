@@ -30,3 +30,15 @@ export function cutPlan(range: { from: number; to: number }, full: number, curre
   if (current && Math.abs(current.from - from) < EDGE && Math.abs(current.to - to) < EDGE) return 'same';
   return { from, to, full };
 }
+
+/**
+ * Which handle a touch at `at` (seconds) takes: the nearer one. Two handles on top of each other
+ * (a short cut of a long song) are told apart by the way the finger moves — left the start, right
+ * the end; null until it moves. `reach` is how far from a handle still counts as touching it.
+ */
+export function grabbedHandle(at: number, range: { from: number; to: number }, reach: number, dx: number): 'from' | 'to' | null {
+  const toFrom = Math.abs(at - range.from);
+  const toTo = Math.abs(at - range.to);
+  if (range.to - range.from < reach && Math.min(toFrom, toTo) < reach) return dx < 0 ? 'from' : dx > 0 ? 'to' : null;
+  return toFrom <= toTo ? 'from' : 'to';
+}
