@@ -39,18 +39,19 @@ appId: app.shiron.gan
     when:
       visible: "מהירות רגילה"
     commands:
-      - tapOn: "מהירות רגילה"
+      # Taps on these chips aren't retried: Maestro, seeing no change yet on the slow emulator,
+      # tapped again — a second tap moves the speed on, or clears the section just made (CI).
+      - tapOn:
+          text: "מהירות רגילה"
+          retryTapIfNoChange: false
       - assertVisible: "מהירות 0.75×"
-      - tapOn: "מהירות 0.75×"
+      - tapOn:
+          text: "מהירות 0.75×"
+          retryTapIfNoChange: false
       - assertVisible: "מהירות 0.5×"
-      - tapOn: "מהירות 0.5×"
-      - tapOn: "מהירות 1.25×"
-      - assertVisible: "מהירות רגילה"
-      # The slow emulator's timing can't be counted on (a song ended between taps; taps back to
-      # back read one position — CI, 0.22.0), so the end is made by moving back, not by waiting:
-      # a few seconds in, the start; back to the song's start (past 3 s "back" goes there), the
-      # end — a section from 0 to there, "either way round". No tap retried: Maestro saw no change
-      # on the slow emulator, tapped the chip again and cleared the section it had just made (CI).
+      # The section at half speed: the emulator takes ~20 s a step, and at full speed the 40-second
+      # song ended between the taps (CI, 0.22.1). A few seconds in, the start; "back" (past 3 s it
+      # goes to the song's start), then the end — a section from 0 to the start, either way round.
       - runFlow:
           when:
             visible: "ניגון"
@@ -63,7 +64,6 @@ appId: app.shiron.gan
           retryTapIfNoChange: false
       - assertVisible: "סימון סוף הקטע"
       - tapOn: "שיר קודם / לתחילת השיר"
-      - takeScreenshot: ${VARIANT}-practice-back
       - tapOn:
           text: "סימון סוף הקטע"
           retryTapIfNoChange: false
@@ -73,6 +73,14 @@ appId: app.shiron.gan
           text: "קטע .*"
           retryTapIfNoChange: false
       - assertVisible: "חזרה על קטע"
+      - tapOn:
+          text: "מהירות 0.5×"
+          retryTapIfNoChange: false
+      - assertVisible: "מהירות 1.25×"
+      - tapOn:
+          text: "מהירות 1.25×"
+          retryTapIfNoChange: false
+      - assertVisible: "מהירות רגילה"
 - runFlow: back.yaml
 - assertNotVisible: "מתנגן עכשיו"
 - repeat:
