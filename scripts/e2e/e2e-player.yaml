@@ -46,20 +46,20 @@ appId: app.shiron.gan
       - tapOn: "מהירות 0.5×"
       - tapOn: "מהירות 1.25×"
       - assertVisible: "מהירות רגילה"
-      # Playing from its start, the end tapped right after (Maestro's taps are seconds apart):
-      # with a wait between, the slow emulator's song ended — and the section with it — before
-      # the second tap (CI).
+      # The slow emulator's timing can't be counted on (a song ended between taps; taps back to
+      # back read one position — CI, 0.22.0), so the end is made by moving back, not by waiting:
+      # a few seconds in, the start; back to the song's start (past 3 s "back" goes there), the
+      # end — a section from 0 to there, "either way round".
       - runFlow:
           when:
             visible: "ניגון"
           commands:
             - tapOn: "ניגון"
       - tapOn: "שיר קודם / לתחילת השיר"
+      - runFlow: wait-4s.yaml
       - tapOn: "חזרה על קטע"
       - assertVisible: "סימון סוף הקטע"
-      # A section under a second waits for a real end: let the song move on first (back to
-      # back, the slow emulator's position hadn't moved — CI, 0.22.0).
-      - runFlow: wait-4s.yaml
+      - tapOn: "שיר קודם / לתחילת השיר"
       - tapOn: "סימון סוף הקטע"
       - assertVisible: "קטע .*"
       - takeScreenshot: ${VARIANT}-practice
