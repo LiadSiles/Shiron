@@ -20,6 +20,7 @@ import { CategoryBadge, T } from './components';
 import { Icon } from './Icon';
 import { ListGroup, ListItem } from './list';
 import { confirmDeleteSongs } from './menus';
+import { Field } from './Field';
 import { font, radius, space, useTheme } from './theme';
 import { toast } from './toast';
 import { useStore } from './useStore';
@@ -220,13 +221,13 @@ export function Lyrics({ song, editable = false }: { song: SongWithCategories; e
         ) : null}
       </View>
       {editing ? (
-        <TextInput
+        <Field
           defaultValue={song.lyrics ?? ''}
           onChangeText={(t) => (typed.current = t)}
           multiline
           autoFocus
           accessibilityLabel="מילות השיר"
-          style={[styles.lyricsInput, { color: c.ink, borderColor: c.line, backgroundColor: c.surface, fontFamily: font.regular }]}
+          style={styles.lyricsInput}
         />
       ) : (
         <T soft={!song.lyrics} style={{ lineHeight: 28, fontSize: song.lyrics ? 18 : 16 }}>
@@ -305,5 +306,5 @@ const styles = StyleSheet.create({
   close: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, minHeight: 48, borderTopWidth: StyleSheet.hairlineWidth },
   heading: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, minWidth: 36, justifyContent: 'center', paddingHorizontal: space.s, borderRadius: 18 },
-  lyricsInput: { minHeight: 200, borderWidth: 1, borderRadius: radius.m, padding: space.m, fontSize: 16, textAlignVertical: 'top' },
+  lyricsInput: { minHeight: 200, padding: space.m, fontSize: 16, textAlignVertical: 'top' },
 });

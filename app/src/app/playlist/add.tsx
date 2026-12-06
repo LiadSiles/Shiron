@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { cleanName, newPlaylistName, playlistColor, songCount, toggleSongs } from '../../core/playlists';
 import { createPlaylist, setPlaylistSongs } from '../../db/repo';
@@ -10,7 +10,8 @@ import { ChoiceRow, ConfirmBar } from '../../ui/choice';
 import { Button, T } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
 import { toast } from '../../ui/toast';
-import { font, radius, space, TOUCH, useTheme } from '../../ui/theme';
+import { Field } from '../../ui/Field';
+import { space, useTheme } from '../../ui/theme';
 
 /**
  * Which of her lists a song is in — or several songs chosen together (`songs`, ids joined by
@@ -79,16 +80,15 @@ export default function AddToPlaylist() {
 
         <T weight="bold" size={18} style={{ marginTop: lib.playlists.length ? space.xl : 0 }}>{one ? 'רשימה חדשה עם השיר הזה' : 'רשימה חדשה עם השירים האלה'}</T>
         {/* Uncontrolled, like the new list's name in pick.tsx: fast typing stays in order. */}
-        <TextInput
+        <Field
           defaultValue=""
           onChangeText={setName}
           placeholder="שם לרשימה, למשל: מעגל בוקר"
-          placeholderTextColor={c.inkSoft}
           maxLength={40}
           returnKeyType="done"
           onSubmitEditing={create}
           accessibilityLabel="שם לרשימה החדשה"
-          style={[styles.input, { color: c.ink, borderColor: c.line, backgroundColor: c.surface, fontFamily: font.medium }]}
+          weight="medium"
         />
         <Button label="יצירת רשימה" icon="add" kind="quiet" onPress={create} />
       </ScrollView>
@@ -102,5 +102,4 @@ const inListsText = (n: number) => (n === 1 ? 'ברשימה אחת' : `ב־${n} 
 
 const styles = StyleSheet.create({
   swatch: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  input: { minHeight: TOUCH, borderWidth: 1, borderRadius: radius.m, paddingHorizontal: space.m, fontSize: 17 },
 });

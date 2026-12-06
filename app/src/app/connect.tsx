@@ -2,7 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, AppState, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { checkGeminiKey } from '../api/gemini';
 import { checkGroqKey } from '../api/groq';
 import { saveKey } from '../api/keys';
@@ -11,7 +11,8 @@ import { diag } from '../diag/log';
 import { processQueue } from '../ingest/processor';
 import { Button, T } from '../ui/components';
 import { toast } from '../ui/toast';
-import { font, radius, space, useTheme } from '../ui/theme';
+import { Field } from '../ui/Field';
+import { radius, space, useTheme } from '../ui/theme';
 
 type Phase = 'idle' | 'checking' | 'invalid' | 'offline' | 'no-browser';
 
@@ -184,16 +185,15 @@ export default function ConnectScreen() {
       ) : null}
 
       <T soft size={14} style={{ marginTop: space.xl }}>המפתח לא זוהה? אפשר להדביק אותו כאן:</T>
-      <TextInput
+      <Field
         value={manual}
         onChangeText={setManual}
         placeholder={provider === 'groq' ? 'gsk_…' : 'AQ.…'}
-        placeholderTextColor={c.inkSoft}
         autoCapitalize="none"
         autoCorrect={false}
         secureTextEntry
         accessibilityLabel={`מפתח ${info.name}`}
-        style={[styles.input, { color: c.ink, borderColor: c.line, backgroundColor: c.surface, fontFamily: font.regular }]}
+        style={styles.input}
       />
       <Button
         label="שמירה"
@@ -231,5 +231,5 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', gap: space.s },
   tab: { flex: 1, minHeight: 48, borderRadius: radius.m, alignItems: 'center', justifyContent: 'center' },
   warning: { borderWidth: 1.5, borderRadius: radius.l, padding: space.l, gap: space.s },
-  input: { minHeight: 48, borderWidth: 1, borderRadius: radius.m, paddingHorizontal: space.m, fontSize: 16, writingDirection: 'ltr' },
+  input: { fontSize: 16, writingDirection: 'ltr' },
 });

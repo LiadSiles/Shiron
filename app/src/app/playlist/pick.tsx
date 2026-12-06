@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useDeferredValue, useMemo, useState } from 'react';
-import { FlatList, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getCategory, primaryCategoryId } from '../../core/categories';
 import { cleanName, newPlaylistName, songCount, toggleSong } from '../../core/playlists';
@@ -13,7 +13,8 @@ import { ChoiceRow, ConfirmBar } from '../../ui/choice';
 import { CategoryBadge, SongMarks, T } from '../../ui/components';
 import { SearchField } from '../../ui/SearchField';
 import { toast } from '../../ui/toast';
-import { font, radius, space, TOUCH, useTheme } from '../../ui/theme';
+import { Field } from '../../ui/Field';
+import { space, useTheme } from '../../ui/theme';
 
 /**
  * Choosing songs for a list — a new one (no `id`: name it here too) or an existing one (its
@@ -69,15 +70,15 @@ export default function PickSongs() {
             <T soft size={13} accessible={false} importantForAccessibility="no" accessibilityElementsHidden>שם הרשימה</T>
             {/* Uncontrolled: as a controlled field, each letter re-rendered the whole song list
                 and fast typing on iOS came out reordered ("Morng circlein", CI 0.16.1). */}
-            <TextInput
+            <Field
               defaultValue=""
               onChangeText={setName}
               placeholder="למשל: מעגל בוקר"
-              placeholderTextColor={c.inkSoft}
               maxLength={40}
               returnKeyType="done"
               accessibilityLabel="שם הרשימה"
-              style={[styles.input, { color: c.ink, borderColor: c.line, backgroundColor: c.surface, fontFamily: font.bold, fontSize: 20 }]}
+              weight="bold"
+              style={styles.input}
             />
           </>
         ) : null}
@@ -130,6 +131,6 @@ export default function PickSongs() {
 
 const styles = StyleSheet.create({
   top: { padding: space.l, paddingBottom: space.s, gap: space.s },
-  input: { minHeight: TOUCH, borderWidth: 1, borderRadius: radius.m, paddingHorizontal: space.m, marginBottom: space.s },
+  input: { fontSize: 20, marginBottom: space.s },
   check: { width: 30, height: 30, borderRadius: 15, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 });

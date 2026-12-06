@@ -10,6 +10,7 @@ import { useLibrary } from '../../db/useLibrary';
 import { diag } from '../../diag/log';
 import { Button, T } from '../../ui/components';
 import { toast } from '../../ui/toast';
+import { Field } from '../../ui/Field';
 import { font, radius, space, useTheme } from '../../ui/theme';
 
 /** Emoji she can pick for a category: kindergarten topics first. */
@@ -87,17 +88,17 @@ export default function EditCategory() {
         </View>
 
         <T soft size={13}>שם</T>
-        <TextInput
+        <Field
           value={name}
           onChangeText={setName}
           placeholder="למשל: שירי גשם"
-          placeholderTextColor={c.inkSoft}
           maxLength={30}
           autoFocus={!existing}
           returnKeyType="done"
           onSubmitEditing={save}
           accessibilityLabel="שם הקטגוריה"
-          style={[styles.input, { color: c.ink, borderColor: c.line, backgroundColor: c.surface, fontFamily: font.bold }]}
+          weight="bold"
+          style={styles.input}
         />
 
         <T soft size={13} style={styles.label}>סמל</T>
@@ -170,7 +171,7 @@ const styles = StyleSheet.create({
   content: { padding: space.l, paddingBottom: 40 },
   preview: { height: 110, borderRadius: radius.m, padding: space.m, overflow: 'hidden', marginBottom: space.l },
   art: { position: 'absolute', bottom: -8, end: -6, transform: [{ rotate: '-20deg' }] },
-  input: { borderWidth: 1, borderRadius: radius.m, paddingHorizontal: space.m, minHeight: 52, fontSize: 18, textAlign: 'right', marginTop: space.xs },
+  input: { minHeight: 52, fontSize: 18, textAlign: 'right', marginTop: space.xs },
   label: { marginTop: space.l, marginBottom: space.xs },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
   icon: { width: 48, height: 48, borderRadius: radius.s, alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
