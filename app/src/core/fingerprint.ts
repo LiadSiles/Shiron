@@ -8,11 +8,11 @@
  */
 
 /** Codes per second (11 025 Hz, a code every 1365 samples). */
-export const CODES_PER_SEC = 11_025 / 1365;
+const CODES_PER_SEC = 11_025 / 1365;
 /** How far apart the two may start: the silence trimmed and the codecs differ by seconds. */
 const MAX_SHIFT = Math.round(10 * CODES_PER_SEC);
 /** Bits that differ, at most, for the same recording. Unrelated sound: about 0.5. */
-export const SAME_BER = 0.12;
+const SAME_BER = 0.12;
 /** The shorter of the two must line up over this much of its sound. */
 const SAME_OVERLAP = 0.9;
 /** Lengths at least this close (a cut-down version is another song to her). */

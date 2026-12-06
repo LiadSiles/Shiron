@@ -5,7 +5,7 @@
  */
 
 /** The speeds a tap goes through: slower first (teaching words and moves), then a little faster. */
-export const SPEEDS = [1, 0.75, 0.5, 1.25] as const;
+const SPEEDS = [1, 0.75, 0.5, 1.25] as const;
 
 export const nextSpeed = (rate: number): number => SPEEDS[(SPEEDS.indexOf(rate as (typeof SPEEDS)[number]) + 1) % SPEEDS.length];
 
@@ -20,7 +20,7 @@ export interface Section {
 }
 
 /** Shortest section: anything less is a slip of the finger. */
-export const MIN_SECTION = 1;
+const MIN_SECTION = 1;
 /** A section ends this far before the song's end: the end itself would move the list on. */
 const END_MARGIN = 0.6;
 /** Status arrives every half second: jump back a little before the end rather than after. */
