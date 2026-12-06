@@ -49,7 +49,8 @@ appId: app.shiron.gan
       # The slow emulator's timing can't be counted on (a song ended between taps; taps back to
       # back read one position — CI, 0.22.0), so the end is made by moving back, not by waiting:
       # a few seconds in, the start; back to the song's start (past 3 s "back" goes there), the
-      # end — a section from 0 to there, "either way round".
+      # end — a section from 0 to there, "either way round". No tap retried: Maestro saw no change
+      # on the slow emulator, tapped the chip again and cleared the section it had just made (CI).
       - runFlow:
           when:
             visible: "ניגון"
@@ -57,13 +58,19 @@ appId: app.shiron.gan
             - tapOn: "ניגון"
       - tapOn: "שיר קודם / לתחילת השיר"
       - runFlow: wait-4s.yaml
-      - tapOn: "חזרה על קטע"
+      - tapOn:
+          text: "חזרה על קטע"
+          retryTapIfNoChange: false
       - assertVisible: "סימון סוף הקטע"
       - tapOn: "שיר קודם / לתחילת השיר"
-      - tapOn: "סימון סוף הקטע"
+      - tapOn:
+          text: "סימון סוף הקטע"
+          retryTapIfNoChange: false
       - assertVisible: "קטע .*"
       - takeScreenshot: ${VARIANT}-practice
-      - tapOn: "קטע .*"
+      - tapOn:
+          text: "קטע .*"
+          retryTapIfNoChange: false
       - assertVisible: "חזרה על קטע"
 - runFlow: back.yaml
 - assertNotVisible: "מתנגן עכשיו"
