@@ -5,5 +5,6 @@ PASS android-add-old-song add-android.yaml
 PASS android-add-gan-party add-android.yaml
 PASS android-add-boker-tov add-android.yaml
 PASS android e2e-import.yaml
-FAIL(must) android e2e-playlist.yaml
-FAIL(must) android e2e-select.yaml
+PASS android e2e-song.yaml
+PASS android e2e-playlist.yaml
+PASS android e2e-select.yaml
