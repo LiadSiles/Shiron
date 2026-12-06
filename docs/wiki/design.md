@@ -204,11 +204,12 @@ textOn`). "כל השירים" is the first tile. One level only — no group hea
   from under a held touch left React Native's touch handling stuck — no tap or drag anywhere on
   the screen registered after it (CI, both platforms, 0.18.0) — so until 0.21.11 the switch
   waited for the finger to lift, and holding did nothing (owner). Now, in rows, it switches at
-  once and the pressed song stays a song row while held: every row sits in one wrapper in and
-  out of arranging (the FlatList's cells never change either), and the wrapper takes the
-  finger's first move in the capture phase (`DragRow.hold`, the song's button gives it up) — one
-  gesture from long press to new place; lifting without moving turns it into an arranging row.
-  Tiles still switch when the finger lifts (they become rows, a new list). Each row gets a drag handle ≡
+  once and the pressed song stays the same mounted song row until the finger lifts (the
+  FlatList's cells never change either: its drag props apply in and out of arranging); then it
+  becomes an arranging row to drag by its handle. Handing the held touch on to a drag (a
+  wrapper taking the first move in the capture phase) stuck the screen's touches the same way
+  on Android (CI, 0.21.11), so a long press doesn't drag in one gesture. Tiles still switch
+  when the finger lifts (they become rows, a new list). Each row gets a drag handle ≡
   at its start (her right) and ✕; the song's actions stay on its ⋮ (`SongItemMode.longPress`).
   Dragging (`ui/useDragReorder.tsx`): React Native's PanResponder + Animated, no gesture
   library; the list's own scrolling is off while arranging (both platforms' scroll views took a

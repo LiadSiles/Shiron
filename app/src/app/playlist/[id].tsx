@@ -43,8 +43,7 @@ export default function PlaylistScreen() {
   const list = lib.playlists.find((p) => p.id === id);
   const [arranging, setArranging] = useState(false);
   // The song a long press started arranging from, while the finger is still on it: its row stays
-  // a song row (taking it away under the touch stuck the screen's touches) until the finger lifts
-  // or its first move drags it.
+  // a song row until the finger lifts (taking it away under the touch stuck the screen's touches).
   const [pressed, setPressed] = useState<string | null>(null);
   const [name, setName] = useState(list?.name ?? '');
   // "שינוי שם" from the list's long-press menu opens it with the name being edited.
@@ -102,8 +101,8 @@ export default function PlaylistScreen() {
 
   const confirmDelete = () => confirmDeletePlaylist(list, () => router.back());
   const picked = songs.filter((s) => sel.ids.has(s.id));
-  // In a list, a long press arranges it (the song's actions stay on its ⋮): at once in rows,
-  // the finger going on to drag the song (0.21.11); in tiles, when it lifts (they become rows).
+  // In a list, a long press arranges it (the song's actions stay on its ⋮): at once in rows
+  // (0.21.11); in tiles, when the finger lifts (they become rows: a new list under it).
   const arrange = (song: SongWithCategories) =>
     songs.length < 2
       ? undefined
@@ -111,16 +110,9 @@ export default function PlaylistScreen() {
           hint: 'לחיצה ארוכה מסדרת את הרשימה',
           run: () => {
             setArranging(true);
-            if (tiles) return;
-            setPressed(song.id);
-            drag.hold(orderedIds.indexOf(song.id));
+            if (!tiles) setPressed(song.id);
           },
-          end: tiles
-            ? undefined
-            : () => {
-                setPressed(null);
-                drag.hold(null);
-              },
+          end: tiles ? undefined : () => setPressed(null),
         };
   const mode = (song: SongWithCategories) =>
     sel.active
@@ -220,16 +212,11 @@ export default function PlaylistScreen() {
         }
         renderItem={({ item, index }) => {
           if (tiles) return <SongTile song={item} queue={songs} size={size} {...mode(item)} />;
-          const d = drag.row(index);
-          // One wrapper in and out of arranging: it moves the row, and takes a long press's drag.
-          return (
-            <Animated.View {...d.hold} style={d.style}>
-              {arranging && item.id !== pressed ? (
-                <ArrangeRow song={item} drag={d} onStep={(by) => move(index, index + by)} onRemove={() => remove(item.id)} />
-              ) : (
-                <SongRow song={item} queue={songs} {...mode(item)} />
-              )}
-            </Animated.View>
+          // The held song stays the same SongRow, mounted, while the others become arranging rows.
+          return arranging && item.id !== pressed ? (
+            <ArrangeRow song={item} drag={drag.row(index)} onStep={(by) => move(index, index + by)} onRemove={() => remove(item.id)} />
+          ) : (
+            <SongRow song={item} queue={songs} {...mode(item)} />
           );
         }}
         ListEmptyComponent={
@@ -279,11 +266,12 @@ function ArrangeRow({ song, drag, onStep, onRemove }: {
   const c = useTheme();
   const catId = primaryCategoryId(song);
   return (
-    <View
+    <Animated.View
       style={[
         styles.row,
         { backgroundColor: drag.dragging ? c.primarySoft : c.surface, borderColor: drag.dragging ? c.primary : c.line },
         drag.dragging ? styles.lifted : null,
+        drag.style,
       ]}
     >
       <View
@@ -311,7 +299,7 @@ function ArrangeRow({ song, drag, onStep, onRemove }: {
       >
         <Icon name="close" size={22} color={c.bad} />
       </Pressable>
-    </View>
+    </Animated.View>
   );
 }
 
