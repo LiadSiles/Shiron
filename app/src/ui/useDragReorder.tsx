@@ -219,6 +219,10 @@ export function useDragReorder<T>(count: number, orderKey: string, onMove: (from
      */
     listProps: {
       ref: listRef,
+      // Android clips and draws a list's rows in their own order with this on, ignoring the held
+      // row's zIndex: the rows after it covered it as it passed them, hiding part of its title
+      // (owner, 0.21.11). A list of hers is short; nothing is lost without it.
+      removeClippedSubviews: false,
       scrollEventThrottle: 16,
       onScroll: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
         drag.offset = e.nativeEvent.contentOffset.y;

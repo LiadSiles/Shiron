@@ -213,7 +213,8 @@ textOn`). "כל השירים" is the first tile. One level only — no group hea
   Dragging (`ui/useDragReorder.tsx`): React Native's PanResponder + Animated, no gesture
   library; the list's own scrolling is off while arranging (both platforms' scroll views took a
   quick drag before the app could lock them — CI), and it scrolls itself near the edges instead; the held row follows the finger above the others (zIndex on a stable
-  `CellRendererComponent`), the rows it passes step aside (`core/playlists dragShift`, tested
+  `CellRendererComponent`; `removeClippedSubviews` off, since Android otherwise draws rows in
+  their own order and the rows after the held one covered part of it — 0.21.11), the rows it passes step aside (`core/playlists dragShift`, tested
   against `moveSong`), a haptic tick per place, and the list scrolls itself near its edges. The
   order is saved once, on letting go. VoiceOver / TalkBack: the handle is "adjustable" — up /
   down move a step. "מחיקת הרשימה" at the bottom with a confirm.
