@@ -119,7 +119,8 @@ export default function PlayerScreen() {
           />
           <Chip
             icon={section?.to != null ? 'close-circle' : section ? 'flag-outline' : 'sync'}
-            label={section?.to != null ? `קטע ${formatTime(section.from)}–${formatTime(section.to)}` : section ? 'סימון סוף הקטע' : 'חזרה על קטע'}
+            // The range isolated left to right: in the RTL line it read backwards ("0:33–0:10").
+            label={section?.to != null ? `קטע \u2066${formatTime(section.from)}–${formatTime(section.to)}\u2069` : section ? 'סימון סוף הקטע' : 'חזרה על קטע'}
             on={!!section}
             hint={section?.to != null ? 'הקשה מפסיקה את החזרה על הקטע' : 'הקשה בתחילת הקטע ושוב בסופו'}
             onPress={markSection}
