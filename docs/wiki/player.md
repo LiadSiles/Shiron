@@ -300,7 +300,7 @@ full player shows two chips under the bar (audio songs only — YouTube's player
   saved: every launch starts at normal speed, so a slow song is never a surprise next morning.
 - **Section** — "חזרה על קטע" marks its start at the current position, a second tap its end
   (either way round; under 1 s waits for a real end), a third clears it; a section belongs to
-  one song and is ignored on any other. Kept 0.6 s off the song's end (the end would move the
+  one song and ends when another song becomes current (coming back to it doesn't loop again). Kept 0.6 s off the song's end (the end would move the
   list on). The jump back is the app's: `onStatus` (every 0.5 s) seeks to its start once the
   time is within 0.25 s of its end — so it also works in the background and on the lock
   screen, about a quarter second late at worst. The bar shades the section.

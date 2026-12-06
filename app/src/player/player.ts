@@ -6,7 +6,7 @@ import {
   setAudioModeAsync,
 } from 'expo-audio';
 import { AppState, Platform } from 'react-native';
-import { loopBack, marked, nextSpeed, Section, speedLabel } from '../core/practice';
+import { loopBack, marked, nextSpeed, Section, sectionOf, speedLabel } from '../core/practice';
 import { createStore } from '../core/store';
 import {
   afterEnd, audioAhead, backgroundSlots, foregroundSlots, nativeLoop, nextIndex, nextRepeat, passedOver, previousIndex, Queued,
@@ -201,7 +201,8 @@ function adoptStandby(nativeIndex: number) {
 
 /** The state of a song becoming the current one, from its start. */
 function becomesCurrent(song: SongWithCategories, index: number): Partial<PlayerState> {
-  return { song, index, position: 0, duration: song.durationSec ?? 0, error: null };
+  // A section marked on another song is over (coming back to that song doesn't bring it back).
+  return { song, index, position: 0, duration: song.durationSec ?? 0, error: null, section: sectionOf(state().section, song.id) };
 }
 
 /** Show another audio song of the loaded run as current. */
