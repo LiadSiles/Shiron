@@ -3,6 +3,16 @@
 Newest first. Each entry: what was decided, why, and what was rejected. Add an entry
 whenever a choice would surprise a future contributor.
 
+### 2026-12-06 — Practising, cutting by hand, duplicates by sound (0.22.0)
+From the suggestions the owner picked three: speed and a section loop in the player (not
+saved: a slow song must never surprise her next morning), cutting a song's start and end by
+hand (the whole recording kept: moving or undoing a cut costs nothing, the space only for cut
+songs), and telling a song she has by its sound. For the last, he asked how two similar songs
+are kept apart: by fingerprints of the recording, not of the tune, a strict "same" (a missed
+duplicate is a nuisance, a lost song is not), and only a new, untouched song is ever dropped.
+No library (Chromaprint's own code, the AcoustID service): our own small version of its
+method in Swift and Kotlin, no network.
+
 ### 2026-12-04 — Closing the app from recents stops the song (Android)
 Owner's report: swiping the app away while a song played left it playing, notification and
 all. He expects closing the app to stop it. Playing with the screen off or in another app is

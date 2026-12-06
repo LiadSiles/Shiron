@@ -10,12 +10,16 @@ public class ShironAudioModule: Module {
   /// expo-background-task, or when she opens the app.
   private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
-  /// Two file:// URLs, or the app's "bad URI" error.
-  private static func fileURLs(_ first: String, _ second: String) throws -> (URL, URL) {
-    guard let a = URL(string: first), a.isFileURL, let b = URL(string: second), b.isFileURL else {
+  /// A file:// URL, or the app's "bad URI" error.
+  private static func fileURL(_ uri: String) throws -> URL {
+    guard let url = URL(string: uri), url.isFileURL else {
       throw Exception(name: "ShironAudio", description: "Expected file:// URIs", code: "ERR_AUDIO_BAD_URI")
     }
-    return (a, b)
+    return url
+  }
+
+  private static func fileURLs(_ first: String, _ second: String) throws -> (URL, URL) {
+    (try fileURL(first), try fileURL(second))
   }
 
   /// Every failure with a code the app knows (ERR_AUDIO_<code>, else ERR_AUDIO_FAILED).
@@ -46,6 +50,16 @@ public class ShironAudioModule: Module {
       let (input, dir) = try Self.fileURLs(inputUri, outputDirUri)
       do {
         return try AudioSplitter.split(input: input, outputDir: dir, chunkSec: chunkSec).map { $0.absoluteString }
+      } catch {
+        throw Self.audioError(error)
+      }
+    }
+
+    // The acoustic fingerprint of a converted song (.m4a) from before fingerprints (Fingerprinter).
+    AsyncFunction("fingerprintAsync") { (inputUri: String) -> [Int] in
+      let input = try Self.fileURL(inputUri)
+      do {
+        return try AudioProcessor.fingerprint(input: input, scratchDir: FileManager.default.temporaryDirectory).map { Int($0) }
       } catch {
         throw Self.audioError(error)
       }

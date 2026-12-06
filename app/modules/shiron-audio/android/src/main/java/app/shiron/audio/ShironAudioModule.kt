@@ -31,6 +31,15 @@ class ShironAudioModule : Module() {
       }
     }
 
+    // The acoustic fingerprint of a converted song (.m4a) from before fingerprints (Fingerprinter).
+    AsyncFunction("fingerprintAsync") { inputUri: String ->
+      try {
+        AudioProcessor.fingerprint(fileOf(inputUri), appContext.cacheDirectory).toList()
+      } catch (e: Exception) {
+        throw audioError(e)
+      }
+    }
+
     // One part of a converted song she keeps, without re-encoding (AudioSplitter.cut).
     AsyncFunction("cutAsync") { inputUri: String, outputUri: String, fromSec: Double, toSec: Double ->
       val output = fileOf(outputUri)

@@ -129,6 +129,31 @@ export async function deleteSong(id: string): Promise<void> {
   emit();
 }
 
+// ---------- fingerprints (core/fingerprint) ----------
+
+export async function saveFingerprint(songId: string, codes: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('INSERT OR REPLACE INTO fingerprints (song_id, codes) VALUES (?, ?)', [songId, codes]);
+}
+
+/** Every other song's fingerprint, as stored (base64). */
+export async function otherFingerprints(songId: string): Promise<{ songId: string; codes: string }[]> {
+  const db = await getDb();
+  return db.getAllAsync<{ songId: string; codes: string }>(
+    "SELECT song_id AS songId, codes FROM fingerprints WHERE song_id != ? AND codes != ''",
+    [songId],
+  );
+}
+
+/** Converted audio songs from before fingerprints, to be fingerprinted in the background. */
+export async function songsWithoutFingerprint(): Promise<Song[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<SongRow>(
+    "SELECT * FROM songs WHERE kind = 'audio' AND audio_state = 'done' AND playable_uri IS NOT NULL AND id NOT IN (SELECT song_id FROM fingerprints)",
+  );
+  return rows.map(fromRow);
+}
+
 /** The song already saved from this file (its hash) or this video — the same song shared again. */
 export const findBySha = (sha256: string) => findSong('sha256', sha256);
 export const findByYoutube = (youtubeId: string) => findSong('youtube_id', youtubeId);

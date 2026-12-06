@@ -26,10 +26,12 @@ data class ProcessResult(
   val gainDb: Double,
   val trimStartSec: Double,
   val trimEndSec: Double,
+  /** The whole recording's acoustic fingerprint (Fingerprinter). */
+  val fingerprint: IntArray,
 ) {
   fun toMap() = mapOf(
     "durationSec" to durationSec, "sourceDurationSec" to sourceDurationSec, "gainDb" to gainDb,
-    "trimStartSec" to trimStartSec, "trimEndSec" to trimEndSec,
+    "trimStartSec" to trimStartSec, "trimEndSec" to trimEndSec, "fingerprint" to fingerprint.toList(),
   )
 }
 
@@ -63,12 +65,28 @@ object AudioProcessor {
       }
     }
 
+  /** The acoustic fingerprint of a song converted before fingerprints existed (decoded only). */
+  fun fingerprint(input: File, scratchDir: File): IntArray {
+    val tmp = File(scratchDir, ".${System.nanoTime()}.f32")
+    try {
+      return decodeToSink(input, tmp).fingerprinter.codes
+    } finally {
+      tmp.delete()
+    }
+  }
+
+  /** Any recording to mono Float32 at 44.1 kHz in `tmp`, with its statistics and fingerprint. */
+  private fun decodeToSink(input: File, tmp: File): PcmSink {
+    val sink = PcmSink(tmp)
+    sink.use { decode(input, it) }
+    if (sink.totalFrames == 0) throw AudioProcessingException("NO_AUDIO", "The file has no audio")
+    return sink
+  }
+
   private fun processWithPlatform(input: File, output: File): ProcessResult {
     val tmp = File(output.parentFile, ".${System.nanoTime()}.f32")
     try {
-      val sink = PcmSink(tmp)
-      sink.use { decode(input, it) }
-      if (sink.totalFrames == 0) throw AudioProcessingException("NO_AUDIO", "The file has no audio")
+      val sink = decodeToSink(input, tmp)
       val plan = LoudnessPlan.make(sink.blockPower(), sink.blockPeak(), sink.totalFrames)
       val written = encode(tmp, plan, output)
       return ProcessResult(
@@ -77,6 +95,7 @@ object AudioProcessor {
         gainDb = plan.gainDb,
         trimStartSec = plan.startFrame.toDouble() / RATE,
         trimEndSec = (sink.totalFrames - plan.endFrame).toDouble() / RATE,
+        fingerprint = sink.fingerprinter.codes,
       )
     } finally {
       tmp.delete()
@@ -309,9 +328,12 @@ object AudioProcessor {
     var totalFrames = 0
       private set
     private val bytes = ByteBuffer.allocate(4 * 8192).order(ByteOrder.LITTLE_ENDIAN)
+    /** The recording's acoustic fingerprint, made as it is decoded. */
+    val fingerprinter = Fingerprinter()
 
     fun append(samples: FloatArray) {
       if (totalFrames + samples.size > MAX_FRAMES) throw AudioProcessingException("TOO_LONG", "The recording is longer than an hour")
+      fingerprinter.feed(samples)
       for (s in samples) {
         val v = s.toDouble()
         sumSquares += v * v

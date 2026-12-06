@@ -34,11 +34,13 @@ public struct ProcessResult: Equatable {
   public let gainDb: Double
   public let trimStartSec: Double
   public let trimEndSec: Double
+  /// The whole recording's acoustic fingerprint (Fingerprinter).
+  public let fingerprint: [Int32]
 
   public var dictionary: [String: Any] {
     [
       "durationSec": durationSec, "sourceDurationSec": sourceDurationSec, "gainDb": gainDb,
-      "trimStartSec": trimStartSec, "trimEndSec": trimEndSec,
+      "trimStartSec": trimStartSec, "trimEndSec": trimEndSec, "fingerprint": fingerprint.map { Int($0) },
     ]
   }
 }
@@ -52,7 +54,27 @@ public enum AudioProcessor {
   public static func process(input: URL, output: URL) throws -> ProcessResult {
     let tmp = output.deletingLastPathComponent().appendingPathComponent(".\(UUID().uuidString).f32")
     defer { try? FileManager.default.removeItem(at: tmp) }
+    let sink = try decode(input, into: tmp)
+    let plan = LoudnessPlan.make(blockPower: sink.blockPower, blockPeak: sink.blockPeak, totalFrames: sink.totalFrames)
+    let written = try encode(pcm: tmp, plan: plan, to: output)
+    return ProcessResult(
+      durationSec: Double(written) / rate,
+      sourceDurationSec: Double(sink.totalFrames) / rate,
+      gainDb: plan.gainDb,
+      trimStartSec: Double(plan.startFrame) / rate,
+      trimEndSec: Double(sink.totalFrames - plan.endFrame) / rate,
+      fingerprint: sink.fingerprinter.codes)
+  }
 
+  /// The acoustic fingerprint of a song converted before fingerprints existed (decoded only).
+  public static func fingerprint(input: URL, scratchDir: URL) throws -> [Int32] {
+    let tmp = scratchDir.appendingPathComponent(".\(UUID().uuidString).f32")
+    defer { try? FileManager.default.removeItem(at: tmp) }
+    return try decode(input, into: tmp).fingerprinter.codes
+  }
+
+  /// Any recording to mono Float32 at 44.1 kHz in `tmp`, with its statistics and fingerprint.
+  static func decode(_ input: URL, into tmp: URL) throws -> PcmSink {
     let sink = try PcmSink(url: tmp)
     if OggOpus.isOgg(input) {
       let resampler = Resampler(to: mono44)
@@ -63,15 +85,7 @@ public enum AudioProcessor {
     }
     try sink.finish()
     guard sink.totalFrames > 0 else { throw AudioProcessingError.noAudio }
-
-    let plan = LoudnessPlan.make(blockPower: sink.blockPower, blockPeak: sink.blockPeak, totalFrames: sink.totalFrames)
-    let written = try encode(pcm: tmp, plan: plan, to: output)
-    return ProcessResult(
-      durationSec: Double(written) / rate,
-      sourceDurationSec: Double(sink.totalFrames) / rate,
-      gainDb: plan.gainDb,
-      trimStartSec: Double(plan.startFrame) / rate,
-      trimEndSec: Double(sink.totalFrames - plan.endFrame) / rate)
+    return sink
   }
 
   /// Everything AVFoundation reads (mp3, aac/m4a, wav, aiff, caf, flac, amr, mp4/mov/3gp video…),

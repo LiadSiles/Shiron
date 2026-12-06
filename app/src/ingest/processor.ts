@@ -1,17 +1,22 @@
 import { File } from 'expo-file-system';
-import { audioErrorCode, processAudio } from '../../modules/shiron-audio';
+import { audioErrorCode, fingerprintAudio, processAudio } from '../../modules/shiron-audio';
 import { nameSong, resumeAllProviders } from '../api/ai';
 import { connectedProviders } from '../api/keys';
 import { youtubeMeta } from '../api/youtube';
 import { AiError, describeAiError } from '../core/ai';
+import { decodeCodes, encodeCodes, informative, sameRecording } from '../core/fingerprint';
 import { failedConversion, isFailed, keepCategories, mimeOf } from '../core/ingestRules';
 import { createStore } from '../core/store';
 import type { Song } from '../core/types';
 import { fallbackUnderstanding, SongInput, Understanding } from '../core/understand';
 import { applyCategoryCustomizations } from '../core/categories';
-import { getSetting, getSong, listCategoryCustomizations, listSongs, setCategories, setSetting, updateSong } from '../db/repo';
+import {
+  deleteSong, getSetting, getSong, listCategoryCustomizations, listPlaylists, listSongs, otherFingerprints, saveFingerprint, setCategories, setSetting,
+  songsWithoutFingerprint, updateSong,
+} from '../db/repo';
 import { diag } from '../diag/log';
 import { isQueued } from '../player/player';
+import { toast } from '../ui/toast';
 import { deleteStored, removeOrphanFiles, resolveStored, songsDir, toStoredPath } from './storage';
 
 /**
@@ -160,6 +165,7 @@ async function convertNew() {
   }
   const orphans = removeOrphanFiles(await listSongs());
   if (orphans) diag('orphan files removed', orphans);
+  await fingerprintOlderSongs();
 }
 
 async function convert(song: Song) {
@@ -190,6 +196,8 @@ async function convert(song: Song) {
       durationSec: result.durationSec,
     });
     if (!playing) deleteStored(song.originalUri);
+    await saveFingerprint(song.id, encodeCodes(result.fingerprint));
+    await dropIfAlreadyHad(song.id, result.fingerprint);
   } catch (e) {
     const code = audioErrorCode(e);
     diag('convert failed', song.sourceName ?? song.id, e, `${Date.now() - started} ms`);
@@ -200,6 +208,49 @@ async function convert(song: Song) {
       error: failed.error,
       playableUri: failed.keepOriginalPlayable ? song.playableUri : null,
     });
+  }
+}
+
+/** Songs shared this long ago or less are new: an older one is never dropped as a duplicate. */
+const NEW_FOR = 24 * 3600_000;
+
+/**
+ * A new song whose sound is a recording she already has (core/fingerprint, owner 0.22.0) is
+ * dropped, and she is told which song it is — unless she has made it hers already (named it,
+ * chose its categories, put it in a list) or it is playing: then both stay.
+ */
+async function dropIfAlreadyHad(songId: string, codes: number[]) {
+  if (!informative(codes)) return;
+  for (const other of await otherFingerprints(songId)) {
+    if (!sameRecording(codes, decodeCodes(other.codes))) continue;
+    const [song, had] = await Promise.all([getSong(songId), getSong(other.songId)]);
+    if (!song || !had) continue;
+    const lists = await listPlaylists();
+    const hers = song.titleSource === 'user' || song.categories.some((c) => c.confirmed) || lists.some((l) => l.songIds.includes(song.id));
+    const keep = hers || isQueued(song.id) || Date.now() - song.createdAt > NEW_FOR;
+    diag('same recording', song.sourceName ?? song.title, '=', had.title, keep ? 'both kept (hers, playing or not new)' : 'dropped');
+    if (keep) return;
+    await deleteSong(song.id);
+    deleteStored(song.originalUri, song.playableUri, song.fullUri);
+    toast(`כבר קיים: ${had.title}`, 'info');
+    return;
+  }
+}
+
+/** How many songs from before fingerprints one pass fingerprints: new songs wait behind them. */
+const FINGERPRINTS_PER_PASS = 10;
+
+/** Fingerprints for songs converted before 0.22.0, a few each pass (the whole recording, if cut). */
+async function fingerprintOlderSongs() {
+  for (const song of (await songsWithoutFingerprint()).slice(0, FINGERPRINTS_PER_PASS)) {
+    const stored = song.fullUri ?? song.playableUri;
+    let codes = '';
+    try {
+      if (stored) codes = encodeCodes(await fingerprintAudio(resolveStored(stored).uri));
+    } catch (e) {
+      diag('fingerprint failed', song.title, e);
+    }
+    await saveFingerprint(song.id, codes); // empty: none could be made, not tried again
   }
 }
 

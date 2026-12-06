@@ -140,3 +140,25 @@ the song's `playableUri`; the whole recording stays as `fullUri`, and `cut` (DB 
 the whole recording; "החזרת השיר המלא" makes it the song again. The fingerprint stays the whole
 recording's. A file the player has loaded isn't deleted under it: `removeOrphanFiles` (after
 each conversion pass) removes files in `songs/` no song points to, once over an hour old.
+
+## Telling a song she already has by its sound (0.22.0)
+
+The hash (above) catches only the same file again. A recording compressed again — WhatsApp's
+second pass, an mp3 of a voice note — has other bytes. So the phone also makes each
+recording's **acoustic fingerprint** while decoding it (`Fingerprinter.swift` / `.kt`, the
+same steps on both, tested on both with a generated tune: after AAC the best line-up differs
+in < 12% of bits, another tune > 30%): at 11 025 Hz, frames of 4096 samples every 1365 (~8 a
+second), FFT → the power of the 12 pitch classes (55–3520 Hz, octaves folded) and 8 bands
+(100–4000 Hz); each frame's 32-bit code compares it with the three before (a pitch class grew,
+one is louder than the next one up, a band grew), 0 for silence. Stored per song in the
+`fingerprints` table (DB v10, base64; never read by the song list).
+
+`core/fingerprint.ts` compares (tested): the best line-up within ±10 s, pairs silent on both
+sides skipped; **the same recording** = ≤ 12% differing bits over ≥ 90% of the shorter one's
+sound, lengths within 15%, and both informative (≥ ~5 s of sound whose code changes in ≥ 30%
+of frames — a held tone or near silence says too little; the e2e songs are such tones, so they
+never match each other). After converting a new song (`processor.dropIfAlreadyHad`): if it is
+the same recording as one she has, it is dropped with "כבר קיים: <title>" — unless it is
+already hers (her name, her categories, in a list), playing, or more than a day old; then both
+stay (logged). Nothing else is ever deleted. Songs from before get fingerprints in the
+background, ten per conversion pass (the whole recording if cut; empty if none could be made).

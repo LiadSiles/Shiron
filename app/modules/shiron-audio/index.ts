@@ -8,6 +8,8 @@ export interface ProcessedAudio {
   gainDb: number;
   trimStartSec: number;
   trimEndSec: number;
+  /** The whole recording's acoustic fingerprint: a code per ~1/8 s (core/fingerprint). */
+  fingerprint: number[];
 }
 
 /** Error codes thrown by `processAudio` (prefixed `ERR_AUDIO_`). */
@@ -17,6 +19,7 @@ interface NativeModule {
   processAsync(inputUri: string, outputUri: string): Promise<ProcessedAudio>;
   splitAsync(inputUri: string, outputDirUri: string, chunkSec: number): Promise<string[]>;
   cutAsync(inputUri: string, outputUri: string, fromSec: number, toSec: number): Promise<void>;
+  fingerprintAsync(inputUri: string): Promise<number[]>;
   startBackgroundWork(text: string): void;
   stopBackgroundWork(): void;
   appGroupStatus?(): AppGroupStatus;
@@ -42,6 +45,11 @@ export function processAudio(inputUri: string, outputUri: string): Promise<Proce
  */
 export function splitAudio(inputUri: string, outputDirUri: string, chunkSec: number): Promise<string[]> {
   return native.splitAsync(inputUri, outputDirUri, chunkSec);
+}
+
+/** The acoustic fingerprint of a converted song (for songs converted before fingerprints). */
+export function fingerprintAudio(inputUri: string): Promise<number[]> {
+  return native.fingerprintAsync(inputUri);
 }
 
 /** `fromSec`…`toSec` of a converted song (.m4a) into `outputUri`, without re-encoding. */

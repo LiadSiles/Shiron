@@ -102,6 +102,73 @@ class AudioProcessorTest {
     assertEquals(r.durationSec, lengths.sum(), 0.15)
   }
 
+  /** Same expectations as the Swift FingerprinterTests: AAC keeps the fingerprint, another tune doesn't. */
+  @Test fun fingerprintSameAfterCompressionAnotherMelodyNot() {
+    val a = melody(7)
+    val b = melody(99)
+    val m4a = File(dir, "fp.m4a")
+    val original = AudioProcessor.process(a, m4a).fingerprint
+    val compressed = AudioProcessor.fingerprint(m4a, dir)
+    val other = AudioProcessor.fingerprint(b, dir)
+    val same = bestBer(original, compressed)
+    val different = bestBer(original, other)
+    Log.i("ShironAudioTest", "fingerprint ${original.size} codes; same after AAC $same, another melody $different, changing ${changing(original)}")
+    assertTrue(original.size > 200)
+    assertTrue("same $same", same < 0.12)
+    assertTrue("different $different", different > 0.3)
+    assertTrue(changing(original) > 0.3)
+  }
+
+  /** 30 s of a made-up tune as 16-bit WAV: notes of a scale, 0.3 s each, two overtones, a fade. */
+  private fun melody(seed: Int): File {
+    val rate = 44_100
+    val note = (0.3 * rate).toInt()
+    val scale = intArrayOf(0, 2, 4, 5, 7, 9, 11, 12, 14, 16)
+    val pcm = java.nio.ByteBuffer.allocate(100 * note * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+    var x = seed
+    repeat(100) {
+      x = x * 1_103_515_245 + 12_345
+      val f = 261.63 * Math.pow(2.0, scale[((x ushr 16) % scale.size)] / 12.0)
+      for (n in 0 until note) {
+        val t = n.toDouble() / rate
+        val envelope = minOf(1.0, t * 50) * Math.exp(-t * 3)
+        val v = 0.3 * envelope * (Math.sin(2 * Math.PI * f * t) + 0.5 * Math.sin(4 * Math.PI * f * t) + 0.25 * Math.sin(6 * Math.PI * f * t))
+        pcm.putShort((v.coerceIn(-1.0, 1.0) * 32767).toInt().toShort())
+      }
+    }
+    val data = pcm.array()
+    val header = java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply {
+      put("RIFF".toByteArray()); putInt(36 + data.size); put("WAVE".toByteArray())
+      put("fmt ".toByteArray()); putInt(16); putShort(1); putShort(1); putInt(rate); putInt(rate * 2); putShort(2); putShort(16)
+      put("data".toByteArray()); putInt(data.size)
+    }
+    return File(dir, "melody-$seed.wav").apply { writeBytes(header.array() + data) }
+  }
+
+  /** The best share of differing bits over shifts of up to 10 s (as core/fingerprint compares). */
+  private fun bestBer(a: IntArray, b: IntArray): Double {
+    var best = 1.0
+    for (shift in -80..80) {
+      var pairs = 0
+      var diff = 0
+      for (i in maxOf(0, shift) until a.size) {
+        if (i - shift >= b.size) break
+        val p = a[i]
+        val q = b[i - shift]
+        if (p == 0 && q == 0) continue
+        pairs++
+        diff += Integer.bitCount(p xor q)
+      }
+      if (pairs > 0) best = minOf(best, diff.toDouble() / (pairs * 32))
+    }
+    return best
+  }
+
+  private fun changing(codes: IntArray): Double {
+    val sound = codes.indices.filter { codes[it] != 0 }
+    return sound.count { it > 0 && codes[it] != codes[it - 1] }.toDouble() / maxOf(1, sound.size)
+  }
+
   private fun durationSec(file: File): Double = MediaExtractor().run {
     setDataSource(file.path)
     val us = getTrackFormat(0).getLong(MediaFormat.KEY_DURATION)

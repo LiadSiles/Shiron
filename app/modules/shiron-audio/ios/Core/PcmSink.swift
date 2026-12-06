@@ -11,6 +11,8 @@ final class PcmSink {
   private var sumSquares = 0.0
   private var peak = 0.0
   private var inBlock = 0
+  /// The recording's acoustic fingerprint, made as it is decoded.
+  let fingerprinter = Fingerprinter()
 
   static let maxFrames = 60 * 60 * LoudnessPlan.sampleRate  // one hour
 
@@ -31,6 +33,7 @@ final class PcmSink {
       if inBlock == LoudnessPlan.blockFrames { closeBlock() }
     }
     totalFrames += samples.count
+    fingerprinter.feed(samples)
     try handle.write(contentsOf: Data(buffer: samples))
   }
 

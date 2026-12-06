@@ -116,6 +116,15 @@ const MIGRATIONS: Migration[] = [
   ALTER TABLE songs ADD COLUMN cut TEXT;
   ALTER TABLE songs ADD COLUMN full_uri TEXT;
   `,
+  // v10 — each recording's acoustic fingerprint (0.22.0, core/fingerprint), to tell a song she
+  // already has by its sound. Its own table: the library's song list never reads them. Empty
+  // text: none could be made (not tried again).
+  `
+  CREATE TABLE IF NOT EXISTS fingerprints (
+    song_id TEXT PRIMARY KEY NOT NULL REFERENCES songs(id) ON DELETE CASCADE,
+    codes TEXT NOT NULL
+  );
+  `,
 ];
 
 async function migrate(db: SQLite.SQLiteDatabase) {
