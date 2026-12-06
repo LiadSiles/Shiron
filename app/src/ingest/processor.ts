@@ -4,7 +4,7 @@ import { nameSong, resumeAllProviders } from '../api/ai';
 import { connectedProviders } from '../api/keys';
 import { youtubeMeta } from '../api/youtube';
 import { AiError, describeAiError } from '../core/ai';
-import { decodeCodes, encodeCodes, informative, sameRecording } from '../core/fingerprint';
+import { decodeCodes, encodeCodes, informative, lengthsClose, sameRecording } from '../core/fingerprint';
 import { failedConversion, isFailed, keepCategories, mimeOf } from '../core/ingestRules';
 import { createStore } from '../core/store';
 import type { Song } from '../core/types';
@@ -197,8 +197,9 @@ async function convert(song: Song) {
       durationSec: result.durationSec,
     });
     if (!playing) deleteStored(song.originalUri);
-    await saveFingerprint(song.id, encodeCodes(result.fingerprint));
-    await dropIfAlreadyHad(song.id, result.fingerprint);
+    const codes = encodeCodes(result.fingerprint);
+    await saveFingerprint(song.id, codes);
+    await dropIfAlreadyHad(song.id, result.fingerprint, codes.length);
   } catch (e) {
     const code = audioErrorCode(e);
     diag('convert failed', song.sourceName ?? song.id, e, `${Date.now() - started} ms`);
@@ -220,9 +221,12 @@ const NEW_FOR = 24 * 3600_000;
  * dropped, and she is told which song it is — unless she has made it hers already (named it,
  * chose its categories, put it in a list) or it is playing: then both stay.
  */
-async function dropIfAlreadyHad(songId: string, codes: number[]) {
+async function dropIfAlreadyHad(songId: string, codes: number[], stored: number) {
   if (!informative(codes)) return;
   for (const other of await otherFingerprints(songId)) {
+    if (!lengthsClose(stored, other.codes.length)) continue;
+    // Each comparison is a few milliseconds of the JS thread: let the screen draw between them.
+    await new Promise((resolve) => setTimeout(resolve, 0));
     if (!sameRecording(codes, decodeCodes(other.codes))) continue;
     const [song, had] = await Promise.all([getSong(songId), getSong(other.songId)]);
     if (!song || !had) continue;

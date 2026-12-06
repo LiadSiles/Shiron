@@ -159,7 +159,11 @@ one is louder than the next one up, a band grew), 0 for silence. Stored per song
 `core/fingerprint.ts` compares (tested): the best line-up within ±10 s, pairs silent on both
 sides skipped; **the same recording** = ≤ 12% differing bits over ≥ 90% of the shorter one's
 sound, lengths within 15%, and both informative (≥ ~5 s of sound whose code changes in ≥ 30%
-of frames — a held tone or near silence says too little). The e2e songs are each their own
+of frames — a held tone or near silence says too little). Cost (0.22.1): every new song is
+checked against the whole library on the JS thread, so stored fingerprints whose text length
+alone rules them out are skipped undecoded, a first look at every 4th code drops unrelated
+sound (> 24% differing bits) before the full line-up, and the loop yields between songs; in a
+benchmark of 500 songs this took about a third of the time. The e2e songs are each their own
 generated tune (`scripts/e2e/long-songs.sh`): the fixtures' looped tone in four formats was one
 recording to the app, and the iPhone import kept one of the four (CI, 0.22.0). After converting a new song (`processor.dropIfAlreadyHad`): if it is
 the same recording as one she has, it is dropped with "כבר קיים: <title>" — unless it is

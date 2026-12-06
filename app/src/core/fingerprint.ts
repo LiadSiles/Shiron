@@ -43,16 +43,16 @@ export function informative(codes: ArrayLike<number>): boolean {
 /**
  * The best line-up of `b` against `a` within MAX_SHIFT: the share of differing bits there (`ber`)
  * and the share of the shorter one's sound it covered (`overlap`). Pairs silent on both sides
- * don't count.
+ * don't count. With `step` > 1 only every step-th code is looked at: a quick first look.
  */
-export function compare(a: ArrayLike<number>, b: ArrayLike<number>): { ber: number; overlap: number } {
+export function compare(a: ArrayLike<number>, b: ArrayLike<number>, step = 1): { ber: number; overlap: number } {
   const sound = (c: ArrayLike<number>) => Array.prototype.filter.call(c, (x: number) => x !== 0).length;
   const shorter = Math.max(1, Math.min(sound(a), sound(b)));
   let best = { ber: 1, overlap: 0 };
   for (let shift = -MAX_SHIFT; shift <= MAX_SHIFT; shift++) {
     let pairs = 0;
     let diff = 0;
-    for (let i = Math.max(0, shift); i < a.length && i - shift < b.length; i++) {
+    for (let i = Math.max(0, shift); i < a.length && i - shift < b.length; i += step) {
       const x = a[i];
       const y = b[i - shift];
       if (x === 0 && y === 0) continue;
@@ -61,15 +61,22 @@ export function compare(a: ArrayLike<number>, b: ArrayLike<number>): { ber: numb
     }
     if (!pairs) continue;
     const ber = diff / (pairs * 32);
-    if (ber < best.ber) best = { ber, overlap: pairs / shorter };
+    if (ber < best.ber) best = { ber, overlap: (pairs * step) / shorter };
   }
   return best;
 }
 
+/**
+ * Whether two lengths are close enough for the same recording. Also takes the lengths of the
+ * stored text (proportional to the codes'), so most of a library is passed over undecoded.
+ */
+export const lengthsClose = (a: number, b: number): boolean => Math.min(a, b) / Math.max(a, b) >= SAME_LENGTH;
+
 /** Whether `a` and `b` are the same recording, by the rules above. */
 export function sameRecording(a: ArrayLike<number>, b: ArrayLike<number>): boolean {
-  if (!informative(a) || !informative(b)) return false;
-  if (Math.min(a.length, b.length) / Math.max(a.length, b.length) < SAME_LENGTH) return false;
+  if (!lengthsClose(a.length, b.length) || !informative(a) || !informative(b)) return false;
+  // A look at every 4th code first: unrelated sound (most of a library) is told at a quarter of the work.
+  if (compare(a, b, 4).ber > 2 * SAME_BER) return false;
   const { ber, overlap } = compare(a, b);
   return ber <= SAME_BER && overlap >= SAME_OVERLAP;
 }
@@ -89,6 +96,9 @@ export function decodeCodes(text: string): Int32Array {
 }
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+/** Each base64 character's value, by its char code (a search of B64 per character was slow on the phone). */
+const B64_VALUE = new Uint8Array(128);
+for (let i = 0; i < B64.length; i++) B64_VALUE[B64.charCodeAt(i)] = i;
 
 function toBase64(bytes: Uint8Array): string {
   let out = '';
@@ -105,8 +115,8 @@ function fromBase64(text: string): Uint8Array {
   let bits = 0;
   let acc = 0;
   let o = 0;
-  for (const ch of clean) {
-    acc = (acc << 6) | B64.indexOf(ch);
+  for (let i = 0; i < clean.length; i++) {
+    acc = (acc << 6) | B64_VALUE[clean.charCodeAt(i) & 127];
     bits += 6;
     if (bits >= 8) {
       bits -= 8;
