@@ -3,7 +3,7 @@
     "name": "פלייגן",
     "slug": "shiron",
     "scheme": "shiron",
-    "version": "0.21.11",
+    "version": "0.22.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
