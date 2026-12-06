@@ -200,10 +200,15 @@ textOn`). "כל השירים" is the first tile. One level only — no group hea
 - `playlist/[id]` — coloured header card (tap the name to rename inline), "נגני הכול",
   "הוספת שירים", the songs as normal `SongRow`s (tap plays from there, the list is the queue).
   A long press on a song (or header "סידור") arranges the list until "סיום הסידור" in a
-  ConfirmBar at the foot (the same confirm pattern as adding to a list). The switch happens when
-  the finger lifts (`afterLongPress` in `components.tsx`): swapping the row out from under a held
-  touch left React Native's touch handling stuck — no tap or drag anywhere on the screen
-  registered after it (CI, both platforms). Each row gets a drag handle ≡
+  ConfirmBar at the foot (the same confirm pattern as adding to a list). Swapping the row out
+  from under a held touch left React Native's touch handling stuck — no tap or drag anywhere on
+  the screen registered after it (CI, both platforms, 0.18.0) — so until 0.21.11 the switch
+  waited for the finger to lift, and holding did nothing (owner). Now, in rows, it switches at
+  once and the pressed song stays a song row while held: every row sits in one wrapper in and
+  out of arranging (the FlatList's cells never change either), and the wrapper takes the
+  finger's first move in the capture phase (`DragRow.hold`, the song's button gives it up) — one
+  gesture from long press to new place; lifting without moving turns it into an arranging row.
+  Tiles still switch when the finger lifts (they become rows, a new list). Each row gets a drag handle ≡
   at its start (her right) and ✕; the song's actions stay on its ⋮ (`SongItemMode.longPress`).
   Dragging (`ui/useDragReorder.tsx`): React Native's PanResponder + Animated, no gesture
   library; the list's own scrolling is off while arranging (both platforms' scroll views took a

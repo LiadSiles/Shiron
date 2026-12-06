@@ -106,8 +106,13 @@ export function SongTitle({ song, style, ...props }: Omit<React.ComponentProps<t
 interface SongItemMode {
   menu?: Omit<SongMenuContext, 'queue'>;
   select?: { selected: boolean; onToggle: () => void } | null;
-  /** In place of opening the song's actions on a long press (they stay on ⋮), e.g. arranging a list. */
-  longPress?: { run: () => void; hint: string };
+  /**
+   * In place of opening the song's actions on a long press (they stay on ⋮), e.g. arranging a
+   * list. It runs when the finger lifts — unless the screen keeps this row mounted while held
+   * and says so with `end` (called when the press ends: lifted, or taken over by a drag): then
+   * it runs while still held.
+   */
+  longPress?: { run: () => void; hint: string; end?: () => void };
 }
 
 /**
@@ -282,9 +287,10 @@ function MoreButton({ song, queue, menu, size, place, circle }: {
 }
 
 /**
- * Arranging waits for the finger to lift: a row taken away under a held touch left React Native's
- * touch handling stuck, and no tap or drag on the screen registered after it (CI, both platforms,
- * 0.18.0). Selecting keeps the row, so it starts while the finger is still down (owner, 0.21.4).
+ * A screen's long press without `end` waits for the finger to lift: a row taken away under a
+ * held touch left React Native's touch handling stuck, and no tap or drag on the screen
+ * registered after it (CI, both platforms, 0.18.0). Selecting keeps the row, so it starts while
+ * the finger is still down (owner, 0.21.4), as does arranging a list of rows (0.21.11).
  */
 let afterLongPress: (() => void) | null = null;
 
@@ -310,7 +316,8 @@ function itemPress(song: SongWithCategories, queue: SongWithCategories[], { menu
     onPress: () => playOrOpen(song, queue),
     onLongPress: longPress
       ? () => {
-          afterLongPress = longPress.run;
+          if (longPress.end) longPress.run();
+          else afterLongPress = longPress.run;
           held(); // felt while still held
         }
       : onSelect
@@ -320,6 +327,7 @@ function itemPress(song: SongWithCategories, queue: SongWithCategories[], { menu
           }
         : () => showSongMenu(song, { queue, ...menu }),
     onPressOut: () => {
+      longPress?.end?.();
       afterLongPress?.();
       afterLongPress = null;
     },

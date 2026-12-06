@@ -18,6 +18,12 @@ export interface DragRow {
   style: object;
   /** For the handle: touching it starts the drag at once. */
   handle: GestureResponderHandlers;
+  /**
+   * For the row's own wrapper, which stays mounted in and out of arranging: after `hold(index)`
+   * (a long press on the song), the finger's first move takes the touch from the song's button
+   * and drags the row — one gesture from long press to new place.
+   */
+  hold: GestureResponderHandlers;
   dragging: boolean;
 }
 
@@ -35,6 +41,8 @@ class DragController {
   private to = -1;
   /** The row being dragged, until the new order is on screen. */
   held = -1;
+  /** The row a long press is holding: its first move starts the drag. */
+  pending = -1;
   rowH = 0;
   offset = 0;
   private startOffset = 0;
@@ -77,12 +85,18 @@ class DragController {
     this.setHeld(null);
   };
 
-  responder(index: number): PanResponderInstance {
+  /**
+   * The handle's (`viaHold` false): any touch on it. The row wrapper's (`viaHold` true): only a
+   * long-pressed row's first move, taken in the capture phase from the song's button, which
+   * gives it up.
+   */
+  responder(index: number, viaHold: boolean): PanResponderInstance {
     return PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
+      onStartShouldSetPanResponder: () => !viaHold,
       // Also once the finger moves (as the player's bar does): a touch that began while the row
       // under it was being replaced is still taken.
-      onMoveShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => !viaHold,
+      onMoveShouldSetPanResponderCapture: () => viaHold && this.pending === index,
       // Once held, the list may not take the gesture over to scroll.
       onPanResponderTerminationRequest: () => false,
       onPanResponderGrant: (e) => this.grab(index, e.nativeEvent.pageY),
@@ -101,6 +115,7 @@ class DragController {
 
   private grab(index: number, pageY: number) {
     diag('drag start', index, `of ${this.count}`, `row ${Math.round(this.rowH)}`);
+    this.pending = -1;
     this.from = this.to = this.held = index;
     this.gestureDy = 0;
     this.startOffset = this.offset;
@@ -174,7 +189,7 @@ export function useDragReorder<T>(count: number, orderKey: string, onMove: (from
   // The new order is on screen: every row back to its own place.
   useEffect(() => drag.settle(), [drag, orderKey]);
 
-  const responders = useMemo(() => Array.from({ length: count }, (_, i) => drag.responder(i)), [drag, count]);
+  const responders = useMemo(() => Array.from({ length: count }, (_, i) => [drag.responder(i, false), drag.responder(i, true)]), [drag, count]);
 
   // One stable cell component (a new one each render would remount every row mid-drag). It
   // draws the held row above the rows it passes — zIndex on the cell, not the row — and measures
@@ -187,7 +202,8 @@ export function useDragReorder<T>(count: number, orderKey: string, onMove: (from
             {...rest}
             onLayout={(e) => {
               onLayout?.(e);
-              if (!drag.rowH) drag.rowH = e.nativeEvent.layout.height;
+              // The rows as they are now (a song row and an arranging row differ in height).
+              if (index !== drag.held) drag.rowH = e.nativeEvent.layout.height;
             }}
             style={[style, drag.held === index ? { zIndex: 10, elevation: 10 } : null]}
           />
@@ -197,10 +213,12 @@ export function useDragReorder<T>(count: number, orderKey: string, onMove: (from
   );
 
   return {
-    /** Spread on the FlatList (wrapped in a View with `frameRef`). */
+    /**
+     * Spread on the FlatList (wrapped in a View with `frameRef`) in and out of arranging — its
+     * cells must not change under a held long press — with `scrollEnabled` off while arranging.
+     */
     listProps: {
       ref: listRef,
-      scrollEnabled: false,
       scrollEventThrottle: 16,
       onScroll: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
         drag.offset = e.nativeEvent.contentOffset.y;
@@ -212,11 +230,16 @@ export function useDragReorder<T>(count: number, orderKey: string, onMove: (from
       extraData: held,
     },
     frameRef,
+    /** A long press is holding this row: its first move drags it. `null`: the press ended. */
+    hold: (index: number | null) => {
+      drag.pending = index ?? -1;
+    },
     row: (index: number): DragRow => {
       const dragging = held?.from === index;
       return {
         dragging,
-        handle: responders[index]?.panHandlers ?? {},
+        handle: responders[index]?.[0].panHandlers ?? {},
+        hold: responders[index]?.[1].panHandlers ?? {},
         style: { transform: [{ translateY: dragging ? drag.dy : drag.shiftOf(index) }] },
       };
     },
