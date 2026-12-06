@@ -145,16 +145,12 @@ export function SongRow({ song, queue, showCategory = true, query, menu, select,
   /** Search text: matching words in the title are highlighted. */
   query?: string;
 } & SongItemMode) {
-  const c = useTheme();
-  const mine = usePlayState(song);
-  const active = mine !== 'other';
-  const playing = mine === 'playing';
+  const { c, mine, active, details } = useItem(song, showCategory);
   const catId = primaryCategoryId(song);
-  const details = rowDetails(song, showCategory, useAiConnected());
   return (
     <View>
       <Pressable
-        {...itemPress(song, queue, { menu, select, longPress }, playing)}
+        {...itemPress(song, queue, { menu, select, longPress }, mine === 'playing')}
         style={({ pressed }) => [
           styles.row,
           {
@@ -184,11 +180,8 @@ export function SongTile({ song, queue, size, menu, select, longPress }: {
   queue: SongWithCategories[];
   size: number;
 } & SongItemMode) {
-  const c = useTheme();
-  const mine = usePlayState(song);
-  const active = mine !== 'other';
+  const { c, mine, active, details } = useItem(song, true);
   const cat = getCategory(primaryCategoryId(song));
-  const details = rowDetails(song, true, useAiConnected());
   return (
     <View>
       <Pressable
@@ -251,6 +244,12 @@ function ItemLead({ song, select, mine, circle, icon, idle }: {
 /** This song's place in the player: only "is it the song, and is it playing" — not every position tick. */
 function usePlayState(song: SongWithCategories): 'other' | 'playing' | 'paused' {
   return usePlayerSelect((p) => (p.song?.id !== song.id ? 'other' : p.playing ? 'playing' : 'paused'));
+}
+
+/** What a row and a tile both show: the theme, its play state, its line of details. */
+function useItem(song: SongWithCategories, showCategory: boolean | 'all') {
+  const mine = usePlayState(song);
+  return { c: useTheme(), mine, active: mine !== 'other', details: rowDetails(song, showCategory, useAiConnected()) };
 }
 
 /**
