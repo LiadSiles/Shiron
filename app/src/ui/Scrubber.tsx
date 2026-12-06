@@ -10,12 +10,14 @@ import { useTheme } from './theme';
  * While dragging, the thumb grows and shows the target time; seeking happens on release,
  * so the song doesn't stutter through every point on the way.
  */
-export function Scrubber({ position, duration, onSeek, onGrab }: {
+export function Scrubber({ position, duration, onSeek, onGrab, section }: {
   position: number;
   duration: number;
   onSeek: (seconds: number) => void;
   /** The finger went down on the bar (a seek will follow when it lifts). */
   onGrab?: () => void;
+  /** A part gone over again and again: shaded on the bar (only its start while `to` is null). */
+  section?: { from: number; to: number | null } | null;
 }) {
   const c = useTheme();
   const width = useRef(0);
@@ -74,6 +76,20 @@ export function Scrubber({ position, duration, onSeek, onGrab }: {
         <View style={[styles.track, { backgroundColor: c.surfaceAlt }]}>
           <View style={[styles.fill, { width: `${fraction * 100}%`, backgroundColor: c.primary }]} />
         </View>
+        {section && duration > 0 ? (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.section,
+              {
+                left: `${(section.from / duration) * 100}%`,
+                width: section.to === null ? 3 : `${((section.to - section.from) / duration) * 100}%`,
+                borderColor: c.primary,
+                backgroundColor: c.primary + '33',
+              },
+            ]}
+          />
+        ) : null}
         <View
           pointerEvents="none"
           style={[
@@ -107,5 +123,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   thumbActive: { transform: [{ scale: 1.4 }] },
+  section: { position: 'absolute', top: 22 - 9, height: 18, borderRadius: 4, borderWidth: 1.5 },
   times: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 2 },
 });

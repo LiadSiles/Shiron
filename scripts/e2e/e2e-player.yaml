@@ -33,6 +33,32 @@ appId: app.shiron.gan
 - tapOn: "עצירה בסוף השיר"
 - assertVisible: "בלי חזרה"
 - takeScreenshot: ${VARIANT}-player
+# Practising an audio song (0.22.0): the speed goes round (slower first, back to normal), and
+# a section is marked with two taps a few seconds apart, shown on the bar, cleared with a third.
+- runFlow:
+    when:
+      visible: "מהירות רגילה"
+    commands:
+      - tapOn: "מהירות רגילה"
+      - assertVisible: "מהירות 0.75×"
+      - tapOn: "מהירות 0.75×"
+      - assertVisible: "מהירות 0.5×"
+      - tapOn: "מהירות 0.5×"
+      - tapOn: "מהירות 1.25×"
+      - assertVisible: "מהירות רגילה"
+      - runFlow:
+          when:
+            visible: "ניגון"
+          commands:
+            - tapOn: "ניגון"
+      - tapOn: "חזרה על קטע"
+      - assertVisible: "סימון סוף הקטע"
+      - runFlow: wait-4s.yaml
+      - tapOn: "סימון סוף הקטע"
+      - assertVisible: "קטע .*"
+      - takeScreenshot: ${VARIANT}-practice
+      - tapOn: "קטע .*"
+      - assertVisible: "חזרה על קטע"
 - runFlow: back.yaml
 - assertNotVisible: "מתנגן עכשיו"
 - repeat:

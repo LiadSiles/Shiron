@@ -289,6 +289,22 @@ the full player's "הבא" row says "הניגון ייעצר בסוף השיר" 
   (a lone song stops, no "list ended"); `e2e-stop.yaml` (inside the all-songs list: still the
   same song, stopped, play starts it again).
 
+## Practising: speed and a section (0.22.0)
+
+For teaching a song (owner): `core/practice.ts` holds the rules, `player.ts` applies them, the
+full player shows two chips under the bar (audio songs only — YouTube's player has its own).
+
+- **Speed** — 1 → 0.75 → 0.5 → 1.25 → 1 (slower first). `AudioPlaylist.playbackRate`: expo-audio
+  keeps it across tracks on both platforms (iOS `play(at: currentRate)`, Android ExoPlayer's
+  speed, the pitch kept by Sonic; iOS's default time-pitch algorithm keeps it too). Not
+  saved: every launch starts at normal speed, so a slow song is never a surprise next morning.
+- **Section** — "חזרה על קטע" marks its start at the current position, a second tap its end
+  (either way round; under 1 s waits for a real end), a third clears it; a section belongs to
+  one song and is ignored on any other. Kept 0.6 s off the song's end (the end would move the
+  list on). The jump back is the app's: `onStatus` (every 0.5 s) seeks to its start once the
+  time is within 0.25 s of its end — so it also works in the background and on the lock
+  screen, about a quarter second late at worst. The bar shades the section.
+
 ## Play counting
 
 A session tracks listened seconds from `playbackStatusUpdate` deltas (ignores jumps > 2 s,

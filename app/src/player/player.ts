@@ -6,6 +6,7 @@ import {
   setAudioModeAsync,
 } from 'expo-audio';
 import { AppState, Platform } from 'react-native';
+import { loopBack, marked, nextSpeed, Section, speedLabel } from '../core/practice';
 import { createStore } from '../core/store';
 import {
   afterEnd, audioAhead, backgroundSlots, foregroundSlots, nativeLoop, nextIndex, nextRepeat, passedOver, previousIndex, Queued,
@@ -41,10 +42,15 @@ interface PlayerState {
   /** The list played to its end and stopped on its last song: "play" plays that song again,
    *  "next" the list from the start (here and on the lock screen). */
   listEnded: boolean;
+  /** Playback speed of audio songs, the pitch kept (core/practice; 1 at each launch). */
+  rate: number;
+  /** The part she goes over again and again (core/practice; on its song only). */
+  section: Section | null;
 }
 
 const store = createStore<PlayerState>({
   song: null, queue: [], index: -1, playing: false, position: 0, duration: 0, repeat: 'off', error: null, listEnded: false,
+  rate: 1, section: null,
 });
 /** Always read fresh: async code runs across state changes. */
 const state = () => store.get();
@@ -128,6 +134,7 @@ async function ensurePlayer(): Promise<AudioPlaylist> {
     interruptionMode: 'doNotMix', // required for lock-screen controls
   });
   player = createAudioPlaylist({ updateInterval: 500, loop: 'none' });
+  player.playbackRate = state().rate;
   loopSet = 'none';
   player.addListener('playlistStatusUpdate', onStatus);
   player.addListener('trackChanged', ({ currentIndex }) => onNativeIndex(currentIndex));
@@ -276,6 +283,9 @@ function onStatus(status: AudioPlaylistStatus) {
   if (typeof status.currentTime === 'number' && Date.now() >= seekingUntil) patch.position = status.currentTime;
   if (status.duration) patch.duration = status.duration;
   set(patch);
+  // Going over a section: past its end, back to its start.
+  const back = status.playing && typeof status.currentTime === 'number' ? loopBack(state().section, state().song?.id, status.currentTime) : null;
+  if (back !== null && Date.now() >= seekingUntil) void seek(back);
   if (finished && loopSet === 'stop') {
     // Stop at the end of the song (0.17.0): the phone has already paused and gone back to this
     // song's start, whichever song of the list it was. Nothing to load; play starts it again.
@@ -621,6 +631,27 @@ export function cycleRepeat() {
   // Redraw Android's repeat button (its look comes from the options).
   const shown = lockScreenSong();
   if (Platform.OS === 'android' && player && shown && (standby || !isYoutube(state().song))) showOnLockScreen(player, shown, repeat);
+}
+
+/** "מהירות": the next speed (core/practice), said in a toast. Audio songs only. */
+export function cycleSpeed() {
+  const rate = nextSpeed(state().rate);
+  set({ rate });
+  if (player) player.playbackRate = rate;
+  diag('speed', rate);
+  toast(rate === 1 ? 'מהירות רגילה' : `מהירות ${speedLabel(rate)}`, 'info');
+}
+
+/** "חזרה על קטע" at the current position: start, end, then off (core/practice → marked). */
+export function markSection() {
+  const { song, position, duration, section } = state();
+  if (!song) return;
+  const next = marked(section, song.id, position, duration);
+  set({ section: next });
+  toast(
+    !next ? 'החזרה על הקטע הופסקה' : next.to === null ? (next === section ? 'הקטע קצר מדי. הקישי שוב בסוף הקטע' : 'תחילת הקטע סומנה. הקישי שוב בסופו') : 'הקטע יתנגן שוב ושוב',
+    'info',
+  );
 }
 
 export async function seek(seconds: number, grabbedAt = parks) {

@@ -4,10 +4,12 @@ import { Linking, Platform, Pressable, ScrollView, StyleSheet, View, ViewInstanc
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getCategory, primaryCategoryId, UNSORTED_ID } from '../core/categories';
 import { nextRepeat } from '../core/queue';
-import { cycleRepeat, next, parkCount, previous, seek, togglePlay, upNext, usePlayer } from '../player/player';
+import { sectionOf, speedLabel } from '../core/practice';
+import { formatTime } from '../core/time';
+import { cycleRepeat, cycleSpeed, markSection, next, parkCount, previous, seek, togglePlay, upNext, usePlayer } from '../player/player';
 import { setPlayerScreenOpen, youtubeView } from '../player/screens';
 import { Button, CategoryBadge, T } from '../ui/components';
-import { Icon } from '../ui/Icon';
+import { Icon, IconName } from '../ui/Icon';
 import { toast } from '../ui/toast';
 import { PlayPauseIcon, SkipIcon } from '../ui/icons';
 import { Scrubber } from '../ui/Scrubber';
@@ -84,6 +86,7 @@ export default function PlayerScreen() {
   const cat = getCategory(catId);
 
   const isYoutube = p.song.kind === 'youtube' && !!p.song.youtubeId;
+  const section = sectionOf(p.section, p.song.id);
   return (
     <View style={{ flex: 1 }}>
     {isYoutube ? <YouTubeSlot /> : null}
@@ -101,8 +104,28 @@ export default function PlayerScreen() {
       ) : null}
 
       <View style={{ marginTop: space.l }}>
-        <Scrubber position={p.position} duration={p.duration} onGrab={grab} onSeek={seekFromBar} />
+        <Scrubber position={p.position} duration={p.duration} onGrab={grab} onSeek={seekFromBar} section={section} />
       </View>
+      {/* Practising (0.22.0): slower, and one part again and again. The phone's own player
+          speeds and loops audio only; YouTube's has its own settings. */}
+      {isYoutube ? null : (
+        <View style={styles.practice}>
+          <Chip
+            icon="speedometer-outline"
+            label={`מהירות ${speedLabel(p.rate)}`}
+            on={p.rate !== 1}
+            hint="מחליף בין רגילה, איטית, איטית מאוד ומהירה"
+            onPress={cycleSpeed}
+          />
+          <Chip
+            icon={section?.to != null ? 'close-circle' : section ? 'flag-outline' : 'sync'}
+            label={section?.to != null ? `קטע ${formatTime(section.from)}–${formatTime(section.to)}` : section ? 'סימון סוף הקטע' : 'חזרה על קטע'}
+            on={!!section}
+            hint={section?.to != null ? 'הקשה מפסיקה את החזרה על הקטע' : 'הקשה בתחילת הקטע ושוב בסופו'}
+            onPress={markSection}
+          />
+        </View>
+      )}
 
       {/* Media controls are not mirrored in RTL: previous on the left, next on the right. */}
       <View style={styles.controls}>
@@ -276,7 +299,27 @@ function upNextLabel(title: string, queued: boolean, waiting: number): string {
   return waiting > 1 ? `הבא: ${title}, בתור, ועוד ${waiting - 1} בתור` : `הבא: ${title}, בתור`;
 }
 
+/** A small rounded button under the bar; `on` in the accent colour while it changes playing. */
+function Chip({ icon, label, on, hint, onPress }: { icon: IconName; label: string; on: boolean; hint: string; onPress: () => void }) {
+  const c = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      hitSlop={4}
+      style={({ pressed }) => [styles.chip, { backgroundColor: on ? c.primarySoft : pressed ? c.surfaceAlt : 'transparent', borderColor: on ? c.primary : c.line }]}
+    >
+      <Icon name={icon} size={18} color={on ? c.primary : c.inkSoft} />
+      <T weight="medium" size={14} style={{ color: on ? c.primary : c.ink }}>{label}</T>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  practice: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: space.s, marginTop: space.s },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 40, paddingHorizontal: space.m, borderRadius: 20, borderWidth: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { padding: space.xl, paddingBottom: 60, gap: space.s },
   art: { alignSelf: 'center', width: 240, height: 240, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: space.l, ...cardShadow },
