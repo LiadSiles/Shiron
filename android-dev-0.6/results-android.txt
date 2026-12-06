@@ -6,5 +6,3 @@ PASS android-add-gan-party add-android.yaml
 PASS android-add-boker-tov add-android.yaml
 PASS android e2e-import.yaml
 FAIL(must) android e2e-player.yaml
-PASS android e2e-song.yaml
-PASS android e2e-background.yaml
