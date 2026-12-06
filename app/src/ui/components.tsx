@@ -408,3 +408,6 @@ const styles = StyleSheet.create({
   emptyIcon: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
   empty: { alignItems: 'center', gap: space.m, paddingVertical: space.xxl, paddingHorizontal: space.xl },
 });
+/** A song row's box and title line, shared with the rows she checks (`ChoiceRow`). */
+export const rowStyles = { row: styles.row, titleLine: styles.titleLine };
+

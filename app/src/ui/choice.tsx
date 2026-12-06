@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Button, T } from './components';
+import { Button, rowStyles, T } from './components';
 import { IconName } from './Icon';
-import { radius, space, useTheme } from './theme';
+import { space, useTheme } from './theme';
 
 /**
  * A row she checks or unchecks: something to recognise it by (`lead`), a title and a line under
@@ -25,13 +25,13 @@ export function ChoiceRow({ checked, onPress, lead, title, marks, subtitle, mark
       accessibilityState={{ checked }}
       accessibilityLabel={title}
       style={({ pressed }) => [
-        styles.row,
+        rowStyles.row,
         { backgroundColor: checked ? c.primarySoft : pressed ? c.surfaceAlt : c.surface, borderColor: checked ? c.primary : c.line },
       ]}
     >
       {lead}
       <View style={{ flex: 1 }}>
-        <View style={styles.titleLine}>
+        <View style={rowStyles.titleLine}>
           <T weight="medium" size={17} numberOfLines={1} style={{ flexShrink: 1 }}>{title}</T>
           {marks}
         </View>
@@ -60,16 +60,5 @@ export function ConfirmBar({ note, label, icon = 'checkmark', onPress, disabled 
 }
 
 const styles = StyleSheet.create({
-  titleLine: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.m,
-    padding: space.m,
-    minHeight: 64,
-    borderRadius: radius.m,
-    borderWidth: 1,
-    marginBottom: space.s,
-  },
   bar: { flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.l, borderTopWidth: StyleSheet.hairlineWidth },
 });
