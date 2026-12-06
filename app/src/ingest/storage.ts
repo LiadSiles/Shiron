@@ -22,15 +22,16 @@ export function resolveStored(stored: string): File {
 }
 
 /**
- * Files in songs/ no song points to, over an hour old (an import may be writing a newer one):
- * left by a cut or a conversion while the player had the old file loaded (0.22.0).
+ * Files in songs/ that nothing uses — no song points to them and the player hasn't loaded them —
+ * over an hour old (an import may be writing a newer one): left by a cut or a conversion while
+ * the player had the old file loaded (0.22.0).
  */
-export function removeOrphanFiles(songs: { originalUri: string | null; playableUri: string | null; fullUri: string | null }[]): number {
-  const used = new Set(songs.flatMap((s) => [s.originalUri, s.playableUri, s.fullUri]).filter((u): u is string => !!u).map((u) => resolveStored(u).uri));
+export function removeOrphanFiles(used: (string | null)[]): number {
+  const keep = new Set(used.filter((u): u is string => !!u).map((u) => resolveStored(u).uri));
   const hourAgo = Date.now() - 3600_000;
   let removed = 0;
   for (const f of songsDir().list()) {
-    if (f instanceof File && !used.has(f.uri) && (f.modificationTime ?? Date.now()) < hourAgo) {
+    if (f instanceof File && !keep.has(f.uri) && (f.modificationTime ?? Date.now()) < hourAgo) {
       deleteStored(f.uri);
       removed += 1;
     }

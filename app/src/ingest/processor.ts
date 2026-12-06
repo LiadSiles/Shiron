@@ -15,7 +15,7 @@ import {
   songsWithoutFingerprint, updateSong,
 } from '../db/repo';
 import { diag } from '../diag/log';
-import { isQueued } from '../player/player';
+import { filesInUse, isQueued } from '../player/player';
 import { toast } from '../ui/toast';
 import { deleteStored, removeOrphanFiles, resolveStored, songsDir, toStoredPath } from './storage';
 
@@ -163,7 +163,8 @@ async function convertNew() {
       await updateSong(song.id, { originalUri: null });
     }
   }
-  const orphans = removeOrphanFiles(await listSongs());
+  const files = (await listSongs()).flatMap((s) => [s.originalUri, s.playableUri, s.fullUri]);
+  const orphans = removeOrphanFiles([...files, ...filesInUse()]);
   if (orphans) diag('orphan files removed', orphans);
   await fingerprintOlderSongs();
 }

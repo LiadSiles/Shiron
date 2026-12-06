@@ -708,13 +708,28 @@ export function upNext(): QueueSong[] {
 }
 
 /** The native player's source for the song at this queue position. */
-const sourceAt = (i: number) => ({ uri: resolveStored(state().queue[i].playableUri!).uri });
+function sourceAt(i: number) {
+  const stored = state().queue[i].playableUri!;
+  loaded.add(stored);
+  return { uri: resolveStored(stored).uri };
+}
+
+/**
+ * Files handed to the native player since it was last cleared. The queue's songs are refreshed
+ * from the library (a cut gives the song a new file) while the native list still reads the file
+ * it was given: those files must stay until the player lets go of them.
+ */
+const loaded = new Set<string>();
+
+/** Every file the player may read: the queue's, and those already loaded (the orphan sweep keeps them). */
+export const filesInUse = (): string[] => [...state().queue.map((s) => s.playableUri).filter((u): u is string => !!u), ...loaded];
 
 /** Loads these queue positions into the native player, in order, standing on queue position `at`. */
 function loadNative(p: AudioPlaylist, positions: number[], at: number) {
   slots = positions;
   expectIndex = positions.indexOf(at);
   p.clear();
+  loaded.clear();
   for (const i of positions) p.add(sourceAt(i));
   p.skipTo(expectIndex);
 }
@@ -769,6 +784,7 @@ async function clearIfCurrent(songId: string) {
     player.clearLockScreenControls();
     player.clear();
   }
+  loaded.clear();
   slots = null;
   standby = false;
   resumeYoutube = false;

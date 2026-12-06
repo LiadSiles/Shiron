@@ -139,7 +139,10 @@ the song's `playableUri`; the whole recording stays as `fullUri`, and `cut` (DB 
 `from`, `to`, `full` in seconds of the whole) says which part is kept. Cutting again starts from
 the whole recording; "החזרת השיר המלא" makes it the song again. The fingerprint stays the whole
 recording's. A file the player has loaded isn't deleted under it: `removeOrphanFiles` (after
-each conversion pass) removes files in `songs/` no song points to, once over an hour old.
+each conversion pass) removes files in `songs/` that no song points to and the player hasn't
+loaded (`player.filesInUse`), once over an hour old. The player's own record matters: the queue
+refreshes the current song from the library, so after a cut the queue names the new file while
+the native list still reads the old one (until 0.22.1 a sweep could delete it under the player).
 
 ## Telling a song she already has by its sound (0.22.0)
 
