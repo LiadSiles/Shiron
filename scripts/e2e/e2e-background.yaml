@@ -50,6 +50,13 @@ appId: app.shiron.gan
 - assertNotVisible: "מתנגן: שיר מיוטיוב.*"
 - assertNotVisible: "סגירת הסרטון"
 - takeScreenshot: ${VARIANT}-bg-next
+# Pause: with repeat on and 40-second songs, the list came round to the video while in
+# Settings, and the player opened over it to show the video (CI, 0.22.0).
+- runFlow:
+    when:
+      visible: "השהיה"
+    commands:
+      - tapOn: "השהיה"
 # The video was paused as she left — the technical log says so (Settings → יומן טכני). Back only
 # if the tabs aren't showing: on Android, back from a tab left the app (CI, 0.18.0).
 - runFlow:

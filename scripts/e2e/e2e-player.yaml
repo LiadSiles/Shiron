@@ -57,6 +57,9 @@ appId: app.shiron.gan
       - tapOn: "שיר קודם / לתחילת השיר"
       - tapOn: "חזרה על קטע"
       - assertVisible: "סימון סוף הקטע"
+      # A section under a second waits for a real end: let the song move on first (back to
+      # back, the slow emulator's position hadn't moved — CI, 0.22.0).
+      - runFlow: wait-4s.yaml
       - tapOn: "סימון סוף הקטע"
       - assertVisible: "קטע .*"
       - takeScreenshot: ${VARIANT}-practice
