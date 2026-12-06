@@ -1,6 +1,1 @@
-06/12 08:14:39 background task unavailable · 1
-06/12 08:16:16 share received · type text · 0 files · 
-06/12 08:16:17 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
-→ Caused by: A required entitlement isn't present.
-06/12 08:16:17 naming stopped · ERR_KEY_CHAIN: Calling the 'getValueWithKeyAsync' function has failed
-→ Caused by: A required entitlement isn't present.
+06/12 08:46:23 background task unavailable · 1
