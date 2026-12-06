@@ -6,7 +6,7 @@ import {
   setAudioModeAsync,
 } from 'expo-audio';
 import { AppState, Platform } from 'react-native';
-import { loopBack, marked, nextSpeed, Section, speedLabel } from '../core/practice';
+import { loopBack, marked, nextSpeed, Section, sectionOf, speedLabel } from '../core/practice';
 import { createStore } from '../core/store';
 import {
   afterEnd, audioAhead, backgroundSlots, foregroundSlots, nativeLoop, nextIndex, nextRepeat, passedOver, previousIndex, Queued,
@@ -201,7 +201,8 @@ function adoptStandby(nativeIndex: number) {
 
 /** The state of a song becoming the current one, from its start. */
 function becomesCurrent(song: SongWithCategories, index: number): Partial<PlayerState> {
-  return { song, index, position: 0, duration: song.durationSec ?? 0, error: null };
+  // A section marked on another song is over (coming back to that song doesn't bring it back).
+  return { song, index, position: 0, duration: song.durationSec ?? 0, error: null, section: sectionOf(state().section, song.id) };
 }
 
 /** Show another audio song of the loaded run as current. */
@@ -390,18 +391,7 @@ export async function playSong(song: SongWithCategories, queue: SongWithCategori
 }
 
 /** Make queue[index] the current song: native playlist for audio, the YouTube player otherwise. */
-/**
- * She moves to another song: a section marked on this one is over (coming back to it later
- * doesn't loop it again). Only her moves — the native list's own reports can name another song
- * for a moment (Android, around a seek: CI 0.22.1), which must not drop it.
- */
-function leaveSection(target: number) {
-  const section = state().section;
-  if (section && state().queue[target]?.id !== section.songId) set({ section: null });
-}
-
 async function startAt(target: number) {
-  leaveSection(target);
   // Up-next songs already played leave the queue as she moves on (core/queue → withoutPlayedOnce).
   const kept = withoutPlayedOnce(state().queue, state().index, target);
   let index = target;
@@ -603,7 +593,6 @@ export async function playOrToggle(song: SongWithCategories, queue: SongWithCate
 
 /** Inside the loaded songs the native playlist moves (gapless, notification in sync); else restart. */
 async function go(target: number) {
-  leaveSection(target);
   const slot = slots?.indexOf(target) ?? -1;
   if (player && slot >= 0 && !standby && !ended && !state().listEnded && !isYoutube(state().song)) {
     expectIndex = slot;
