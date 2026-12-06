@@ -63,6 +63,7 @@ appId: app.shiron.gan
           retryTapIfNoChange: false
       - assertVisible: "סימון סוף הקטע"
       - tapOn: "שיר קודם / לתחילת השיר"
+      - takeScreenshot: ${VARIANT}-practice-back
       - tapOn:
           text: "סימון סוף הקטע"
           retryTapIfNoChange: false
