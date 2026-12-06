@@ -1,3 +1,5 @@
+import type { Cut } from './cut';
+
 export type SongKind = 'audio' | 'youtube';
 
 /**
@@ -39,6 +41,9 @@ export interface Song {
   status: SongStatus;
   error: string | null;
   pinnedAt: number | null;
+  /** Cut by hand (core/cut): the part kept; the whole recording is `fullUri` meanwhile. */
+  cut: Cut | null;
+  fullUri: string | null;
   createdAt: number;
   updatedAt: number;
 }

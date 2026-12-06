@@ -12,7 +12,7 @@ import { applyCategoryCustomizations } from '../core/categories';
 import { getSetting, getSong, listCategoryCustomizations, listSongs, setCategories, setSetting, updateSong } from '../db/repo';
 import { diag } from '../diag/log';
 import { isQueued } from '../player/player';
-import { deleteStored, resolveStored, songsDir, toStoredPath } from './storage';
+import { deleteStored, removeOrphanFiles, resolveStored, songsDir, toStoredPath } from './storage';
 
 /**
  * Two lanes, each one song at a time, oldest first:
@@ -158,6 +158,8 @@ async function convertNew() {
       await updateSong(song.id, { originalUri: null });
     }
   }
+  const orphans = removeOrphanFiles(await listSongs());
+  if (orphans) diag('orphan files removed', orphans);
 }
 
 async function convert(song: Song) {

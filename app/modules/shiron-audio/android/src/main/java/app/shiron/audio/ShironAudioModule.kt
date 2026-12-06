@@ -31,6 +31,17 @@ class ShironAudioModule : Module() {
       }
     }
 
+    // One part of a converted song she keeps, without re-encoding (AudioSplitter.cut).
+    AsyncFunction("cutAsync") { inputUri: String, outputUri: String, fromSec: Double, toSec: Double ->
+      val output = fileOf(outputUri)
+      try {
+        AudioSplitter.cut(fileOf(inputUri), output, fromSec, toSec)
+      } catch (e: Exception) {
+        output.delete()
+        throw audioError(e)
+      }
+    }
+
     // Keep saving/processing alive in the background (WorkService); the JS side calls these when
     // the processing queue starts and when it is empty again.
     Function("startBackgroundWork") { text: String ->

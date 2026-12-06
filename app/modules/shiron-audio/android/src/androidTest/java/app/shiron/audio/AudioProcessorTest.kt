@@ -82,20 +82,30 @@ class AudioProcessorTest {
     assertEquals(true, out.exists())
   }
 
+  @Test fun cutKeepsTheRangeAsked() {
+    val song = File(dir, "cut-song.m4a")
+    AudioProcessor.process(copy("song.mp3"), song)
+    val out = File(dir, "cut-part.m4a")
+    AudioSplitter.cut(song, out, 0.5, 1.5)
+    val length = durationSec(out)
+    Log.i("ShironAudioTest", "cut 0.5–1.5 s: $length s")
+    assertEquals(1.0, length, 0.1)
+  }
+
   @Test fun splitPartsCoverTheWholeSong() {
     val song = File(dir, "split-song.m4a")
     val r = AudioProcessor.process(copy("song.mp3"), song)
     val parts = AudioSplitter.split(song, File(dir, "split-parts"), 1.0)
-    val lengths = parts.map { part ->
-      MediaExtractor().run {
-        setDataSource(part.path)
-        val us = getTrackFormat(0).getLong(MediaFormat.KEY_DURATION)
-        release()
-        us / 1_000_000.0
-      }
-    }
+    val lengths = parts.map { durationSec(it) }
     Log.i("ShironAudioTest", "split ${r.durationSec} s into $lengths")
     assertEquals(3, parts.size)
     assertEquals(r.durationSec, lengths.sum(), 0.15)
+  }
+
+  private fun durationSec(file: File): Double = MediaExtractor().run {
+    setDataSource(file.path)
+    val us = getTrackFormat(0).getLong(MediaFormat.KEY_DURATION)
+    release()
+    us / 1_000_000.0
   }
 }

@@ -16,6 +16,7 @@ export type AudioErrorCode = 'UNSUPPORTED' | 'NO_AUDIO' | 'TOO_LONG' | 'CORRUPT'
 interface NativeModule {
   processAsync(inputUri: string, outputUri: string): Promise<ProcessedAudio>;
   splitAsync(inputUri: string, outputDirUri: string, chunkSec: number): Promise<string[]>;
+  cutAsync(inputUri: string, outputUri: string, fromSec: number, toSec: number): Promise<void>;
   startBackgroundWork(text: string): void;
   stopBackgroundWork(): void;
   appGroupStatus?(): AppGroupStatus;
@@ -41,6 +42,11 @@ export function processAudio(inputUri: string, outputUri: string): Promise<Proce
  */
 export function splitAudio(inputUri: string, outputDirUri: string, chunkSec: number): Promise<string[]> {
   return native.splitAsync(inputUri, outputDirUri, chunkSec);
+}
+
+/** `fromSec`…`toSec` of a converted song (.m4a) into `outputUri`, without re-encoding. */
+export function cutAudio(inputUri: string, outputUri: string, fromSec: number, toSec: number): Promise<void> {
+  return native.cutAsync(inputUri, outputUri, fromSec, toSec);
 }
 
 /**

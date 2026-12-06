@@ -1,14 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet } from 'react-native';
 import { statusLabel, T } from '../../../ui/components';
+import { CutEditor } from '../../../ui/CutEditor';
 import { CategoryPicker, EditableTitle, Lyrics, SongHeader, SongTools, useSong } from '../../../ui/songParts';
 import { space, useTheme } from '../../../ui/theme';
 import { useAiConnected } from '../../../ui/useAiConnected';
 
 /**
  * Editing a song — one screen, from the player's "עריכה" or a song's ⋮: its name, its categories,
- * its words, and last transcribe again and delete (each asked first). Adding to a list, sharing
- * and pinning are on the player and the ⋮ menu.
+ * its words, its start and end (cut by hand), and last transcribe again and delete (each asked
+ * first). Adding to a list, sharing and pinning are on the player and the ⋮ menu.
  */
 export default function SongEditScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -26,6 +27,7 @@ export default function SongEditScreen() {
       </SongHeader>
       <CategoryPicker song={song} />
       <Lyrics song={song} editable />
+      {song.kind === 'audio' && song.audioState === 'done' ? <CutEditor song={song} /> : null}
       <SongTools song={song} onDeleted={() => router.back()} />
     </ScrollView>
   );

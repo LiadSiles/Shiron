@@ -1,4 +1,5 @@
-# A song's edit screen: rename (kept after the app restarts), its categories' drop-down; delete.
+# A song's edit screen: rename (kept after the app restarts), its categories' drop-down, a cut
+# by hand and undone; delete.
 appId: app.shiron.gan
 ---
 - runFlow: dismiss.yaml
@@ -35,6 +36,24 @@ appId: app.shiron.gan
 - tapOn: "סגירה"
 - assertNotVisible: "קטגוריה חדשה"
 - takeScreenshot: ${VARIANT}-song-edited
+# Cutting its start by hand (0.22.0): the start handle dragged in, saved, then the whole song
+# brought back.
+- scrollUntilVisible:
+    element:
+      text: "שמירת החיתוך"
+- swipe:
+    from: "תחילת השיר"
+    direction: RIGHT
+    duration: 800
+- tapOn: "שמירת החיתוך"
+- extendedWaitUntil:
+    visible: "השיר נחתך.*"
+    timeout: 10000
+- takeScreenshot: ${VARIANT}-song-cut
+- tapOn: "החזרת השיר המלא"
+- extendedWaitUntil:
+    visible: "השיר המלא חזר"
+    timeout: 10000
 - stopApp
 - launchApp
 - tapOn: ספרייה

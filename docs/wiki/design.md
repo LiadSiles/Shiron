@@ -158,6 +158,9 @@ The owner asked for a professional pass over the UI. What changed, and why:
   "עריכה") is the one place to change a song: its name (tap it — a pencil beside it), the categories as a drop-down (closed: the ones it is in; open: only the
   categories the library tab shows — the empty built-in ones aren't offered — checked or not,
   "קטגוריה חדשה" and "סגירה"), the words with a small pencil at the heading's end (her left),
+  **חיתוך השיר** for audio songs (0.22.0, `ui/CutEditor.tsx`: two handles over the whole
+  recording, "האזנה להתחלה" / "האזנה לסוף" play 4 s there through a player of their own while
+  the app's pauses, "שמירת החיתוך", "החזרת השיר המלא" — see ingest.md),
   and last תמלול מחדש and מחיקה, each asked first (yes / no). **פרטים** (`app/song/[id]/details`,
   also ⋮ → "פרטים") shows what the app knows: summary, length in minutes and seconds, states,
   files, dates. "מקור" (file name, the message it came with) was dropped; the old page's

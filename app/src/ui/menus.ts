@@ -178,7 +178,7 @@ export function confirmDeleteSongs(songs: SongWithCategories[], onDone?: () => v
               await forgetSong(s.id);
               // Its files as they are now: a conversion may have finished since this list was read.
               const now = (await getSong(s.id)) ?? s;
-              deleteStored(now.originalUri, now.playableUri);
+              deleteStored(now.originalUri, now.playableUri, now.fullUri);
               await deleteSong(s.id);
             } catch (e) {
               failed += 1;

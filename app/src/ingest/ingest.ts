@@ -22,7 +22,8 @@ function newSong(partial: Partial<Song> & Pick<Song, 'id' | 'kind' | 'title'>): 
   return {
     titleSource: 'file', lyrics: null, summary: null, keywords: [], originalUri: null,
     playableUri: null, youtubeId: null, sourceName: null, contextText: null, sha256: null,
-    durationSec: null, audioState: 'raw', status: 'pending', error: null, pinnedAt: null, createdAt: now, updatedAt: now,
+    durationSec: null, audioState: 'raw', status: 'pending', error: null, pinnedAt: null, cut: null, fullUri: null,
+    createdAt: now, updatedAt: now,
     ...partial,
   };
 }

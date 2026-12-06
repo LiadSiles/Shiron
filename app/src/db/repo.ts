@@ -22,6 +22,8 @@ interface SongRow {
   status: string;
   error: string | null;
   pinned_at: number | null;
+  cut: string | null;
+  full_uri: string | null;
   created_at: number;
   updated_at: number;
 }
@@ -53,9 +55,21 @@ function fromRow(r: SongRow): Song {
     status: r.status as SongStatus,
     error: r.error,
     pinnedAt: r.pinned_at,
+    cut: parsedCut(r.cut),
+    fullUri: r.full_uri,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
+}
+
+function parsedCut(raw: string | null): Song['cut'] {
+  if (!raw) return null;
+  try {
+    const c = JSON.parse(raw) as Song['cut'];
+    return c && typeof c.from === 'number' && typeof c.to === 'number' && typeof c.full === 'number' ? c : null;
+  } catch {
+    return null;
+  }
 }
 
 const COLUMN: Record<keyof Song, string> = {
@@ -63,11 +77,12 @@ const COLUMN: Record<keyof Song, string> = {
   summary: 'summary', keywords: 'keywords', originalUri: 'original_uri', playableUri: 'playable_uri',
   youtubeId: 'youtube_id', sourceName: 'source_name', contextText: 'context_text', sha256: 'sha256',
   durationSec: 'duration_sec', audioState: 'audio_state', status: 'status', error: 'error', pinnedAt: 'pinned_at',
-  createdAt: 'created_at', updatedAt: 'updated_at',
+  cut: 'cut', fullUri: 'full_uri', createdAt: 'created_at', updatedAt: 'updated_at',
 };
 
 function toDbValue(key: keyof Song, value: unknown): string | number | null {
   if (key === 'keywords') return JSON.stringify(value ?? []);
+  if (key === 'cut') return value ? JSON.stringify(value) : null;
   if (value === undefined) return null;
   return value as string | number | null;
 }

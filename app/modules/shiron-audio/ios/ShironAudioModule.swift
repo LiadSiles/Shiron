@@ -51,6 +51,17 @@ public class ShironAudioModule: Module {
       }
     }
 
+    // One part of a converted song she keeps, without re-encoding (AudioSplitter.cut).
+    AsyncFunction("cutAsync") { (inputUri: String, outputUri: String, fromSec: Double, toSec: Double) in
+      let (input, output) = try Self.fileURLs(inputUri, outputUri)
+      do {
+        try AudioSplitter.cut(input: input, output: output, from: fromSec, to: toSec)
+      } catch {
+        try? FileManager.default.removeItem(at: output)
+        throw Self.audioError(error)
+      }
+    }
+
     Function("startBackgroundWork") { (_: String) in
       DispatchQueue.main.async { self.beginBackgroundTime() }
     }

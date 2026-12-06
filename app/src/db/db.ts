@@ -110,6 +110,12 @@ const MIGRATIONS: Migration[] = [
       if (cleaned !== lyrics) await db.runAsync('UPDATE songs SET lyrics = ? WHERE id = ?', cleaned, id);
     }
   },
+  // v9 — a song's start and end cut by hand (0.22.0, core/cut): the part kept (JSON), and the
+  // whole recording kept beside it so the cut can be moved or undone.
+  `
+  ALTER TABLE songs ADD COLUMN cut TEXT;
+  ALTER TABLE songs ADD COLUMN full_uri TEXT;
+  `,
 ];
 
 async function migrate(db: SQLite.SQLiteDatabase) {

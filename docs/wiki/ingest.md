@@ -128,3 +128,15 @@ stop a backgrounded app within seconds, so:
 - And always: everything resumes when she opens the app.
 
 Untested on devices so far.
+
+## Cutting a song by hand (0.22.0)
+
+`core/cut.ts` (rules, tested), `ingest/cut.ts` (files), `ui/CutEditor.tsx` (the edit screen).
+The kept part is cut from the whole recording **without re-encoding** (native `cutAudio`, the
+same passthrough as the transcription parts: `AVAssetExportSession` on iOS, `MediaExtractor` →
+`MediaMuxer` on Android, frame-accurate for AAC) into `songs/<id>-cut-<time>.m4a`, which becomes
+the song's `playableUri`; the whole recording stays as `fullUri`, and `cut` (DB v9, JSON:
+`from`, `to`, `full` in seconds of the whole) says which part is kept. Cutting again starts from
+the whole recording; "החזרת השיר המלא" makes it the song again. The fingerprint stays the whole
+recording's. A file the player has loaded isn't deleted under it: `removeOrphanFiles` (after
+each conversion pass) removes files in `songs/` no song points to, once over an hour old.
