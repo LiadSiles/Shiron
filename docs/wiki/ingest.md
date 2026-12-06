@@ -147,7 +147,7 @@ The hash (above) catches only the same file again. A recording compressed again 
 second pass, an mp3 of a voice note — has other bytes. So the phone also makes each
 recording's **acoustic fingerprint** while decoding it (`Fingerprinter.swift` / `.kt`, the
 same steps on both, tested on both with a generated tune: after AAC the best line-up differs
-in < 12% of bits, another tune > 30%): at 11 025 Hz, frames of 4096 samples every 1365 (~8 a
+in < 12% of bits — 0% seen — while another tune on the same scale, sound and beat differs in ~30%): at 11 025 Hz, frames of 4096 samples every 1365 (~8 a
 second), FFT → the power of the 12 pitch classes (55–3520 Hz, octaves folded) and 8 bands
 (100–4000 Hz); each frame's 32-bit code compares it with the three before (a pitch class grew,
 one is louder than the next one up, a band grew), 0 for silence. Stored per song in the

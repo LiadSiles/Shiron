@@ -46,14 +46,17 @@ appId: app.shiron.gan
       - tapOn: "מהירות 0.5×"
       - tapOn: "מהירות 1.25×"
       - assertVisible: "מהירות רגילה"
+      # Playing from its start, the end tapped right after (Maestro's taps are seconds apart):
+      # with a wait between, the slow emulator's song ended — and the section with it — before
+      # the second tap (CI).
       - runFlow:
           when:
             visible: "ניגון"
           commands:
             - tapOn: "ניגון"
+      - tapOn: "שיר קודם / לתחילת השיר"
       - tapOn: "חזרה על קטע"
       - assertVisible: "סימון סוף הקטע"
-      - runFlow: wait-4s.yaml
       - tapOn: "סימון סוף הקטע"
       - assertVisible: "קטע .*"
       - takeScreenshot: ${VARIANT}-practice

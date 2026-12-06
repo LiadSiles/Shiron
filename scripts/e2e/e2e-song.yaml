@@ -41,8 +41,9 @@ appId: app.shiron.gan
 - scrollUntilVisible:
     element:
       text: "שמירת החיתוך"
+# Android reads the handle with its value ("תחילת השיר, 0:00").
 - swipe:
-    from: "תחילת השיר"
+    from: "תחילת השיר.*"
     direction: RIGHT
     duration: 800
 - tapOn: "שמירת החיתוך"
