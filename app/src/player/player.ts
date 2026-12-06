@@ -649,6 +649,7 @@ export function markSection() {
   if (!song) return;
   const next = marked(section, song.id, position, duration);
   set({ section: next });
+  diag('section', song.title, next ? `${position.toFixed(1)} → ${next.from.toFixed(1)}–${next.to?.toFixed(1) ?? '?'}` : 'off');
   toast(
     !next ? 'החזרה על הקטע הופסקה' : next.to === null ? (next === section ? 'הקטע קצר מדי. הקישי שוב בסוף הקטע' : 'תחילת הקטע סומנה. הקישי שוב בסופו') : 'הקטע יתנגן שוב ושוב',
     'info',
