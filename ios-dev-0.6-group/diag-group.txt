@@ -1,35 +1,17 @@
-06/12 15:55:55 background task unavailable · 1
-06/12 15:58:24 share received · type text · 0 files · 
-06/12 15:58:24 share received · type file · 7 files · boker-tov.mp3 (audio/mpeg) file:///Users/runner/Library/Developer/CoreSimulat, voice-whatsapp.opus (audio/ogg) file:///Users/runner/Library/Developer/CoreSimulat, old-song.wma (audio/x-ms-wma) file:///Users/runner/Library/Developer/CoreSimulat, gan-party.mpg (video/mpeg) file:///Users/runner/Library/Developer/CoreSimulat, boker-tov.mp3 (audio/mpeg) file:///Users/runner/Library/Developer/CoreSimulat, broken.mp3 (audio/mpeg) file:///Users/runner/Library/Developer/CoreSimulat, notes.txt (text/plain) file:///Users/runner/Library/Developer/CoreSimulat
-06/12 15:58:24 import · boker-tov.mp3 · 313 KB · from file:///Users/runner/Library/Developer/CoreSimulator/Devices
-06/12 15:58:24 import · voice-whatsapp.opus · 255 KB · from file:///Users/runner/Library/Developer/CoreSimulator/Devices
-06/12 15:58:24 import · old-song.wma · 676 KB · from file:///Users/runner/Library/Developer/CoreSimulator/Devices
-06/12 15:58:25 import · gan-party.mpg · 1966 KB · from file:///Users/runner/Library/Developer/CoreSimulator/Devices
-06/12 15:58:25 import · boker-tov.mp3 · 313 KB · from file:///Users/runner/Library/Developer/CoreSimulator/Devices
-06/12 15:58:25 import · broken.mp3 · 0 KB · from file:///Users/runner/Library/Developer/CoreSimulator/Devices
-06/12 15:58:26 converted · boker-tov.mp3 · 40.0 s of 40.0 s · gain -2.08 dB · 440 KB · 1804 ms
-06/12 15:58:27 converted · voice-whatsapp.opus · 40.0 s of 40.0 s · gain -2.53 dB · 457 KB · 484 ms
-06/12 15:58:28 converted · old-song.wma · 40.0 s of 40.0 s · gain -2.53 dB · 460 KB · 631 ms
-06/12 15:58:28 converted · gan-party.mpg · 40.0 s of 40.0 s · gain -2.52 dB · 518 KB · 605 ms
-06/12 15:58:28 convert failed · broken.mp3 · ERR_AUDIO_UNSUPPORTED: Calling the 'processAsync' function has failed
-→ Caused by: Unsupported format: mp3 · 30 ms
-06/12 15:59:27 background task unavailable · 1
-06/12 15:59:35 play · boker-tov · 4/5 · native 4
-06/12 15:59:40 play · voice-whatsapp · 3/5 · native 4
-06/12 15:59:43 play · old-song · 2/5 · native 4
-06/12 15:59:45 play · gan-party · 1/5 · native 4
-06/12 16:00:25 background task unavailable · 1
-06/12 16:00:31 play · gan-party · 1/5 · native 4
-06/12 16:00:58 speed · 0.75
-06/12 16:01:00 speed · 0.5
-06/12 16:01:02 speed · 1.25
-06/12 16:01:03 speed · 1
-06/12 16:02:47 play next · voice-whatsapp · after 0 more
-06/12 16:03:48 background task unavailable · 1
-06/12 16:04:46 cut · בוקר טוב לגן · 38.0–40.0 of 40.0 s
-06/12 16:04:47 cut undone · בוקר טוב לגן
-06/12 16:04:55 background task unavailable · 1
-06/12 16:05:40 background task unavailable · 1
-06/12 16:05:46 play youtube · שיר מיוטיוב · 4/4
-06/12 16:06:27 background: youtube paused · שיר מיוטיוב · resumes on return
-06/12 16:06:56 play · gan-party · 1/4 · native 3
+06/12 16:25:34 app group · group.app.shiron.gan · declared group.app.shiron.gan · provisioned - · alt -
+06/12 16:28:34 share received · type text · 0 files · 
+06/12 16:28:39 app group · group.app.shiron.gan · declared group.app.shiron.gan · provisioned - · alt -
+06/12 16:29:19 app group · group.app.shiron.gan · declared group.app.shiron.gan · provisioned - · alt -
+06/12 16:29:19 background task unavailable · 1
+06/12 16:29:21 converted · boker-tov.mp3 · 40.0 s of 40.0 s · gain -2.08 dB · 440 KB · 2057 ms
+06/12 16:29:21 converted · voice-whatsapp.opus · 40.0 s of 40.0 s · gain -2.53 dB · 457 KB · 366 ms
+06/12 16:29:22 converted · old-song.wma · 40.0 s of 40.0 s · gain -2.53 dB · 460 KB · 486 ms
+06/12 16:29:22 converted · gan-party.mpg · 40.0 s of 40.0 s · gain -2.52 dB · 518 KB · 312 ms
+06/12 16:29:22 convert failed · broken.mp3 · ERR_AUDIO_UNSUPPORTED: Calling the 'processAsync' function has failed
+→ Caused by: Unsupported format: mp3 · 8 ms
+06/12 16:29:25 play · gan-party · 1/5 · native 4
+06/12 16:29:47 speed · 0.75
+06/12 16:29:49 speed · 0.5
+06/12 16:29:51 speed · 1.25
+06/12 16:29:52 speed · 1
+06/12 16:31:50 play next · boker-tov · after 0 more
