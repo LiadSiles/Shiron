@@ -148,8 +148,7 @@ export default function PlaylistScreen() {
                 <TextInput
                   value={name}
                   onChangeText={setName}
-                  onBlur={saveName}
-                  onSubmitEditing={saveName}
+                  onBlur={saveName} // also on "done": the field blurs on submit
                   autoFocus
                   returnKeyType="done"
                   maxLength={40}

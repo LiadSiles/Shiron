@@ -88,8 +88,7 @@ export function EditableTitle({ song }: { song: SongWithCategories }) {
       <TextInput
         defaultValue={song.title}
         onChangeText={(t) => (typed.current = t)}
-        onBlur={save}
-        onSubmitEditing={save}
+        onBlur={save} // also on "done": a single-line field blurs on submit (saving there too saved twice)
         autoFocus
         returnKeyType="done"
         accessibilityLabel="שם השיר"
